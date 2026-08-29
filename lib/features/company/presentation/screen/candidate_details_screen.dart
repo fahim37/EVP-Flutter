@@ -184,17 +184,15 @@ class _CandidateDetailsScreenState extends State<CandidateDetailsScreen> {
         final elevatorPitches = candidatePublic?.elevatorPitch ?? const [];
         final pitch = elevatorPitches.isNotEmpty ? elevatorPitches.first : null;
 
-        // A candidate's pitch is access-controlled: it must be streamed through
-        // the API (`/elevator-pitch/stream/:id`) with the viewer's token — never
-        // the raw private `hlsUrl`. Native HLS players drop auth headers on
-        // segment requests, so the token goes in the query string; the backend
-        // then signs the segment/key URLs it returns.
+        // Candidate pitches are streamed through the API. The player exchanges
+        // this screen's Authorization header for a short-lived HLS playback
+        // token, so the login JWT is never placed in a media URL.
         final pitchId = pitch?.id;
         final streamUrl =
             (pitchId != null &&
                 pitch?.video?.hlsUrl != null &&
                 (_accessToken ?? '').isNotEmpty)
-            ? '${ApiConstants.baseUrl}/elevator-pitch/stream/$pitchId?token=$_accessToken'
+            ? '${ApiConstants.baseUrl}/elevator-pitch/stream/$pitchId'
             : null;
 
         return RefreshIndicator(
@@ -357,7 +355,10 @@ class _CandidateDetailsScreenState extends State<CandidateDetailsScreen> {
                         // Re-create the player whenever the URL changes.
                         key: ValueKey(streamUrl),
                         videoUrl: streamUrl,
-                        httpHeaders: const {"Accept": "*/*"},
+                        httpHeaders: {
+                          "Accept": "*/*",
+                          "Authorization": "Bearer $_accessToken",
+                        },
                       ),
                     ),
                   )

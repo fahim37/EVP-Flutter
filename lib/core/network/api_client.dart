@@ -417,7 +417,12 @@ class ApiClient {
       KeyConstants.accessToken,
     );
 
-    if (kDebugMode) DPrint.log("Current Access Token: $accessToken");
+    if (kDebugMode) {
+      DPrint.log(
+        "Access token available: "
+        "${accessToken != null && accessToken.trim().isNotEmpty}",
+      );
+    }
 
     if (accessToken != null && accessToken.trim().isNotEmpty) {
       options.headers ??= {};
@@ -440,7 +445,12 @@ class ApiClient {
         }
       }
     }
-    if (kDebugMode) DPrint.log("Authorization header : ${options.headers}");
+    if (kDebugMode) {
+      DPrint.log(
+        "Authorization header attached: "
+        "${options.headers?.containsKey('Authorization') == true}",
+      );
+    }
     return options;
   }
 

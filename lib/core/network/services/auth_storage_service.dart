@@ -60,7 +60,7 @@ class AuthStorageService {
     } else {
       _isAuthenticated = false;
     }
-    DPrint.info("Get Access Token check : $accessToken $_isAuthenticated");
+    DPrint.info("Access token available: $_isAuthenticated");
 
     return accessToken;
   }

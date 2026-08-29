@@ -1,6 +1,7 @@
 import 'package:chewie/chewie.dart';
 import 'package:flutx_core/flutx_core.dart';
 import 'package:flutter/material.dart';
+import 'package:giveandtake/core/network/services/pitch_playback_service.dart';
 import 'package:video_player/video_player.dart';
 
 class ElevatorPitchCompanySection extends StatefulWidget {
@@ -23,34 +24,69 @@ class _ElevatorPitchCompanySectionState
   VideoPlayerController? _videoController;
   ChewieController? _chewieController;
   bool _hasError = false;
+  int _initializationGeneration = 0;
 
   @override
   void initState() {
     super.initState();
 
-    DPrint.log("Initial Video URL: ${widget.videoUrl}");
+    DPrint.log("Initializing elevator pitch video");
 
     if (widget.videoUrl != null && widget.videoUrl!.isNotEmpty) {
       _initializeVideo();
     }
   }
 
+  @override
+  void didUpdateWidget(covariant ElevatorPitchCompanySection oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.videoUrl != oldWidget.videoUrl) {
+      _disposeControllers();
+      _hasError = false;
+      if (widget.videoUrl != null && widget.videoUrl!.isNotEmpty) {
+        _initializeVideo();
+      }
+    }
+  }
+
   Future<void> _initializeVideo() async {
+    final generation = ++_initializationGeneration;
+    final sourceUrl = widget.videoUrl!;
     try {
-      _videoController = VideoPlayerController.networkUrl(
-        Uri.parse(widget.videoUrl!),
+      final playbackUrl = await PitchPlaybackService.resolve(
+        sourceUrl,
+        httpHeaders: widget.httpHeaders,
+      );
+      final mediaHeaders = Map<String, String>.from(widget.httpHeaders ?? {})
+        ..removeWhere((key, _) => key.toLowerCase() == 'authorization');
+
+      if (!mounted ||
+          generation != _initializationGeneration ||
+          widget.videoUrl != sourceUrl) {
+        return;
+      }
+      final videoController = VideoPlayerController.networkUrl(
+        Uri.parse(playbackUrl),
         formatHint: VideoFormat.hls,
         videoPlayerOptions: VideoPlayerOptions(
           mixWithOthers: true,
           allowBackgroundPlayback: false,
         ),
-        httpHeaders: widget.httpHeaders ?? {},
+        httpHeaders: mediaHeaders,
       );
+      _videoController = videoController;
 
-      await _videoController!.initialize();
+      await videoController.initialize();
+
+      if (!mounted ||
+          generation != _initializationGeneration ||
+          widget.videoUrl != sourceUrl) {
+        await videoController.dispose();
+        return;
+      }
 
       _chewieController = ChewieController(
-        videoPlayerController: _videoController!,
+        videoPlayerController: videoController,
         autoPlay: false,
         looping: false,
         aspectRatio: _videoController!.value.aspectRatio,
@@ -70,10 +106,11 @@ class _ElevatorPitchCompanySectionState
       );
 
       if (mounted) setState(() {});
-    } catch (e) {
-      debugPrint("Video init error: $e");
+    } catch (_) {
+      debugPrint("Video initialization failed");
+      if (!mounted || generation != _initializationGeneration) return;
       _hasError = true;
-      if (mounted) setState(() {});
+      setState(() {});
     }
   }
 
@@ -96,9 +133,16 @@ class _ElevatorPitchCompanySectionState
 
   @override
   void dispose() {
-    _videoController?.dispose();
-    _chewieController?.dispose();
+    _disposeControllers();
     super.dispose();
+  }
+
+  void _disposeControllers() {
+    _initializationGeneration++;
+    _chewieController?.dispose();
+    _videoController?.dispose();
+    _videoController = null;
+    _chewieController = null;
   }
 
   @override

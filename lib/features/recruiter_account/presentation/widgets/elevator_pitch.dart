@@ -3,7 +3,7 @@ import 'package:flutx_core/flutx_core.dart';
 import 'package:get/get.dart';
 import 'package:video_player/video_player.dart';
 import 'package:flutter/material.dart';
-import 'package:giveandtake/core/network/services/auth_storage_service.dart';
+import 'package:giveandtake/core/network/services/pitch_playback_service.dart';
 
 import '../controller/recruiter_controller.dart';
 import '../screens/video_upload_screen.dart';
@@ -34,6 +34,7 @@ class _ElevatorPitchSectionState extends State<ElevatorPitchSection> {
   ChewieController? _chewieController;
   bool _isInitialized = false;
   String? _errorMessage;
+  int _initializationGeneration = 0;
 
   @override
   void initState() {
@@ -45,9 +46,7 @@ class _ElevatorPitchSectionState extends State<ElevatorPitchSection> {
   void didUpdateWidget(covariant ElevatorPitchSection oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.videoUrl != oldWidget.videoUrl) {
-      DPrint.log(
-        "Video URL changed: ${oldWidget.videoUrl} -> ${widget.videoUrl}",
-      );
+      DPrint.log("Video source changed");
       _disposeControllers();
       _initializeVideo();
     }
@@ -60,6 +59,7 @@ class _ElevatorPitchSectionState extends State<ElevatorPitchSection> {
   }
 
   void _disposeControllers() {
+    _initializationGeneration++;
     _chewieController?.dispose();
     _videoController?.dispose();
     _chewieController = null;
@@ -72,34 +72,48 @@ class _ElevatorPitchSectionState extends State<ElevatorPitchSection> {
   final int _maxRetries = 5;
 
   Future<void> _initializeVideo() async {
+    final generation = ++_initializationGeneration;
     _errorMessage = null;
     _isInitialized = false;
 
     if (widget.videoUrl != null &&
         widget.videoUrl!.isNotEmpty &&
         !widget.videoUrl!.endsWith('/')) {
-      // iOS AVPlayer won't send the Authorization header on an HLS stream, so
-      // pass the bearer token in the URL as ?token=... (the backend's master
-      // route accepts it). The nested playlist, AES key, and .ts segments are
-      // already authorised by their own ?t= token baked into the playlist.
-      // Read the token from storage directly so this works even if the screen
-      // didn't pass it via httpHeaders (or hadn't loaded it yet).
-      String? token;
-      final auth = widget.httpHeaders?['Authorization'];
-      if (auth != null && auth.startsWith('Bearer ')) {
-        token = auth.substring('Bearer '.length);
+      final sourceUrl = widget.videoUrl!;
+      late final String playbackUrl;
+      try {
+        playbackUrl = await PitchPlaybackService.resolve(
+          sourceUrl,
+          httpHeaders: widget.httpHeaders,
+        );
+      } catch (error) {
+        if (!mounted ||
+            generation != _initializationGeneration ||
+            widget.videoUrl != sourceUrl) {
+          return;
+        }
+        setState(() {
+          _errorMessage = error is PitchPlaybackException
+              ? error.message
+              : 'Unable to authorize video playback.';
+        });
+        return;
       }
-      if (token == null || token.isEmpty) {
-        token = await Get.find<AuthStorageService>().getAccessToken();
-      }
-      String playbackUrl = widget.videoUrl!;
-      if (token != null && token.isNotEmpty && !playbackUrl.contains('token=')) {
-        playbackUrl +=
-            '${playbackUrl.contains('?') ? '&' : '?'}token=$token';
+
+      if (!mounted ||
+          generation != _initializationGeneration ||
+          widget.videoUrl != sourceUrl) {
+        return;
       }
       DPrint.log(
-        "Initializing Video (Attempt ${_retryCount + 1}, hasToken: ${token != null && token.isNotEmpty}): -> $playbackUrl",
+        "Initializing video (attempt ${_retryCount + 1}, "
+        "gated: ${Uri.parse(playbackUrl).queryParameters.containsKey('t')})",
       );
+
+      // Private media requests use the short-lived `t` URL parameter. Never
+      // forward the user's long-lived login JWT to HLS child requests.
+      final mediaHeaders = Map<String, String>.from(widget.httpHeaders ?? {})
+        ..removeWhere((key, _) => key.toLowerCase() == 'authorization');
 
       if (!mounted) return;
       _videoController =
@@ -110,11 +124,13 @@ class _ElevatorPitchSectionState extends State<ElevatorPitchSection> {
                 mixWithOthers: true,
                 allowBackgroundPlayback: false,
               ),
-              httpHeaders: widget.httpHeaders ?? {},
+              httpHeaders: mediaHeaders,
             )
             ..initialize()
                 .then((_) {
-                  if (!mounted) return;
+                  if (!mounted || generation != _initializationGeneration) {
+                    return;
+                  }
                   DPrint.log("Video initialized successfully!");
                   _retryCount = 0; // Reset on success
                   _isInitialized = true;
@@ -134,15 +150,19 @@ class _ElevatorPitchSectionState extends State<ElevatorPitchSection> {
                       backgroundColor: Colors.white12,
                     ),
                     placeholder: Container(color: Colors.black),
-                    errorBuilder: (context, errorMessage) {
-                      return _buildErrorWidget(errorMessage);
+                    errorBuilder: (_, __) {
+                      return _buildErrorWidget(
+                        'Video is processing or failed to load.',
+                      );
                     },
                   );
                   setState(() {});
                 })
-                .catchError((error) {
-                  debugPrint('Video init error: $error');
-                  if (!mounted) return;
+                .catchError((_) {
+                  debugPrint('Video initialization failed');
+                  if (!mounted || generation != _initializationGeneration) {
+                    return;
+                  }
 
                   // Auto-retry if initialization fails (often 404 during backend processing)
                   if (_retryCount < _maxRetries) {
@@ -154,8 +174,8 @@ class _ElevatorPitchSectionState extends State<ElevatorPitchSection> {
                     DPrint.log(
                       "Retrying video initialization in 1 second... ($_retryCount/$_maxRetries)",
                     );
-                    Future.delayed(const Duration(microseconds: 500), () {
-                      if (mounted) {
+                    Future.delayed(const Duration(seconds: 1), () {
+                      if (mounted && generation == _initializationGeneration) {
                         _disposeControllers();
                         _initializeVideo();
                       }
@@ -177,9 +197,10 @@ class _ElevatorPitchSectionState extends State<ElevatorPitchSection> {
         children: [
           const Icon(Icons.info_outline, color: Colors.white70, size: 40),
           const SizedBox(height: 8),
-          const Text(
-            'Video is processing or failed to load',
-            style: TextStyle(color: Colors.white, fontSize: 14),
+          Text(
+            errorMessage,
+            style: const TextStyle(color: Colors.white, fontSize: 14),
+            textAlign: TextAlign.center,
           ),
           const SizedBox(height: 12),
           ElevatedButton(
