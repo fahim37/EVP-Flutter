@@ -463,25 +463,25 @@ class _CandidateDetailsScreenState extends State<CandidateDetailsScreen> {
                 ],
 
                 // ==================== MESSAGE ====================
-                Center(
-                  child: ElevatedButton.icon(
-                    onPressed: _startConversation,
-                    icon: const Icon(
-                      Icons.message_outlined,
-                      color: Colors.white,
-                      size: 18,
-                    ),
-                    label: const Text("Message"),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF2B7FD0),
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 40,
-                        vertical: 14,
-                      ),
-                    ),
-                  ),
-                ),
+                // Center(
+                //   child: ElevatedButton.icon(
+                //     onPressed: _startConversation,
+                //     icon: const Icon(
+                //       Icons.message_outlined,
+                //       color: Colors.white,
+                //       size: 18,
+                //     ),
+                //     label: const Text("Message"),
+                //     style: ElevatedButton.styleFrom(
+                //       backgroundColor: const Color(0xFF2B7FD0),
+                //       foregroundColor: Colors.white,
+                //       padding: const EdgeInsets.symmetric(
+                //         horizontal: 40,
+                //         vertical: 14,
+                //       ),
+                //     ),
+                //   ),
+                // ),
                 const SizedBox(height: 24),
               ],
             ),
