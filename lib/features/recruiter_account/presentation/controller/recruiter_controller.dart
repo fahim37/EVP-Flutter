@@ -546,25 +546,6 @@ class RecruiterController extends BaseController {
 
     DPrint.log('Starting video upload for userId: $userId, file: ${file.path}');
     try {
-      //Delete any existing video unconditionally
-      final deleteResult = await _recruiterRepo.deleteVideo(userId);
-      deleteResult.fold(
-        (fail) {
-          //DPrint.log('Failed to delete existing video: ${fail.message}');
-          // Get.snackbar(
-          //   'Error',
-          //   'Could not delete previous video: ${fail.message}',
-          // );
-          isVideoUploading.value = false;
-          return;
-        },
-        (_) {
-          DPrint.log('Existing video deleted successfully');
-          uploadedVideoPath.value = '';
-          successVideoUploaded.value = false;
-        },
-      );
-
       //Upload new video using pre-signed URL flow
       final apiClient = ApiClient();
 
@@ -698,29 +679,43 @@ class RecruiterController extends BaseController {
     }
   }
 
-  Future<void> deleteElevatorVideo() async {
+  Future<bool> deleteElevatorVideo() async {
+    if (isVideoUploading.value) return false;
+
     isVideoUploading.value = true;
     try {
       final userId = await _authStorageService.getUserId();
       if (userId == null || userId.isEmpty) {
         Get.snackbar('Error', 'User ID not found.');
-        return;
+        return false;
       }
 
       final deleteResult = await _recruiterRepo.deleteVideo(userId);
-      deleteResult.fold(
-        (fail) {
-          Get.snackbar('Error', 'Could not delete video: ${fail.message}');
-        },
-        (_) async {
-          await fetchProfile();
-          uploadedVideoPath.value = '';
-          successVideoUploaded.value = false;
-          Get.snackbar('Success', 'Video deleted successfully');
-        },
-      );
+      String? failureMessage;
+      final deleted = deleteResult.fold((fail) {
+        failureMessage = fail.message;
+        return fail.statusCode == 404;
+      }, (_) => true);
+
+      // Older API deployments return 404 when the pitch is already absent.
+      // That is still the desired result for a DELETE, so reconcile local state
+      // instead of presenting a false failure.
+      if (!deleted) {
+        Get.snackbar(
+          'Error',
+          'Could not delete video: ${failureMessage ?? 'Unknown error'}',
+        );
+        return false;
+      }
+
+      uploadedVideoPath.value = '';
+      successVideoUploaded.value = false;
+      await fetchProfile();
+      Get.snackbar('Success', 'Video deleted successfully');
+      return true;
     } catch (e) {
       Get.snackbar('Error', 'Something went wrong: $e');
+      return false;
     } finally {
       isVideoUploading.value = false;
     }

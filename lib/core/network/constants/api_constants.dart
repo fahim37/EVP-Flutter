@@ -88,7 +88,8 @@ class ResumeEndpoints {
   final String createResume = '$_base/create-resume';
   final String updateResume = '$_base/resume/update';
   final String uploadResume = '${ApiConstants.baseUrl}/resume';
-  String userResumes(String userId) => '${ApiConstants.baseUrl}/resume/user/$userId';
+  String userResumes(String userId) =>
+      '${ApiConstants.baseUrl}/resume/user/$userId';
 }
 
 class JobEndpoints {
@@ -101,6 +102,8 @@ class JobEndpoints {
   }
 
   final String applyJob = '${ApiConstants.baseUrl}/applied-jobs';
+  final String myAppliedJobIds =
+      '${ApiConstants.baseUrl}/applied-jobs/me/job-ids';
 }
 
 class RecruiterAccountApi {
@@ -137,7 +140,8 @@ class ElevatorPitchVideo {
 
   String uploadVideo(String userId) => '$_base/video/upload-url?userId=$userId';
 
-  String completeVideoUpload(String userId) => '$_base/video/complete?userId=$userId';
+  String completeVideoUpload(String userId) =>
+      '$_base/video/complete?userId=$userId';
   String deleteVideo(String userId) => '$_base/video?userId=$userId';
 }
 
@@ -199,10 +203,8 @@ class MessagingEndpoints {
 
   String get createRoom => '$_roomBase/create-message-room';
 
-  String rooms({
-    required String role,
-    required String userId,
-  }) => '$_roomBase/get-message-rooms?type=$role&userId=$userId';
+  String rooms({required String role, required String userId}) =>
+      '$_roomBase/get-message-rooms?type=$role&userId=$userId';
 
   String roomMessages({
     required String roomId,
@@ -260,7 +262,7 @@ class PaymentEndpoints {
   final String createPayment = '$_base/create-payment';
 
   final String confirmPayment = '$_base/confirm-payment';
-  
+
   String getUserPayments(String userId, int page, int limit) =>
       '$_base/user/$userId?page=$page&limit=$limit';
 }
@@ -321,16 +323,16 @@ class CompanyAccountApi {
       '${ApiConstants.baseUrl}/company/update-company-employee/$recId';
 
   final String getJobUsage = '${ApiConstants.baseUrl}/jobs/posting/usage';
-   String getAllSearchUser(String q) => '${ApiConstants.baseUrl}/fetch/all/users?q=$q';
+  String getAllSearchUser(String q) =>
+      '${ApiConstants.baseUrl}/fetch/all/users?q=$q';
   //  String getPublicView(String slug) = '${ApiConstants.baseUrl}/company/companies/slug/$slug';
 
-     String getPublicView(String slug) =>
+  String getPublicView(String slug) =>
       '${ApiConstants.baseUrl}/company/companies/slug/$slug';
 
-       String getPulicJobs(String companyId) =>
+  String getPulicJobs(String companyId) =>
       '${ApiConstants.baseUrl}/all-jobs/company/$companyId';
 
-        String getCandidatePublicView(String slug) =>
+  String getCandidatePublicView(String slug) =>
       '${ApiConstants.baseUrl}/create-resume/get-resume/$slug';
-
 }

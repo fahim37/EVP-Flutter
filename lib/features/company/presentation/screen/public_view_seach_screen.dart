@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/network/constants/api_constants.dart';
 import '../../../job_listing/presentation/controllers/job_details_controller.dart';
+import '../../../job_listing/presentation/controllers/applied_job_status_controller.dart';
 import '../../../job_listing/presentation/screens/job_details_screen.dart';
 import '../../../public_view/services/public_profile_follow_service.dart';
 import '../../../public_view/widgets/public_profile_action_row.dart';
@@ -30,6 +31,8 @@ class PublicViewSeachScreen extends StatefulWidget {
 class _PublicViewSeachScreenState extends State<PublicViewSeachScreen> {
   final CompanyDetailsController controller =
       Get.find<CompanyDetailsController>();
+  final AppliedJobStatusController appliedJobStatus =
+      Get.find<AppliedJobStatusController>();
   final PublicProfileFollowService _followService =
       PublicProfileFollowService();
 
@@ -63,10 +66,7 @@ class _PublicViewSeachScreenState extends State<PublicViewSeachScreen> {
           icon: const Icon(Icons.arrow_back, color: Colors.white),
           onPressed: () => Get.back(),
         ),
-        title: const Text(
-          'Public view',
-          style: TextStyle(color: Colors.white),
-        ),
+        title: const Text('Public view', style: TextStyle(color: Colors.white)),
         backgroundColor: const Color(0xFF2B7FD0),
         elevation: 0,
         iconTheme: const IconThemeData(color: Colors.white),
@@ -89,298 +89,307 @@ class _PublicViewSeachScreenState extends State<PublicViewSeachScreen> {
 
           return SingleChildScrollView(
             child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // ---------------- COVER IMAGE ----------------
-              Stack(
-                clipBehavior: Clip.none,
-                alignment: Alignment.bottomLeft,
-                children: [
-                  SizedBox(
-                    width: double.infinity,
-                    height: 200,
-                    child: Image.network(
-                      company.banner,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => Container(
-                        color: _mediaPlaceholderBg,
-                        alignment: Alignment.center,
-                        child: const Icon(
-                          Icons.image_not_supported,
-                          color: _mediaPlaceholderText,
-                          size: 40,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // ---------------- COVER IMAGE ----------------
+                Stack(
+                  clipBehavior: Clip.none,
+                  alignment: Alignment.bottomLeft,
+                  children: [
+                    SizedBox(
+                      width: double.infinity,
+                      height: 200,
+                      child: Image.network(
+                        company.banner,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => Container(
+                          color: _mediaPlaceholderBg,
+                          alignment: Alignment.center,
+                          child: const Icon(
+                            Icons.image_not_supported,
+                            color: _mediaPlaceholderText,
+                            size: 40,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  Positioned(
-                    bottom: -48,
-                    left: 16,
-                    child: Container(
-                      width: 96,
-                      height: 96,
-                      padding: const EdgeInsets.all(3),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(8),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(.15),
-                            blurRadius: 6,
-                          ),
-                        ],
-                      ),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(6),
-                        child: Image.network(
-                          company.clogo,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => Container(
-                            color: _mediaPlaceholderBg,
-                            alignment: Alignment.center,
-                            child: const Icon(
-                              Icons.business,
-                              color: _mediaPlaceholderText,
-                              size: 32,
+                    Positioned(
+                      bottom: -48,
+                      left: 16,
+                      child: Container(
+                        width: 96,
+                        height: 96,
+                        padding: const EdgeInsets.all(3),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(8),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(.15),
+                              blurRadius: 6,
+                            ),
+                          ],
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(6),
+                          child: Image.network(
+                            company.clogo,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) => Container(
+                              color: _mediaPlaceholderBg,
+                              alignment: Alignment.center,
+                              child: const Icon(
+                                Icons.business,
+                                color: _mediaPlaceholderText,
+                                size: 32,
+                              ),
                             ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                  Positioned(
-                    bottom: -45,
-                    left: 128,
-                    right: 16,
-                    child: Align(
-                      alignment: Alignment.centerRight,
-                      child: PublicProfileActionRow(
-                        isFollowing: _isFollowing,
-                        isBusy: _isFollowBusy,
-                        showFollow: !_isOwnProfile,
-                        followerCount: _followerCount,
-                        onFollow: () => _handleCompanyFollow(company),
-                        onShare: () => _shareProfile(company),
+                    Positioned(
+                      bottom: -45,
+                      left: 128,
+                      right: 16,
+                      child: Align(
+                        alignment: Alignment.centerRight,
+                        child: PublicProfileActionRow(
+                          isFollowing: _isFollowing,
+                          isBusy: _isFollowBusy,
+                          showFollow: !_isOwnProfile,
+                          followerCount: _followerCount,
+                          onFollow: () => _handleCompanyFollow(company),
+                          onShare: () => _shareProfile(company),
+                        ),
                       ),
                     ),
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 58),
-
-              // ---------------- COMPANY INFO ----------------
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // ----- Social links + Follow + Share (after profile image) -----
-                    buildSocialLinks(company),
-                    const SizedBox(height: 12),
-                    Text(
-                      company.cname,
-                      style: const TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Row(
-                      children: [
-                        const Icon(Icons.location_on, size: 16),
-                        const SizedBox(width: 4),
-                        Text("${company.city}, ${company.country}"),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    Row(
-                      children: [
-                        const Icon(Icons.business, size: 16),
-                        const SizedBox(width: 4),
-                        Text(company.industry),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-
-                    sectionTitle("Elevator Pitch"),
-                    const SizedBox(height: 12),
-                    Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(4),
-                        color: const Color(0xFF191919),
-                      ),
-                      height: 160,
-                      width: double.infinity,
-                      child: ElevatorPitchCompanySection(
-                        videoUrl:
-                            "${ApiConstants.baseUrl}/elevator-pitch/stream/${company.elevatorPitch?.id ?? ""}",
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    const Text(
-                      "About",
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const Divider(),
-                    const SizedBox(height: 8),
-                    Text(company.aboutUs),
-                    const SizedBox(height: 20),
-                    sectionTitle("Company Jobs"),
-                    const SizedBox(height: 12),
-
-                    // ---------------- JOB LIST ----------------
-                    Obx(() {
-                      if (controller.isLoading.value) {
-                        return const Center(child: CircularProgressIndicator());
-                      }
-
-                      if (jobs.isEmpty) {
-                        return const Padding(
-                          padding: EdgeInsets.all(16),
-                          child: Text("No jobs available for this company."),
-                        );
-                      }
-                      return Column(
-                        children: jobs.map((job) {
-                          final formattedDate = DateFormat(
-                            'd MMMM, yyyy',
-                          ).format(job.publishDate);
-
-                          return CompanyJobCard(
-                            jobTitle: job.title,
-                            companyName: company.cname,
-                            description: job.description,
-                            location: job.location,
-                            location_Type: job.locationType,
-                            employement_Type: job.employementType,
-                            applicants: job.counter,
-                            postedDate: formattedDate,
-                            companyLogo: company.clogo,
-                            onTap: () {
-                              Get.to(
-                                () => JobDetailsScreen(
-                                  jobData: {
-                                    'id': job.id,
-                                    'jobTitle': job.title,
-                                    'company': job.company.cname,
-                                    'location': job.location,
-                                    'salary': job.salaryRange,
-                                    'timePosted': DateFormat(
-                                      'd MMMM, yyyy',
-                                    ).format(job.publishDate),
-
-                                    // 🔥 THIS IS THE KEY
-                                    'raw': job.toJson(),
-                                  },
-                                ),
-                              );
-                            },
-                            onEasyApply: () {
-                              final jobDetailsController = Get.put(
-                                JobDetailsController(),
-                              );
-
-                              final applicationData = {
-                                '_id': job.id,
-                                'jobId': job.id,
-                                'jobTitle': job.title,
-                                'companyId': job.company.id,
-                                'companyName': job.company.cname,
-                                'companyLogo': job.company.clogo,
-                                'location': job.location,
-                                'employmentType': job.employementType,
-                                'locationType': job.locationType,
-                                'customQuestion': job.customQuestion
-                                    .map((e) => e.toJson())
-                                    .toList(),
-
-                                // Send full job JSON for backend safety
-                                'raw': job.toJson(),
-                              };
-
-                              jobDetailsController.checkResumeAndApply(
-                                applicationData,
-                              );
-                            },
-                          );
-                        }).toList(),
-                      );
-                    }),
                   ],
                 ),
-              ),
 
-              const SizedBox(height: 24),
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16),
-                child: Text(
-                  "Awards and Honors",
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-                ),
-              ),
-              honors.isNotEmpty
-                  ? Column(
-                      children: honors.map((honor) {
-                        return SizedBox(
-                          width: double.infinity,
-                          height: 150, // 👈 match JobCard height
-                          child: Container(
-                            margin: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 6,
-                            ),
-                            padding: const EdgeInsets.all(14),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(color: Colors.grey.shade300),
-                              color: Colors.white,
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text(
-                                  honor.title,
-                                  style: const TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.bold,
+                const SizedBox(height: 58),
+
+                // ---------------- COMPANY INFO ----------------
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // ----- Social links + Follow + Share (after profile image) -----
+                      buildSocialLinks(company),
+                      const SizedBox(height: 12),
+                      Text(
+                        company.cname,
+                        style: const TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Row(
+                        children: [
+                          const Icon(Icons.location_on, size: 16),
+                          const SizedBox(width: 4),
+                          Text("${company.city}, ${company.country}"),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      Row(
+                        children: [
+                          const Icon(Icons.business, size: 16),
+                          const SizedBox(width: 4),
+                          Text(company.industry),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+
+                      sectionTitle("Elevator Pitch"),
+                      const SizedBox(height: 12),
+                      Container(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(4),
+                          color: const Color(0xFF191919),
+                        ),
+                        height: 160,
+                        width: double.infinity,
+                        child: ElevatorPitchCompanySection(
+                          videoUrl:
+                              "${ApiConstants.baseUrl}/elevator-pitch/stream/${company.elevatorPitch?.id ?? ""}",
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      const Text(
+                        "About",
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const Divider(),
+                      const SizedBox(height: 8),
+                      Text(company.aboutUs),
+                      const SizedBox(height: 20),
+                      sectionTitle("Company Jobs"),
+                      const SizedBox(height: 12),
+
+                      // ---------------- JOB LIST ----------------
+                      Obx(() {
+                        if (controller.isLoading.value) {
+                          return const Center(
+                            child: CircularProgressIndicator(),
+                          );
+                        }
+
+                        if (jobs.isEmpty) {
+                          return const Padding(
+                            padding: EdgeInsets.all(16),
+                            child: Text("No jobs available for this company."),
+                          );
+                        }
+                        return Column(
+                          children: jobs.map((job) {
+                            final formattedDate = DateFormat(
+                              'd MMMM, yyyy',
+                            ).format(job.publishDate);
+
+                            return CompanyJobCard(
+                              isApplied: appliedJobStatus.isApplied(job.id),
+                              isApplyStatusLoading:
+                                  appliedJobStatus.isLoading.value,
+                              jobTitle: job.title,
+                              companyName: company.cname,
+                              description: job.description,
+                              location: job.location,
+                              location_Type: job.locationType,
+                              employement_Type: job.employementType,
+                              applicants: job.counter,
+                              postedDate: formattedDate,
+                              companyLogo: company.clogo,
+                              onTap: () {
+                                Get.to(
+                                  () => JobDetailsScreen(
+                                    jobData: {
+                                      'id': job.id,
+                                      'jobTitle': job.title,
+                                      'company': job.company.cname,
+                                      'location': job.location,
+                                      'salary': job.salaryRange,
+                                      'timePosted': DateFormat(
+                                        'd MMMM, yyyy',
+                                      ).format(job.publishDate),
+
+                                      // 🔥 THIS IS THE KEY
+                                      'raw': job.toJson(),
+                                    },
                                   ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  honor.programeName,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                const SizedBox(height: 6),
-                                Text(
-                                  _formatDate(honor.programeDate),
-                                  style: const TextStyle(color: Colors.black54),
-                                ),
-                                const SizedBox(height: 6),
-                                Text(
-                                  honor.description,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ],
-                            ),
-                          ),
+                                );
+                              },
+                              onEasyApply: appliedJobStatus.isApplied(job.id)
+                                  ? null
+                                  : () {
+                                      final jobDetailsController = Get.put(
+                                        JobDetailsController(),
+                                      );
+
+                                      final applicationData = {
+                                        '_id': job.id,
+                                        'jobId': job.id,
+                                        'jobTitle': job.title,
+                                        'companyId': job.company.id,
+                                        'companyName': job.company.cname,
+                                        'companyLogo': job.company.clogo,
+                                        'location': job.location,
+                                        'employmentType': job.employementType,
+                                        'locationType': job.locationType,
+                                        'customQuestion': job.customQuestion
+                                            .map((e) => e.toJson())
+                                            .toList(),
+
+                                        // Send full job JSON for backend safety
+                                        'raw': job.toJson(),
+                                      };
+
+                                      jobDetailsController.checkResumeAndApply(
+                                        applicationData,
+                                      );
+                                    },
+                            );
+                          }).toList(),
                         );
-                      }).toList(),
-                    )
-                  : const Padding(
-                      padding: EdgeInsets.all(16),
-                      child: Text("No honors awarded yet."),
-                    ),
-              const SizedBox(height: 24),
-            ],
+                      }),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 24),
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16),
+                  child: Text(
+                    "Awards and Honors",
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                  ),
+                ),
+                honors.isNotEmpty
+                    ? Column(
+                        children: honors.map((honor) {
+                          return SizedBox(
+                            width: double.infinity,
+                            height: 150, // 👈 match JobCard height
+                            child: Container(
+                              margin: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 6,
+                              ),
+                              padding: const EdgeInsets.all(14),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(color: Colors.grey.shade300),
+                                color: Colors.white,
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Text(
+                                    honor.title,
+                                    style: const TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    honor.programeName,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    _formatDate(honor.programeDate),
+                                    style: const TextStyle(
+                                      color: Colors.black54,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    honor.description,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                      )
+                    : const Padding(
+                        padding: EdgeInsets.all(16),
+                        child: Text("No honors awarded yet."),
+                      ),
+                const SizedBox(height: 24),
+              ],
             ),
           );
         }),
@@ -421,8 +430,10 @@ class _PublicViewSeachScreenState extends State<PublicViewSeachScreen> {
       setState(() {
         _isFollowing = nextState;
         // Keep the visible follower count in sync with the action just taken.
-        _followerCount = (_followerCount + (nextState ? 1 : -1))
-            .clamp(0, 1 << 31);
+        _followerCount = (_followerCount + (nextState ? 1 : -1)).clamp(
+          0,
+          1 << 31,
+        );
       });
       Get.snackbar(
         nextState ? 'Followed' : 'Unfollowed',

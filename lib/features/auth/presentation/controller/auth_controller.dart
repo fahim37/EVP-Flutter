@@ -26,6 +26,7 @@ import 'package:giveandtake/features/auth/presentation/screens/security_question
 import 'package:giveandtake/features/auth/presentation/screens/set_new_password_screen.dart';
 import 'package:giveandtake/features/company/presentation/controller/company_account_controller.dart';
 import 'package:giveandtake/features/elevator/presentation/screens/elevator_resume_screen.dart';
+import 'package:giveandtake/features/job_listing/presentation/controllers/applied_job_status_controller.dart';
 import 'package:giveandtake/features/recruiter_account/presentation/controller/recruiter_controller.dart';
 import 'package:giveandtake/features/recruiter_account/presentation/screens/create_recruiter_account.dart';
 import 'package:giveandtake/features/recruiter_account/presentation/screens/recruiter_page.dart';
@@ -126,6 +127,9 @@ class AuthController extends BaseController {
             userId: success.data.user.id,
             userRole: user.role,
           );
+          if (Get.isRegistered<AppliedJobStatusController>()) {
+            await Get.find<AppliedJobStatusController>().refresh();
+          }
           // Populate the shared GetUserProfileService with the user from login response
           try {
             Get.find<GetUserProfileService>().setUserInfo(user);
@@ -216,8 +220,8 @@ class AuthController extends BaseController {
 
           try {
             // Route on a real recruiter profile, not the always-null message.
-            final hasProfile =
-                await Get.find<RecruiterController>().hasRecruiterProfile();
+            final hasProfile = await Get.find<RecruiterController>()
+                .hasRecruiterProfile();
             if (Get.isDialogOpen ?? false) Get.back();
             DPrint.log('Recruiter hasProfile: $hasProfile');
             if (hasProfile) {
@@ -766,6 +770,9 @@ class AuthController extends BaseController {
 
       // Clear all auth storage data (tokens, user ID, role, user profile)
       await _authStorageService.clearAuthData();
+      if (Get.isRegistered<AppliedJobStatusController>()) {
+        Get.find<AppliedJobStatusController>().clear();
+      }
 
       // Clear user data from GetUserProfileService
       try {

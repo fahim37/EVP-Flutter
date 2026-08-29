@@ -10,6 +10,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../../../core/network/constants/api_constants.dart';
 import '../../../../core/network/services/auth_storage_service.dart';
 import '../controllers/bookmark_controller.dart';
+import '../controllers/applied_job_status_controller.dart';
 import '../controllers/job_details_controller.dart';
 
 class JobDetailsScreen extends StatelessWidget {
@@ -42,6 +43,9 @@ class JobDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final raw = jobData['raw'] ?? {};
+    final jobId = (raw['_id'] ?? jobData['_id'] ?? jobData['id'] ?? '')
+        .toString();
+    final appliedJobStatus = Get.find<AppliedJobStatusController>();
 
     // Check if job is from company or recruiter
     final bool isCompanyJob = raw['companyId'] != null;
@@ -352,11 +356,8 @@ class JobDetailsScreen extends StatelessWidget {
                     width: double.infinity,
                     height: 48,
                     child: OutlinedButton.icon(
-                      onPressed: () => _shareJob(
-                        raw: raw,
-                        title: title,
-                        company: company,
-                      ),
+                      onPressed: () =>
+                          _shareJob(raw: raw, title: title, company: company),
                       icon: const Icon(Icons.share_outlined),
                       label: const Text('Share job'),
                       style: OutlinedButton.styleFrom(
@@ -382,119 +383,145 @@ class JobDetailsScreen extends StatelessWidget {
                         return const SizedBox.shrink();
                       }
                       return Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      border: Border.all(color: Colors.grey.shade200),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Column(
-                      children: [
-                        SizedBox(
-                          width: double.infinity,
-                          height: 48,
-                          child: OutlinedButton(
-                            onPressed: () async {
-                              final bookmarkCtl =
-                                  Get.isRegistered<BookmarkController>()
-                                  ? Get.find<BookmarkController>()
-                                  : Get.put(
-                                      BookmarkController(),
-                                      permanent: true,
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          border: Border.all(color: Colors.grey.shade200),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Column(
+                          children: [
+                            SizedBox(
+                              width: double.infinity,
+                              height: 48,
+                              child: OutlinedButton(
+                                onPressed: () async {
+                                  final bookmarkCtl =
+                                      Get.isRegistered<BookmarkController>()
+                                      ? Get.find<BookmarkController>()
+                                      : Get.put(
+                                          BookmarkController(),
+                                          permanent: true,
+                                        );
+
+                                  Get.dialog(
+                                    const Center(
+                                      child: CircularProgressIndicator(),
+                                    ),
+                                    barrierDismissible: false,
+                                  );
+                                  final success = await bookmarkCtl.addJob(
+                                    jobData,
+                                  );
+                                  Get.back();
+
+                                  if (success) {
+                                    Get.snackbar(
+                                      'Saved',
+                                      'Job bookmarked successfully',
                                     );
-
-                              Get.dialog(
-                                const Center(
-                                  child: CircularProgressIndicator(),
+                                    Get.to(() => BookmarkJobsScreen());
+                                  } else {
+                                    Get.snackbar(
+                                      'Failed',
+                                      'Could not save job',
+                                    );
+                                  }
+                                },
+                                style: OutlinedButton.styleFrom(
+                                  side: BorderSide(color: Colors.grey.shade300),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
                                 ),
-                                barrierDismissible: false,
+                                child: const Text(
+                                  'Save Job',
+                                  style: TextStyle(
+                                    color: Colors.black,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            Obx(() {
+                              final hasApplied = appliedJobStatus.isApplied(
+                                jobId,
                               );
-                              final success = await bookmarkCtl.addJob(jobData);
-                              Get.back();
+                              final statusLoading =
+                                  appliedJobStatus.isLoading.value;
 
-                              if (success) {
-                                Get.snackbar(
-                                  'Saved',
-                                  'Job bookmarked successfully',
-                                );
-                                Get.to(() => BookmarkJobsScreen());
-                              } else {
-                                Get.snackbar('Failed', 'Could not save job');
-                              }
-                            },
-                            style: OutlinedButton.styleFrom(
-                              side: BorderSide(color: Colors.grey.shade300),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                            ),
-                            child: const Text(
-                              'Save Job',
-                              style: TextStyle(
-                                color: Colors.black,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        SizedBox(
-                          width: double.infinity,
-                          height: 48,
-                          child: ElevatedButton(
-                            onPressed: () {
-                              // Initialize controller
-                              final controller = Get.put(
-                                JobDetailsController(),
+                              return SizedBox(
+                                width: double.infinity,
+                                height: 48,
+                                child: ElevatedButton(
+                                  onPressed: hasApplied || statusLoading
+                                      ? null
+                                      : () {
+                                          final controller = Get.put(
+                                            JobDetailsController(),
+                                          );
+
+                                          final applicationData = {
+                                            ...jobData,
+                                            '_id': jobId,
+                                            'id': jobId,
+                                            'jobTitle': title,
+                                            'companyName': company,
+                                            'location': location,
+                                            'customQuestion':
+                                                raw['customQuestion'] ?? [],
+                                            'applicationRequirement':
+                                                raw['applicationRequirement'] ??
+                                                [],
+                                            'raw': raw,
+                                          };
+
+                                          controller.checkResumeAndApply(
+                                            applicationData,
+                                          );
+                                        },
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: hasApplied
+                                        ? Colors.green.shade50
+                                        : const Color(0xFF2563EB),
+                                    disabledBackgroundColor: hasApplied
+                                        ? Colors.green.shade50
+                                        : Colors.grey.shade200,
+                                    disabledForegroundColor: hasApplied
+                                        ? Colors.green.shade700
+                                        : Colors.black54,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(8),
+                                      side: hasApplied
+                                          ? BorderSide(
+                                              color: Colors.green.shade700,
+                                            )
+                                          : BorderSide.none,
+                                    ),
+                                    elevation: 0,
+                                  ),
+                                  child: Text(
+                                    hasApplied
+                                        ? 'Applied'
+                                        : statusLoading
+                                        ? 'Checking...'
+                                        : 'Apply Now',
+                                    style: TextStyle(
+                                      color: hasApplied
+                                          ? Colors.green.shade700
+                                          : statusLoading
+                                          ? Colors.black54
+                                          : Colors.white,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
                               );
-
-                              // Prepare data for JobApplicationScreen which expects specific keys
-                              final jobId =
-                                  raw['_id'] ??
-                                  jobData['_id'] ??
-                                  jobData['id'] ??
-                                  '';
-                              final applicationData = {
-                                ...jobData, // Include original data as base
-                                '_id': jobId, // Use _id as the primary key
-                                'id':
-                                    jobId, // Also include id for backward compatibility
-                                'jobTitle': title,
-                                'companyName': company,
-                                'location': location,
-                                'customQuestion':
-                                    raw['customQuestion'] ??
-                                    [], // Include custom questions
-                                'applicationRequirement':
-                                    raw['applicationRequirement'] ??
-                                    [], // Include requirements
-                                'raw':
-                                    raw, // Include raw data for complete job info
-                              };
-
-                              controller.checkResumeAndApply(applicationData);
-                            },
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(
-                                0xFF2563EB,
-                              ), // Primary Blue
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              elevation: 0,
-                            ),
-                            child: const Text(
-                              'Apply Now',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
+                            }),
+                          ],
                         ),
-                      ],
-                    ),
                       );
                     },
                   ),

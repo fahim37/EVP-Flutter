@@ -6,6 +6,7 @@ import 'package:giveandtake/features/company/presentation/controller/company_det
 import 'package:giveandtake/features/company_pricing/presentation/controllers/company_pricing_controller.dart';
 import 'package:giveandtake/features/create_job/presentation/controller/category_controller.dart';
 import 'package:giveandtake/features/job_listing/presentation/controller/job_listing_controller.dart';
+import 'package:giveandtake/features/job_listing/presentation/controllers/applied_job_status_controller.dart';
 import 'package:giveandtake/features/messaging/presentation/controller/messaging_controller.dart';
 import 'package:giveandtake/features/notifications/presentation/controller/notifications_controller.dart';
 import 'package:giveandtake/features/plan_pricing/presentation/controllers/paypal_controller.dart';
@@ -17,6 +18,14 @@ import 'package:giveandtake/features/search/presentation/controller/search_contr
 import '../../features/subscription/controller/subscription_controller.dart';
 
 void setupController() {
+  Get.lazyPut<AppliedJobStatusController>(
+    () => AppliedJobStatusController(
+      apiClient: Get.find(),
+      authStorageService: Get.find(),
+    ),
+    fenix: true,
+  );
+
   // Auth Controller
   Get.lazyPut<AuthController>(
     () => AuthController(Get.find(), Get.find()),

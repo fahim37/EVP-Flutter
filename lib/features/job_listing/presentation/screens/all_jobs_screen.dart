@@ -9,6 +9,7 @@ import '../../data/repo/job_listing_repository_impl.dart';
 import '../../domain/repo/job_listing_repository.dart';
 import '../../domain/usecases/get_jobs_usecase.dart';
 import '../controller/all_jobs_controller.dart';
+import '../controllers/applied_job_status_controller.dart';
 import '../controllers/job_details_controller.dart';
 import '../../../recruiter_account/presentation/screens/recruiter_public_view.dart';
 import '../widgets/job_card.dart';
@@ -19,6 +20,8 @@ class AllJobsScreen extends GetView<AllJobsController> {
 
   @override
   Widget build(BuildContext context) {
+    final appliedJobStatus = Get.find<AppliedJobStatusController>();
+
     // Dependency Injection
     if (!Get.isRegistered<AllJobsController>()) {
       if (!Get.isRegistered<JobListingRepository>()) {
@@ -252,6 +255,9 @@ class AllJobsScreen extends GetView<AllJobsController> {
                     final jobData = job.toDisplayMap();
                     return JobCard(
                       canApply: canApply,
+                      isApplied: appliedJobStatus.isApplied(job.id),
+                      isApplyStatusLoading:
+                          canApply && appliedJobStatus.isLoading.value,
                       title: job.title,
                       company:
                           jobData['company']?.toString() ?? "Unknown Company",
@@ -261,10 +267,8 @@ class AllJobsScreen extends GetView<AllJobsController> {
                       timePosted: job.timePostedFormatted,
                       logoUrl: jobData['logoUrl'] as String?,
                       onCompanyTap: () {
-                        final slug =
-                            (jobData['postedBySlug'] ?? '').toString();
-                        final type =
-                            (jobData['postedByType'] ?? '').toString();
+                        final slug = (jobData['postedBySlug'] ?? '').toString();
+                        final type = (jobData['postedByType'] ?? '').toString();
 
                         if (slug.isEmpty) {
                           Get.snackbar(
@@ -283,40 +287,40 @@ class AllJobsScreen extends GetView<AllJobsController> {
                         Get.to(() => RecruiterPublicViewScreen(slug: slug));
                       },
                       onTap: () {
-                        Get.to(
-                          () => JobDetailsScreen(jobData: jobData),
-                        );
+                        Get.to(() => JobDetailsScreen(jobData: jobData));
                       },
-                      onEasyApply: () {
-                        // Initialize JobDetailsController
-                        final jobDetailsController = Get.put(
-                          JobDetailsController(),
-                        );
+                      onEasyApply: appliedJobStatus.isApplied(job.id)
+                          ? null
+                          : () {
+                              // Initialize JobDetailsController
+                              final jobDetailsController = Get.put(
+                                JobDetailsController(),
+                              );
 
-                        // Prepare complete job data for JobApplicationScreen
-                        final jobId = job.id;
-                        final companyName =
-                            job.companyId?.cname ??
-                            job.recruiterId?.fullName ??
-                            "Unknown Company";
+                              // Prepare complete job data for JobApplicationScreen
+                              final jobId = job.id;
+                              final companyName =
+                                  job.companyId?.cname ??
+                                  job.recruiterId?.fullName ??
+                                  "Unknown Company";
 
-                        final applicationData = {
-                          '_id': jobId,
-                          'id': jobId,
-                          'jobTitle': job.title,
-                          'companyName': companyName,
-                          'location': job.location,
-                          'customQuestion': job.customQuestion
-                              .map((e) => e.toJson())
-                              .toList(),
-                          'raw': job.toJson(),
-                        };
+                              final applicationData = {
+                                '_id': jobId,
+                                'id': jobId,
+                                'jobTitle': job.title,
+                                'companyName': companyName,
+                                'location': job.location,
+                                'customQuestion': job.customQuestion
+                                    .map((e) => e.toJson())
+                                    .toList(),
+                                'raw': job.toJson(),
+                              };
 
-                        // Call the same method used by Job Details screen
-                        jobDetailsController.checkResumeAndApply(
-                          applicationData,
-                        );
-                      },
+                              // Call the same method used by Job Details screen
+                              jobDetailsController.checkResumeAndApply(
+                                applicationData,
+                              );
+                            },
                     );
                   }, childCount: controller.jobList.length),
                 );

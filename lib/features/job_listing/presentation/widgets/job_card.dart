@@ -16,6 +16,8 @@ class JobCard extends StatelessWidget {
 
   /// Apply is candidate-only — recruiters/companies pass false to hide it.
   final bool canApply;
+  final bool isApplied;
+  final bool isApplyStatusLoading;
 
   const JobCard({
     super.key,
@@ -30,6 +32,8 @@ class JobCard extends StatelessWidget {
     this.onEasyApply,
     this.onCompanyTap,
     this.canApply = true,
+    this.isApplied = false,
+    this.isApplyStatusLoading = false,
   });
 
   @override
@@ -65,7 +69,11 @@ class JobCard extends StatelessWidget {
                         height: 40,
                         fit: BoxFit.cover,
                         errorBuilder: (context, error, stackTrace) =>
-                             const Icon(Icons.business, size: 40, color: Colors.grey),
+                            const Icon(
+                              Icons.business,
+                              size: 40,
+                              color: Colors.grey,
+                            ),
                       )
                     : const Icon(Icons.business, size: 40, color: Colors.grey),
               ),
@@ -102,10 +110,22 @@ class JobCard extends StatelessWidget {
                 children: [
                   if (canApply) ...[
                     OutlinedButton(
-                      onPressed: onEasyApply,
+                      onPressed: isApplied || isApplyStatusLoading
+                          ? null
+                          : onEasyApply,
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: Colors.black,
-                        side: const BorderSide(color: Colors.grey),
+                        foregroundColor: isApplied
+                            ? Colors.green
+                            : Colors.black,
+                        disabledForegroundColor: isApplied
+                            ? Colors.green.shade700
+                            : Colors.black54,
+                        backgroundColor: isApplied
+                            ? Colors.green.shade50
+                            : Colors.transparent,
+                        side: BorderSide(
+                          color: isApplied ? Colors.green : Colors.grey,
+                        ),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(8),
                         ),
@@ -115,7 +135,14 @@ class JobCard extends StatelessWidget {
                         ),
                         minimumSize: const Size(0, 32),
                       ),
-                      child: const Text("Apply", style: TextStyle(fontSize: 12)),
+                      child: Text(
+                        isApplied
+                            ? "Applied"
+                            : isApplyStatusLoading
+                            ? "Checking..."
+                            : "Apply",
+                        style: const TextStyle(fontSize: 12),
+                      ),
                     ),
                     const SizedBox(height: 4),
                   ],
@@ -131,26 +158,38 @@ class JobCard extends StatelessWidget {
                     ),
                   ),
                 ],
-              )
+              ),
             ],
           ),
-          
+
           const SizedBox(height: 16),
-          
+
           // Description
           Text(
             "We are looking for a knowledgeable and patient $title to join our academic team.", // Dynamic description
-            style: const TextStyle(fontSize: 13, color: Colors.black87, height: 1.4),
+            style: const TextStyle(
+              fontSize: 13,
+              color: Colors.black87,
+              height: 1.4,
+            ),
             maxLines: 3,
             overflow: TextOverflow.ellipsis,
           ),
-           GestureDetector(
-             onTap: onTap,
-             child: Padding(
-               padding: const EdgeInsets.only(top: 4.0),
-               child: const Text("See more", style: TextStyle(color: AppColors.primaryBlue, fontSize: 13, fontWeight: FontWeight.w500, decoration: TextDecoration.underline)),
-             )
-           ),
+          GestureDetector(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 4.0),
+              child: const Text(
+                "See more",
+                style: TextStyle(
+                  color: AppColors.primaryBlue,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                  decoration: TextDecoration.underline,
+                ),
+              ),
+            ),
+          ),
 
           const SizedBox(height: 16),
 
@@ -163,32 +202,54 @@ class JobCard extends StatelessWidget {
             ),
             child: Row(
               children: [
-                 const Icon(Icons.auto_awesome, size: 20, color: Colors.cyan),
-                 const SizedBox(width: 8),
-                 Expanded(
-                   child: Column(
-                     crossAxisAlignment: CrossAxisAlignment.start,
-                     children: [
-                       Text("PROFILE FIT", style: TextStyle(fontSize: 10, color: Colors.grey.shade600, fontWeight: FontWeight.bold)),
-                       const Text("Check your fit", style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.black87)),
-                     ],
-                   ),
-                 ),
-                 OutlinedButton(
-                   onPressed: () {},
-                   style: OutlinedButton.styleFrom(
-                      backgroundColor: Colors.transparent,
-                      side: BorderSide(color: Colors.grey.shade400),
-                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
-                       minimumSize: const Size(0, 30),
-                   ),
-                   child: const Text("Analyze", style: TextStyle(color: Colors.black87, fontSize: 12)),
-                 ),
+                const Icon(Icons.auto_awesome, size: 20, color: Colors.cyan),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        "PROFILE FIT",
+                        style: TextStyle(
+                          fontSize: 10,
+                          color: Colors.grey.shade600,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const Text(
+                        "Check your fit",
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.black87,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                OutlinedButton(
+                  onPressed: () {},
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: Colors.transparent,
+                    side: BorderSide(color: Colors.grey.shade400),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 0,
+                    ),
+                    minimumSize: const Size(0, 30),
+                  ),
+                  child: const Text(
+                    "Analyze",
+                    style: TextStyle(color: Colors.black87, fontSize: 12),
+                  ),
+                ),
               ],
             ),
           ),
-          
+
           const SizedBox(height: 16),
 
           // Chips / Tags
@@ -204,18 +265,17 @@ class JobCard extends StatelessWidget {
             ],
           ),
 
-           const SizedBox(height: 16),
-           
-           // Footer Date
-           Text(
-             timePosted.contains("ago") ? timePosted : "Posted on $timePosted",
-             style: const TextStyle(
-               color: Colors.green,
-               fontWeight: FontWeight.bold,
-               fontSize: 13,
-             ),
-           )
+          const SizedBox(height: 16),
 
+          // Footer Date
+          Text(
+            timePosted.contains("ago") ? timePosted : "Posted on $timePosted",
+            style: const TextStyle(
+              color: Colors.green,
+              fontWeight: FontWeight.bold,
+              fontSize: 13,
+            ),
+          ),
         ],
       ),
     );
@@ -232,10 +292,13 @@ class JobCard extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-             Icon(icon, size: 14, color: Colors.black54),
-             const SizedBox(width: 4),
+            Icon(icon, size: 14, color: Colors.black54),
+            const SizedBox(width: 4),
           ],
-          Text(label, style: const TextStyle(fontSize: 12, color: Colors.black87)),
+          Text(
+            label,
+            style: const TextStyle(fontSize: 12, color: Colors.black87),
+          ),
         ],
       ),
     );

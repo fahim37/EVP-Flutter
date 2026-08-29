@@ -263,8 +263,9 @@ class _ElevatorPitchSectionState extends State<ElevatorPitchSection> {
                       onTap: recruiterController.isVideoUploading.value
                           ? null
                           : () async {
-                              await recruiterController.deleteElevatorVideo();
-                              widget.onDelete?.call();
+                              final deleted = await recruiterController
+                                  .deleteElevatorVideo();
+                              if (deleted) widget.onDelete?.call();
                             },
                       child: Padding(
                         padding: const EdgeInsets.all(8),

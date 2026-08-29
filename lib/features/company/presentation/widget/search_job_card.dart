@@ -1,7 +1,5 @@
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../job_listing/presentation/screens/job_details_screen.dart';
@@ -15,9 +13,11 @@ class CompanyJobCard extends StatefulWidget {
   final int applicants;
   final String postedDate;
   final String description;
-  final String? companyLogo; 
+  final String? companyLogo;
   final VoidCallback? onEasyApply;
-  final VoidCallback? onTap;// new field
+  final VoidCallback? onTap; // new field
+  final bool isApplied;
+  final bool isApplyStatusLoading;
 
   const CompanyJobCard({
     super.key,
@@ -32,6 +32,8 @@ class CompanyJobCard extends StatefulWidget {
     this.companyLogo,
     this.onEasyApply,
     this.onTap, // 👈 new
+    this.isApplied = false,
+    this.isApplyStatusLoading = false,
   });
 
   @override
@@ -104,19 +106,43 @@ class _CompanyJobCardState extends State<CompanyJobCard> {
                   ],
                 ),
               ),
-               Column(
+              Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                   OutlinedButton(
-                    onPressed: widget.onEasyApply,
+                  OutlinedButton(
+                    onPressed: widget.isApplied || widget.isApplyStatusLoading
+                        ? null
+                        : widget.onEasyApply,
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.black,
-                      side: const BorderSide(color: Colors.grey),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 0),
+                      foregroundColor: widget.isApplied
+                          ? Colors.green
+                          : Colors.black,
+                      disabledForegroundColor: widget.isApplied
+                          ? Colors.green.shade700
+                          : Colors.black54,
+                      backgroundColor: widget.isApplied
+                          ? Colors.green.shade50
+                          : Colors.transparent,
+                      side: BorderSide(
+                        color: widget.isApplied ? Colors.green : Colors.grey,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 0,
+                      ),
                       minimumSize: const Size(0, 32),
                     ),
-                    child: const Text("Apply", style: TextStyle(fontSize: 12)),
+                    child: Text(
+                      widget.isApplied
+                          ? "Applied"
+                          : widget.isApplyStatusLoading
+                          ? "Checking..."
+                          : "Apply",
+                      style: const TextStyle(fontSize: 12),
+                    ),
                   ),
                   const SizedBox(height: 4),
                   GestureDetector(
@@ -131,7 +157,7 @@ class _CompanyJobCardState extends State<CompanyJobCard> {
                     ),
                   ),
                 ],
-              )
+              ),
 
               /// View details
               // TextButton(
@@ -187,7 +213,6 @@ class _CompanyJobCardState extends State<CompanyJobCard> {
           const SizedBox(height: 12),
 
           // /// Description with See More
-   
           const SizedBox(height: 12),
 
           /// Date

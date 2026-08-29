@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:giveandtake/core/theme/app_colors.dart';
 import 'package:giveandtake/features/company/presentation/screen/public_view_seach_screen.dart';
 import '../controller/job_listing_controller.dart';
+import '../controllers/applied_job_status_controller.dart';
 import '../../../recruiter_account/presentation/screens/recruiter_public_view.dart';
 import '../widgets/job_card.dart';
 import 'job_application_screen.dart';
@@ -16,6 +17,7 @@ class JobListingScreen extends StatelessWidget {
         Get.isRegistered<JobListingController>()
         ? Get.find<JobListingController>()
         : Get.put(JobListingController(getJobsUseCase: Get.find()));
+    final appliedJobStatus = Get.find<AppliedJobStatusController>();
 
     return Scaffold(
       backgroundColor: Colors.grey[50],
@@ -129,7 +131,10 @@ class JobListingScreen extends StatelessWidget {
                 itemCount: jobs.length,
                 itemBuilder: (context, index) {
                   final job = jobs[index];
+                  final jobId = (job['id'] ?? job['_id'] ?? '').toString();
                   return JobCard(
+                    isApplied: appliedJobStatus.isApplied(jobId),
+                    isApplyStatusLoading: appliedJobStatus.isLoading.value,
                     title: job['title'] ?? 'Unknown Title',
                     company: job['company'] ?? 'Unknown Company',
                     location: job['location'] ?? 'Unknown Location',
@@ -158,8 +163,10 @@ class JobListingScreen extends StatelessWidget {
                       Get.to(() => RecruiterPublicViewScreen(slug: slug));
                     },
                     onTap: () => controller.onJobTap(job),
-                    onEasyApply: () =>
-                        Get.to(() => JobApplicationScreen(jobData: job)),
+                    onEasyApply: appliedJobStatus.isApplied(jobId)
+                        ? null
+                        : () =>
+                              Get.to(() => JobApplicationScreen(jobData: job)),
                   );
                 },
               );

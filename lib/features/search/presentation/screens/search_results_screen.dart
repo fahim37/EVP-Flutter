@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:giveandtake/features/company/data/model/seach_all_user_response_model.dart';
 import 'package:giveandtake/features/company/presentation/screen/public_view_seach_screen.dart';
 import 'package:giveandtake/features/job_listing/presentation/screens/job_details_screen.dart';
+import 'package:giveandtake/features/job_listing/presentation/controllers/applied_job_status_controller.dart';
 import 'package:giveandtake/features/job_listing/presentation/widgets/job_card.dart';
 import 'package:giveandtake/features/public_view/screens/public_view_candidate_screens.dart';
 import 'package:giveandtake/features/recruiter_account/presentation/screens/recruiter_public_view.dart';
@@ -20,6 +21,8 @@ class SearchResultsScreen extends StatefulWidget {
 class _SearchResultsScreenState extends State<SearchResultsScreen>
     with SingleTickerProviderStateMixin {
   final GlobalSearchController controller = Get.find<GlobalSearchController>();
+  final AppliedJobStatusController appliedJobStatus =
+      Get.find<AppliedJobStatusController>();
   late final TabController _tabController;
   late final TextEditingController _searchField;
 
@@ -88,8 +91,10 @@ class _SearchResultsScreenState extends State<SearchResultsScreen>
                     prefixIcon: const Icon(Icons.search),
                     filled: true,
                     fillColor: Colors.white,
-                    contentPadding:
-                        const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
+                    contentPadding: const EdgeInsets.symmetric(
+                      vertical: 0,
+                      horizontal: 16,
+                    ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
                       borderSide: BorderSide.none,
@@ -116,10 +121,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen>
       ),
       body: TabBarView(
         controller: _tabController,
-        children: [
-          _buildPeopleTab(),
-          _buildJobsTab(),
-        ],
+        children: [_buildPeopleTab(), _buildJobsTab()],
       ),
     );
   }
@@ -153,8 +155,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen>
             }
             return NotificationListener<ScrollNotification>(
               onNotification: (info) {
-                if (info.metrics.pixels >=
-                        info.metrics.maxScrollExtent - 200 &&
+                if (info.metrics.pixels >= info.metrics.maxScrollExtent - 200 &&
                     controller.peopleHasMore.value) {
                   controller.loadMorePeople();
                 }
@@ -168,8 +169,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen>
                     return controller.peopleHasMore.value
                         ? const Padding(
                             padding: EdgeInsets.all(16),
-                            child:
-                                Center(child: CircularProgressIndicator()),
+                            child: Center(child: CircularProgressIndicator()),
                           )
                         : const SizedBox(height: 8);
                   }
@@ -202,13 +202,21 @@ class _SearchResultsScreenState extends State<SearchResultsScreen>
                     value: controller.selectedRole.value,
                     items: const [
                       DropdownMenuItem(
-                          value: 'All Roles', child: Text('All Roles')),
+                        value: 'All Roles',
+                        child: Text('All Roles'),
+                      ),
                       DropdownMenuItem(
-                          value: 'candidate', child: Text('Candidates')),
+                        value: 'candidate',
+                        child: Text('Candidates'),
+                      ),
                       DropdownMenuItem(
-                          value: 'recruiter', child: Text('Recruiters')),
+                        value: 'recruiter',
+                        child: Text('Recruiters'),
+                      ),
                       DropdownMenuItem(
-                          value: 'company', child: Text('Companies')),
+                        value: 'company',
+                        child: Text('Companies'),
+                      ),
                     ],
                     onChanged: (v) {
                       if (v != null) controller.updateRole(v);
@@ -240,8 +248,8 @@ class _SearchResultsScreenState extends State<SearchResultsScreen>
         backgroundColor: Colors.grey[300],
         backgroundImage:
             (user.avatar?.url != null && user.avatar!.url!.isNotEmpty)
-                ? NetworkImage(user.avatar!.url!)
-                : null,
+            ? NetworkImage(user.avatar!.url!)
+            : null,
         child: (user.avatar?.url == null || user.avatar!.url!.isEmpty)
             ? Text(
                 (user.name.isNotEmpty ? user.name[0] : '?').toUpperCase(),
@@ -262,8 +270,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen>
           if (isImmediate) ...[
             const SizedBox(width: 8),
             Container(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
               decoration: BoxDecoration(
                 color: Colors.green.withOpacity(0.1),
                 borderRadius: BorderRadius.circular(20),
@@ -345,6 +352,8 @@ class _SearchResultsScreenState extends State<SearchResultsScreen>
             }
             final job = controller.jobs[index];
             return JobCard(
+              isApplied: appliedJobStatus.isApplied(job.id),
+              isApplyStatusLoading: appliedJobStatus.isLoading.value,
               title: job.title,
               company: job.companyId?.cname ?? 'Unknown',
               location: job.location,
@@ -352,9 +361,8 @@ class _SearchResultsScreenState extends State<SearchResultsScreen>
               salary: job.salaryRange,
               timePosted: job.timePostedFormatted,
               logoUrl: job.companyId?.clogo,
-              onTap: () => Get.to(
-                () => JobDetailsScreen(jobData: job.toDisplayMap()),
-              ),
+              onTap: () =>
+                  Get.to(() => JobDetailsScreen(jobData: job.toDisplayMap())),
             );
           },
         ),

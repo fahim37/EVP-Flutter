@@ -13,6 +13,7 @@ import 'package:giveandtake/features/job_listing/domain/repositories/job_applica
 import 'package:giveandtake/features/job_listing/domain/usecases/get_job_details_usecase.dart';
 import 'package:giveandtake/features/job_listing/domain/usecases/get_user_profile_usecase.dart';
 import 'package:giveandtake/features/job_listing/domain/usecases/submit_job_application_usecase.dart';
+import 'package:giveandtake/features/job_listing/presentation/controllers/applied_job_status_controller.dart';
 import 'package:giveandtake/features/profile_dasboard/presentation/screens/job_history.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -171,18 +172,20 @@ class JobApplicationController extends GetxController {
       isPickingResume.value = true;
       print('🔄 Opening file picker on ${Platform.operatingSystem}...');
 
-      final pickerRequest = FilePicker.platform.pickFiles(
-        withData: false,
-        allowMultiple: false,
-        type: FileType.custom,
-        allowedExtensions: ['pdf', 'doc', 'docx'],
-      ).timeout(
-        const Duration(seconds: 30),
-        onTimeout: () {
-          print('⏱️ File picker timeout');
-          return null;
-        },
-      );
+      final pickerRequest = FilePicker.platform
+          .pickFiles(
+            withData: false,
+            allowMultiple: false,
+            type: FileType.custom,
+            allowedExtensions: ['pdf', 'doc', 'docx'],
+          )
+          .timeout(
+            const Duration(seconds: 30),
+            onTimeout: () {
+              print('⏱️ File picker timeout');
+              return null;
+            },
+          );
       _activeResumePickerRequest = pickerRequest;
       final result = await pickerRequest;
 
@@ -207,9 +210,7 @@ class JobApplicationController extends GetxController {
       }
     } finally {
       // Add longer delay on iOS to ensure the platform channel fully closes
-      await Future.delayed(Duration(
-        milliseconds: Platform.isIOS ? 800 : 300,
-      ));
+      await Future.delayed(Duration(milliseconds: Platform.isIOS ? 800 : 300));
       isPickingResume.value = false;
       _activeResumePickerRequest = null;
     }
@@ -228,8 +229,8 @@ class JobApplicationController extends GetxController {
   bool get shouldAskVisa {
     final requirements =
         jobData.value?['applicationRequirement'] as List<dynamic>? ??
-            jobData.value?['raw']?['applicationRequirement'] as List<dynamic>? ??
-            [];
+        jobData.value?['raw']?['applicationRequirement'] as List<dynamic>? ??
+        [];
     return requirements.any((requirement) {
       if (requirement is! Map<String, dynamic>) return false;
       final label =
@@ -241,8 +242,8 @@ class JobApplicationController extends GetxController {
   bool get isVisaRequired {
     final requirements =
         jobData.value?['applicationRequirement'] as List<dynamic>? ??
-            jobData.value?['raw']?['applicationRequirement'] as List<dynamic>? ??
-            [];
+        jobData.value?['raw']?['applicationRequirement'] as List<dynamic>? ??
+        [];
     for (final requirement in requirements) {
       if (requirement is! Map<String, dynamic>) continue;
       final label =
@@ -258,8 +259,8 @@ class JobApplicationController extends GetxController {
   bool get isResumeRequired {
     final requirements =
         jobData.value?['applicationRequirement'] as List<dynamic>? ??
-            jobData.value?['raw']?['applicationRequirement'] as List<dynamic>? ??
-            [];
+        jobData.value?['raw']?['applicationRequirement'] as List<dynamic>? ??
+        [];
     for (final requirement in requirements) {
       if (requirement is! Map<String, dynamic>) continue;
       final label =
@@ -377,10 +378,7 @@ class JobApplicationController extends GetxController {
         if (id != null && answerControllers.containsKey(id.toString())) {
           final answer = answerControllers[id.toString()]?.text.trim() ?? '';
           if (answer.isNotEmpty) {
-            answers.add({
-              'question': q['question'] ?? '',
-              'ans': answer,
-            });
+            answers.add({'question': q['question'] ?? '', 'ans': answer});
           }
         }
       }
@@ -405,19 +403,16 @@ class JobApplicationController extends GetxController {
           userId: userId,
         );
 
-        final uploadedResumeId = uploadResult.fold<String?>(
-          (failure) {
-            Get.snackbar(
-              'Error',
-              failure.message,
-              snackPosition: SnackPosition.BOTTOM,
-              backgroundColor: Colors.red,
-              colorText: Colors.white,
-            );
-            return null;
-          },
-          (success) => success.data,
-        );
+        final uploadedResumeId = uploadResult.fold<String?>((failure) {
+          Get.snackbar(
+            'Error',
+            failure.message,
+            snackPosition: SnackPosition.BOTTOM,
+            backgroundColor: Colors.red,
+            colorText: Colors.white,
+          );
+          return null;
+        }, (success) => success.data);
 
         if (uploadedResumeId == null || uploadedResumeId.isEmpty) {
           isSubmittingApplication.value = false;
@@ -462,6 +457,10 @@ class JobApplicationController extends GetxController {
           );
         },
         (success) {
+          if (Get.isRegistered<AppliedJobStatusController>()) {
+            Get.find<AppliedJobStatusController>().markApplied(jobId);
+          }
+
           Get.snackbar(
             'Success',
             'Application submitted successfully!',
@@ -489,7 +488,10 @@ class JobApplicationController extends GetxController {
     }
   }
 
-  Future<void> _legacySubmitApplication(String jobId, {String? resumeId}) async {
+  Future<void> _legacySubmitApplication(
+    String jobId, {
+    String? resumeId,
+  }) async {
     print('========== SUBMIT APPLICATION CALLED ==========');
     print('JobId received: "$jobId"');
     print('JobId isEmpty: ${jobId.isEmpty}');
