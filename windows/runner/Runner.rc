@@ -90,12 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "com.pooelcentral" "\0"
-            VALUE "FileDescription", "giveandtake" "\0"
+            VALUE "FileDescription", "EVPitch Pro" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "giveandtake" "\0"
+            VALUE "InternalName", "EVPitch Pro" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2026 com.pooelcentral. All rights reserved." "\0"
             VALUE "OriginalFilename", "giveandtake.exe" "\0"
-            VALUE "ProductName", "giveandtake" "\0"
+            VALUE "ProductName", "EVPitch Pro" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

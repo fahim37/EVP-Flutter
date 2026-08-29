@@ -115,29 +115,29 @@ class PublicProfileActionRow extends StatelessWidget {
           ),
           const SizedBox(width: 10),
         ],
-        Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: onShare,
-            borderRadius: BorderRadius.circular(9),
-            child: Ink(
-              height: 34,
-              width: 36,
-              decoration: BoxDecoration(
-                color: _lightBlue,
-                borderRadius: BorderRadius.circular(9),
-                boxShadow: [
-                  BoxShadow(
-                    color: _blue.withOpacity(0.12),
-                    blurRadius: 8,
-                    offset: const Offset(0, 3),
-                  ),
-                ],
-              ),
-              child: const Icon(Icons.share, color: _blue, size: 18),
-            ),
-          ),
-        ),
+        // Material(
+        //   color: Colors.transparent,
+        //   child: InkWell(
+        //     onTap: onShare,
+        //     borderRadius: BorderRadius.circular(9),
+        //     child: Ink(
+        //       height: 34,
+        //       width: 36,
+        //       decoration: BoxDecoration(
+        //         color: _lightBlue,
+        //         borderRadius: BorderRadius.circular(9),
+        //         boxShadow: [
+        //           BoxShadow(
+        //             color: _blue.withOpacity(0.12),
+        //             blurRadius: 8,
+        //             offset: const Offset(0, 3),
+        //           ),
+        //         ],
+        //       ),
+        //       child: const Icon(Icons.share, color: _blue, size: 18),
+        //     ),
+        //   ),
+        // ),
       ],
     );
   }
