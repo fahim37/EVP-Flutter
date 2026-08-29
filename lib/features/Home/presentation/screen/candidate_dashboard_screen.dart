@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
@@ -23,18 +25,39 @@ class CandidateDashboardScreen extends StatefulWidget {
       _CandidateDashboardScreenState();
 }
 
-class _CandidateDashboardScreenState extends State<CandidateDashboardScreen> {
+class _CandidateDashboardScreenState extends State<CandidateDashboardScreen>
+    with WidgetsBindingObserver {
   final CandidateDashboardController controller = Get.put(
     CandidateDashboardController(),
   );
 
   String? _accessToken;
+  Timer? _pitchEntitlementTimer;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     print('🚀 [CandidateDashboardScreen] Screen initialized');
     _initializeData();
+    _pitchEntitlementTimer = Timer.periodic(
+      const Duration(minutes: 1),
+      (_) => _refreshPitchEntitlement(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _pitchEntitlementTimer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _refreshPitchEntitlement();
+    }
   }
 
   Future<void> _initializeData() async {
@@ -51,6 +74,23 @@ class _CandidateDashboardScreenState extends State<CandidateDashboardScreen> {
   Future<void> _refreshData() async {
     print('🔄 [CandidateDashboardScreen] Manual refresh triggered');
     await controller.fetchDashboardData();
+  }
+
+  Future<void> _refreshPitchEntitlement() async {
+    if (!mounted || controller.isLoadingResume.value) return;
+
+    final userId = await Get.find<AuthStorageService>().getUserId();
+    if (!mounted ||
+        controller.isLoadingResume.value ||
+        userId == null ||
+        userId.isEmpty) {
+      return;
+    }
+
+    // The resume endpoint omits an expired paid-length pitch. Refreshing only
+    // this resource swaps the player for the normal upload card without also
+    // polling the candidate's applied jobs.
+    await controller.fetchResume(userId);
   }
 
   @override
