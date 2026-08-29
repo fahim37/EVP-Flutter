@@ -240,7 +240,7 @@ class AllJobsScreen extends GetView<AllJobsController> {
                         padding: const EdgeInsets.all(30.0),
                         child: Text(
                           controller.searchText.value.isNotEmpty
-                              ? "No item available for this search"
+                              ? "No items available for this search"
                               : "No jobs found",
                         ),
                       ),

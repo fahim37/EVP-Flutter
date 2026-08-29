@@ -1113,7 +1113,7 @@ class _JobUpdateScreenState extends State<JobUpdateScreen> {
                     ),
                     onPressed: () {},
                     child: const Text(
-                      "cancle",
+                      "Cancel",
                       style: TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.bold,

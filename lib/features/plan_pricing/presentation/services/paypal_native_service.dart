@@ -19,7 +19,7 @@ class PaypalNativeService {
         'isSandbox': isSandbox,
       });
     } on PlatformException catch (e) {
-      debugPrint("Failed to init PayPal: '${e.message}'.");
+      debugPrint("Failed to initialize PayPal: '${e.message}'.");
       rethrow;
     }
   }

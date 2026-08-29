@@ -390,16 +390,16 @@ class _PaymentScreenState extends State<PaymentScreen> {
         '✅ PayPal Payment: Backend order created with OrderId: $_backendOrderId',
       );
 
-      // Step 2: Get the approve URL from the response
+      // Step 2: Get the approval URL from the response
       final approveUrl = orderResponse.approveUrl;
 
       if (approveUrl == null || approveUrl.isEmpty) {
-        throw Exception('No approve URL found in order response');
+        throw Exception('No approval URL found in order response');
       }
 
-      print('✅ PayPal Payment: Approve URL: $approveUrl');
+      print('✅ PayPal Payment: Approval URL: $approveUrl');
 
-      // Step 3: Navigate to PayPal WebView with the approve URL
+      // Step 3: Navigate to PayPal WebView with the approval URL
       setState(() {
         _isProcessing = false;
       });

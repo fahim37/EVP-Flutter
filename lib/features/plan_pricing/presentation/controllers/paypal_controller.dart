@@ -13,7 +13,7 @@ class PaypalController extends BaseController {
   final PaypalServices _paypalServices = PaypalServices();
   final PaypalNativeService _paypalNativeService = PaypalNativeService();
 
-  /// Create PayPal order and return the response with approve URL
+  /// Create PayPal order and return the response with the approval URL
   Future<PaypalCreateOrderResponse?> createOrder(double amount) async {
     setLoading(true);
     clearError();

@@ -50,7 +50,7 @@ class _CompanyPaypalWebViewScreenState
         // If approveUrl is provided directly (backend create-order flow)
         if (widget.approveUrl != null && widget.approveUrl!.isNotEmpty) {
           print(
-            '✅ [Company PayPal]: Using provided approve URL: ${widget.approveUrl}',
+            '✅ [Company PayPal]: Using provided approval URL: ${widget.approveUrl}',
           );
 
           setState(() {

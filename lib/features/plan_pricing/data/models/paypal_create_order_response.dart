@@ -39,7 +39,7 @@ class PaypalCreateOrderResponse {
     return {'orderId': orderId, 'links': links.map((e) => e.toJson()).toList()};
   }
 
-  /// Helper to find approve URL
+  /// Helper to find the approval URL
   String? get approveUrl {
     try {
       final approveLink = links.firstWhere((link) => link.rel == 'approve');

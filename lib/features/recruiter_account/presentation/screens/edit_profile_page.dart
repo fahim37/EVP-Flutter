@@ -945,7 +945,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                             ),
                           ),
                           child: Text(
-                            'Cancle',
+                            'Cancel',
                             style: TextStyle(
                               color: Colors.white,
                               fontSize: 15,

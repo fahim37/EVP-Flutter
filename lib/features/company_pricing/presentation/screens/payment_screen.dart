@@ -300,7 +300,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
 
       final approveUrl = orderResponse.approveUrl;
       if (approveUrl == null || approveUrl.isEmpty) {
-        throw Exception('No approve URL found in order response');
+        throw Exception('No approval URL found in order response');
       }
 
       setState(() => _isProcessing = false);

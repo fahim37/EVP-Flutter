@@ -17,7 +17,7 @@ class SecureStoreServices {
 
   /// [Method to store data securely]
   Future<void> storeData(String key, String value) async {
-    DPrint.log("Successfully store the data");
+    DPrint.log("Successfully stored the data");
     await _storage.write(key: key, value: value);
   }
 

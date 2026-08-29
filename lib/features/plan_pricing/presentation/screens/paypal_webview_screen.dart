@@ -49,14 +49,14 @@ class _PaypalWebViewScreenState extends State<PaypalWebViewScreen> {
       try {
         // If approveUrl is provided, use it directly (for PayPal button flow)
         if (widget.approveUrl != null && widget.approveUrl!.isNotEmpty) {
-          print('✅ PayPal: Using provided approve URL: ${widget.approveUrl}');
+          print('✅ PayPal: Using provided approval URL: ${widget.approveUrl}');
 
           setState(() {
             checkoutUrl = widget.approveUrl;
             // No executeUrl needed for the new flow as backend will handle capture
           });
 
-          // Initialize WebViewController with the approve URL
+          // Initialize WebViewController with the approval URL
           if (checkoutUrl != null) {
             print('🔵 PayPal: Initializing WebView with URL: $checkoutUrl');
             _webViewController = WebViewController()

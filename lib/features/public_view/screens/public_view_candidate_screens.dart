@@ -574,7 +574,7 @@ class _PublicViewCandidateScreenState extends State<PublicViewCandidateScreen> {
           final data = controller.candidateView.value;
 
           if (data == null || data.resume == null) {
-            return const Center(child: Text("No Data Found"));
+            return const Center(child: Text("No data found"));
           }
 
           final resume = data.resume!;
@@ -755,7 +755,7 @@ class _PublicViewCandidateScreenState extends State<PublicViewCandidateScreen> {
               else
                 const Padding(
                   padding: EdgeInsets.symmetric(horizontal: 20, vertical: 20),
-                  child: Text("No Experience Added"),
+                  child: Text("No experience added"),
                 ),
 
               const SizedBox(height: 20),
@@ -770,7 +770,7 @@ class _PublicViewCandidateScreenState extends State<PublicViewCandidateScreen> {
               else
                 const Padding(
                   padding: EdgeInsets.symmetric(horizontal: 20, vertical: 20),
-                  child: Text("No Education Added"),
+                  child: Text("No education added"),
                 ),
 
               const SizedBox(height: 24),

@@ -983,7 +983,7 @@ class _JobDetailsStepState extends State<JobDetailsStep> {
                       child: Container(
                         decoration: BoxDecoration(),
                         child: Text(
-                          'Cancle',
+                          'Cancel',
                           style: TextStyle(
                             color: Color(0xFF2B7FD0),
                             fontWeight: FontWeight.bold,
