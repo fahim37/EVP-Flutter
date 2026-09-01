@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import 'job_fit_panel.dart';
 
 class JobCard extends StatelessWidget {
+  final String jobId;
   final String title;
   final String company;
   final String location;
@@ -18,9 +20,11 @@ class JobCard extends StatelessWidget {
   final bool canApply;
   final bool isApplied;
   final bool isApplyStatusLoading;
+  final bool showJobFit;
 
   const JobCard({
     super.key,
+    this.jobId = '',
     required this.title,
     required this.company,
     required this.location,
@@ -34,6 +38,7 @@ class JobCard extends StatelessWidget {
     this.canApply = true,
     this.isApplied = false,
     this.isApplyStatusLoading = false,
+    this.showJobFit = false,
   });
 
   @override
@@ -193,64 +198,10 @@ class JobCard extends StatelessWidget {
 
           const SizedBox(height: 16),
 
-          // Profile Fit Section (Static for UI)
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: const Color(0xFFF0F5FA), // Light blueish gray
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Row(
-              children: [
-                const Icon(Icons.auto_awesome, size: 20, color: Colors.cyan),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        "PROFILE FIT",
-                        style: TextStyle(
-                          fontSize: 10,
-                          color: Colors.grey.shade600,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const Text(
-                        "Check your fit",
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.black87,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                OutlinedButton(
-                  onPressed: () {},
-                  style: OutlinedButton.styleFrom(
-                    backgroundColor: Colors.transparent,
-                    side: BorderSide(color: Colors.grey.shade400),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 0,
-                    ),
-                    minimumSize: const Size(0, 30),
-                  ),
-                  child: const Text(
-                    "Analyze",
-                    style: TextStyle(color: Colors.black87, fontSize: 12),
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 16),
+          if (showJobFit && jobId.isNotEmpty) ...[
+            JobFitPanel(key: ValueKey(jobId), jobId: jobId),
+            const SizedBox(height: 16),
+          ],
 
           // Chips / Tags
           Wrap(

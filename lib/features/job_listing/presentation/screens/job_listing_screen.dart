@@ -133,6 +133,9 @@ class JobListingScreen extends StatelessWidget {
                   final job = jobs[index];
                   final jobId = (job['id'] ?? job['_id'] ?? '').toString();
                   return JobCard(
+                    key: ValueKey(jobId),
+                    jobId: jobId,
+                    showJobFit: controller.isCandidate,
                     isApplied: appliedJobStatus.isApplied(jobId),
                     isApplyStatusLoading: appliedJobStatus.isLoading.value,
                     title: job['title'] ?? 'Unknown Title',

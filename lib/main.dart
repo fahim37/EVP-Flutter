@@ -8,6 +8,7 @@ import 'package:giveandtake/core/services/deep_link_service.dart';
 import 'package:giveandtake/core/theme/app_theme.dart';
 import 'package:giveandtake/features/auth/presentation/screens/splash_screen.dart';
 import 'package:giveandtake/features/content_pages/presentation/screens/content_page_screen.dart';
+import 'package:giveandtake/features/chatbot/presentation/widgets/chatbot_overlay.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -34,6 +35,8 @@ class MyApp extends StatelessWidget {
         FlutterQuillLocalizations.delegate,
       ],
       supportedLocales: const [Locale('en')],
+      builder: (context, child) =>
+          ChatbotOverlay(child: child ?? const SizedBox.shrink()),
       getPages: [
         GetPage(
           name: '/pages/:slug',

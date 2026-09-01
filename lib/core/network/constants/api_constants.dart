@@ -66,6 +66,11 @@ class ApiConstants {
   static CompanyAccountApi get company => CompanyAccountApi();
   static ResumeEndpoints get resume => ResumeEndpoints();
   static SearchEndpoints get search => SearchEndpoints();
+  static ChatbotEndpoints get chatbot => ChatbotEndpoints();
+}
+
+class ChatbotEndpoints {
+  final String chat = '${ApiConstants.baseUrl}/chatbot/chat';
 }
 
 /// Global search endpoints (people + jobs), mirroring the web frontend's
@@ -104,6 +109,9 @@ class JobEndpoints {
   final String applyJob = '${ApiConstants.baseUrl}/applied-jobs';
   final String myAppliedJobIds =
       '${ApiConstants.baseUrl}/applied-jobs/me/job-ids';
+
+  String aiFit(String jobId) =>
+      '${ApiConstants.baseUrl}/jobs/${Uri.encodeComponent(jobId)}/ai-fit';
 }
 
 class RecruiterAccountApi {

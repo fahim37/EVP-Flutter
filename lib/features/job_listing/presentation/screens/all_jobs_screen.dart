@@ -254,6 +254,9 @@ class AllJobsScreen extends GetView<AllJobsController> {
                     final job = controller.jobList[index];
                     final jobData = job.toDisplayMap();
                     return JobCard(
+                      key: ValueKey(job.id),
+                      jobId: job.id,
+                      showJobFit: controller.isCandidate,
                       canApply: canApply,
                       isApplied: appliedJobStatus.isApplied(job.id),
                       isApplyStatusLoading:

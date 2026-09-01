@@ -8,6 +8,7 @@ import 'package:giveandtake/features/job_listing/presentation/widgets/job_card.d
 import 'package:giveandtake/features/public_view/screens/public_view_candidate_screens.dart';
 import 'package:giveandtake/features/recruiter_account/presentation/screens/recruiter_public_view.dart';
 import 'package:giveandtake/features/search/presentation/controller/search_controller.dart';
+import 'package:giveandtake/core/network/services/auth_storage_service.dart';
 
 /// Full search-results screen (web /all-users parity) with a People tab and a
 /// Jobs tab, both seeded by the shared query in [GlobalSearchController].
@@ -25,6 +26,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen>
       Get.find<AppliedJobStatusController>();
   late final TabController _tabController;
   late final TextEditingController _searchField;
+  bool _isCandidate = false;
 
   static const Color _accent = Color(0xFF2B7FD0);
 
@@ -35,6 +37,13 @@ class _SearchResultsScreenState extends State<SearchResultsScreen>
     _searchField = TextEditingController(text: controller.query.value);
     // Load jobs for the current query and keep them fresh on edits.
     controller.onResultsScreenOpen();
+    _loadRole();
+  }
+
+  Future<void> _loadRole() async {
+    final role = await Get.find<AuthStorageService>().getUserRole();
+    if (!mounted) return;
+    setState(() => _isCandidate = role?.trim().toLowerCase() == 'candidate');
   }
 
   @override
@@ -352,6 +361,9 @@ class _SearchResultsScreenState extends State<SearchResultsScreen>
             }
             final job = controller.jobs[index];
             return JobCard(
+              key: ValueKey(job.id),
+              jobId: job.id,
+              showJobFit: _isCandidate,
               isApplied: appliedJobStatus.isApplied(job.id),
               isApplyStatusLoading: appliedJobStatus.isLoading.value,
               title: job.title,

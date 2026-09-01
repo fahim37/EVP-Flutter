@@ -1,6 +1,7 @@
 import 'package:get/get.dart';
 import 'package:giveandtake/features/job_listing/domain/usecases/get_jobs_usecase.dart';
 import 'package:giveandtake/features/job_listing/presentation/screens/job_details_screen.dart';
+import 'package:giveandtake/core/network/services/auth_storage_service.dart';
 
 class JobListingController extends GetxController {
   final GetJobsUseCase _getJobsUseCase;
@@ -17,11 +18,20 @@ class JobListingController extends GetxController {
   final RxBool isLoading = true.obs;
   final RxString selectedLocation = 'All Locations'.obs;
   final RxString errorMessage = ''.obs;
+  final role = RxnString();
+  bool get isCandidate => role.value?.trim().toLowerCase() == 'candidate';
 
   @override
   void onInit() {
     super.onInit();
+    _loadRole();
     fetchJobs();
+  }
+
+  Future<void> _loadRole() async {
+    role.value = (await Get.find<AuthStorageService>().getUserRole())
+        ?.trim()
+        .toLowerCase();
   }
 
   void fetchJobs() async {

@@ -3,12 +3,14 @@ import 'package:giveandtake/features/Home/data/repositories/content_repository_i
 import 'package:giveandtake/features/Home/domain/repositories/content_repository.dart';
 import 'package:giveandtake/features/auth/data/repo/auth_repo_impl.dart';
 import 'package:giveandtake/features/auth/domain/repo/auth_repo.dart';
+import 'package:giveandtake/features/chatbot/data/repositories/chatbot_repository.dart';
 import 'package:giveandtake/features/company/data/repo/company_impl.dart';
 import 'package:giveandtake/features/company/domain/repo/company_repo.dart';
 import 'package:giveandtake/features/content_pages/data/repositories/content_pages_repository.dart';
 import 'package:giveandtake/features/create_job/data/repo/category_rapo_impl.dart';
 import 'package:giveandtake/features/create_job/domain/category_repo.dart';
 import 'package:giveandtake/features/job_listing/data/repo/job_listing_repository_impl.dart';
+import 'package:giveandtake/features/job_listing/data/repo/job_fit_repository.dart';
 import 'package:giveandtake/features/job_listing/data/repo/user_profile_repository_impl.dart';
 import 'package:giveandtake/features/job_listing/data/repositories/job_application_repository_impl.dart';
 import 'package:giveandtake/features/job_listing/domain/repo/job_listing_repository.dart';
@@ -31,6 +33,11 @@ void setupRepository() {
     fenix: true,
   );
 
+  Get.lazyPut<ChatbotRepository>(
+    () => ChatbotRepository(apiClient: Get.find()),
+    fenix: true,
+  );
+
   Get.lazyPut<Repo>(
     () => RepoImplementation(apiClient: Get.find()),
     fenix: true,
@@ -38,6 +45,11 @@ void setupRepository() {
 
   Get.lazyPut<JobListingRepository>(
     () => JobListingRepositoryImpl(apiClient: Get.find()),
+    fenix: true,
+  );
+
+  Get.lazyPut<JobFitRepository>(
+    () => JobFitRepository(apiClient: Get.find()),
     fenix: true,
   );
 
@@ -63,7 +75,10 @@ void setupRepository() {
     () => JobApplicationRepositoryImpl(),
     fenix: true,
   );
-  Get.lazyPut<NotificationRepository>(() => NotificationRepository(), fenix: true);
+  Get.lazyPut<NotificationRepository>(
+    () => NotificationRepository(),
+    fenix: true,
+  );
   Get.lazyPut<MessagingRepository>(() => MessagingRepository(), fenix: true);
   Get.lazyPut<CompanyRepository>(
     () => CompanyRepoImplementation(apiClient: Get.find()),

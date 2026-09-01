@@ -4,6 +4,7 @@ import 'package:giveandtake/features/auth/presentation/controller/auth_controlle
 import 'package:giveandtake/features/company/presentation/controller/company_account_controller.dart';
 import 'package:giveandtake/features/company/presentation/controller/company_details_controller.dart';
 import 'package:giveandtake/features/company_pricing/presentation/controllers/company_pricing_controller.dart';
+import 'package:giveandtake/features/chatbot/presentation/controllers/chatbot_controller.dart';
 import 'package:giveandtake/features/create_job/presentation/controller/category_controller.dart';
 import 'package:giveandtake/features/job_listing/presentation/controller/job_listing_controller.dart';
 import 'package:giveandtake/features/job_listing/presentation/controllers/applied_job_status_controller.dart';
@@ -18,6 +19,8 @@ import 'package:giveandtake/features/search/presentation/controller/search_contr
 import '../../features/subscription/controller/subscription_controller.dart';
 
 void setupController() {
+  Get.put<ChatbotController>(ChatbotController(Get.find()), permanent: true);
+
   Get.lazyPut<AppliedJobStatusController>(
     () => AppliedJobStatusController(
       apiClient: Get.find(),
