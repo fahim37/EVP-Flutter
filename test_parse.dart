@@ -3,7 +3,7 @@ import 'dart:io';
 
 void main() async {
   try {
-    final res = Process.runSync('curl', ['-s', 'https://test.evpitch.com/api/v1/countries']);
+    final res = Process.runSync('curl', ['-s', 'https://api.evpitch.com/api/v1/countries']);
     final Map<String, dynamic> data = jsonDecode(res.stdout);
     final countryList = data['data'] as List<dynamic>? ?? [];
     print('Found count: ${countryList.length}');
