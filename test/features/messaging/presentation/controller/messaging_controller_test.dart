@@ -181,7 +181,11 @@ class FakeMessagingRepository extends MessagingRepository {
   final List<String> sentMessages = <String>[];
 
   @override
-  Future<String?> createRoom({required String otherUserId}) async {
+  Future<String?> createRoom({
+    required String otherUserId,
+    required String currentUserId,
+    required String currentUserRole,
+  }) async {
     createdFor.add(otherUserId);
     final room = roomToCreate;
     if (room != null && !rooms.any((item) => item.id == room.id)) {
@@ -192,6 +196,7 @@ class FakeMessagingRepository extends MessagingRepository {
 
   @override
   Future<ChatMessageModel?> sendMessage({
+    required String userId,
     required String roomId,
     required String message,
     required List<File> files,

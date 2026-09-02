@@ -26,6 +26,7 @@ class _MessagingScreenState extends State<MessagingScreen> {
     controller = Get.isRegistered<MessagingController>()
         ? Get.find<MessagingController>()
         : Get.put(MessagingController(Get.find(), Get.find(), Get.find()));
+    controller.closeConversation();
 
     final candidateUserId = widget.candidateUserId?.trim() ?? '';
     if (candidateUserId.isNotEmpty) {
@@ -42,7 +43,25 @@ class _MessagingScreenState extends State<MessagingScreen> {
         final isWide = constraints.maxWidth >= 900;
         return Scaffold(
           appBar: AppBar(
-            title: const Text('Messaging'),
+            title: Obx(() {
+              final room = controller.selectedRoom.value;
+              if (!isWide && room != null) {
+                final otherUser = room.otherUser(controller.userId ?? '');
+                return Row(
+                  children: [
+                    _UserAvatar(user: otherUser, size: 38),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        otherUser?.name ?? 'Conversation',
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                );
+              }
+              return const Text('Messaging');
+            }),
             automaticallyImplyLeading: false,
             leading: Obx(() {
               // In a chat (narrow layout) -> back to the conversation list.
@@ -52,7 +71,7 @@ class _MessagingScreenState extends State<MessagingScreen> {
                 tooltip: 'Back',
                 onPressed: () {
                   if (inChat) {
-                    controller.selectedRoom.value = null;
+                    controller.closeConversation();
                   } else if (Navigator.canPop(context)) {
                     // Opened as its own route (e.g. from "Message") -> pop it.
                     Get.back();
@@ -76,7 +95,7 @@ class _MessagingScreenState extends State<MessagingScreen> {
             }
 
             final isNewCandidateConversation =
-                (widget.candidateUserId?.trim().isNotEmpty ?? false) &&
+                controller.hasPendingRecipient &&
                 controller.selectedRoom.value == null;
 
             if (isWide) {
@@ -94,7 +113,7 @@ class _MessagingScreenState extends State<MessagingScreen> {
                               : const Center(
                                   child: Text('Select a conversation'),
                                 )
-                        : _ChatArea(controller: controller),
+                        : _ChatArea(controller: controller, showHeader: true),
                   ),
                 ],
               );
@@ -107,7 +126,7 @@ class _MessagingScreenState extends State<MessagingScreen> {
               return _RoomList(controller: controller);
             }
 
-            return _ChatArea(controller: controller);
+            return _ChatArea(controller: controller, showHeader: false);
           }),
         );
       },
@@ -128,7 +147,7 @@ class _RoomList extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           child: TextField(
             decoration: const InputDecoration(
-              hintText: 'Search conversations',
+              hintText: 'Search...',
               prefixIcon: Icon(Icons.search),
               border: OutlineInputBorder(),
             ),
@@ -152,13 +171,7 @@ class _RoomList extends StatelessWidget {
                   final otherUser = room.otherUser(controller.userId ?? '');
                   return ListTile(
                     selected: controller.selectedRoom.value?.id == room.id,
-                    leading: CircleAvatar(
-                      child: Text(
-                        (otherUser?.name?.isNotEmpty ?? false)
-                            ? otherUser!.name![0].toUpperCase()
-                            : 'U',
-                      ),
-                    ),
+                    leading: _UserAvatar(user: otherUser, size: 48),
                     title: Text(otherUser?.name ?? 'Unknown User'),
                     subtitle: Text(
                       room.lastMessage.isEmpty
@@ -167,9 +180,35 @@ class _RoomList extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    trailing: Text(
-                      _formatDate(room.updatedAt),
-                      style: Theme.of(context).textTheme.bodySmall,
+                    trailing: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(
+                          _formatDate(room.updatedAt),
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                        if ((otherUser?.role ?? '').isNotEmpty) ...[
+                          const SizedBox(height: 5),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.grey.shade100,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Text(
+                              _roleLabel(otherUser!.role!),
+                              style: const TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
                     onTap: () => controller.selectRoom(room),
                   );
@@ -194,12 +233,18 @@ class _RoomList extends StatelessWidget {
     }
     return DateFormat('dd MMM').format(local);
   }
+
+  String _roleLabel(String role) {
+    if (role.isEmpty) return '';
+    return '${role[0].toUpperCase()}${role.substring(1)}';
+  }
 }
 
 class _ChatArea extends StatelessWidget {
-  const _ChatArea({required this.controller});
+  const _ChatArea({required this.controller, required this.showHeader});
 
   final MessagingController controller;
+  final bool showHeader;
 
   @override
   Widget build(BuildContext context) {
@@ -212,33 +257,28 @@ class _ChatArea extends StatelessWidget {
 
     return Column(
       children: [
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            border: Border(bottom: BorderSide(color: Colors.grey.shade200)),
-          ),
-          child: Row(
-            children: [
-              CircleAvatar(
-                child: Text(
-                  (otherUser?.name?.isNotEmpty ?? false)
-                      ? otherUser!.name![0].toUpperCase()
-                      : 'U',
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  otherUser?.name ?? 'Conversation',
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
+        if (showHeader)
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              border: Border(bottom: BorderSide(color: Colors.grey.shade200)),
+            ),
+            child: Row(
+              children: [
+                _UserAvatar(user: otherUser, size: 42),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    otherUser?.name ?? 'Conversation',
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
         Expanded(
           child: Obx(() {
             if (controller.isLoadingMessages.value &&
@@ -276,6 +316,51 @@ class _ChatArea extends StatelessWidget {
         ),
         _MessageComposer(controller: controller),
       ],
+    );
+  }
+}
+
+class _UserAvatar extends StatelessWidget {
+  const _UserAvatar({required this.user, required this.size});
+
+  final MessageUserModel? user;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final avatarUrl = user?.avatarUrl?.trim() ?? '';
+    final initial = (user?.name?.isNotEmpty ?? false)
+        ? user!.name![0].toUpperCase()
+        : 'U';
+
+    return SizedBox(
+      width: size,
+      height: size,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          CircleAvatar(
+            radius: size / 2,
+            backgroundImage: avatarUrl.isNotEmpty
+                ? NetworkImage(avatarUrl)
+                : null,
+            child: avatarUrl.isEmpty ? Text(initial) : null,
+          ),
+          Positioned(
+            right: 0,
+            bottom: 1,
+            child: Container(
+              width: 11,
+              height: 11,
+              decoration: BoxDecoration(
+                color: const Color(0xFF2ECC71),
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.white, width: 2),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -363,6 +448,7 @@ class _MessageComposer extends StatelessWidget {
                 ),
               ],
             ),
+            const SizedBox(height: 16),
           ],
         ),
       );

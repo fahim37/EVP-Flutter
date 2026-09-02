@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 
 import '../../../../core/network/constants/api_constants.dart';
 import '../../../../core/network/constants/key_constants.dart';
@@ -26,22 +27,48 @@ class MessagingRepository {
     if (token != null && token.isNotEmpty) {
       dio.options.headers['Authorization'] = 'Bearer $token';
     }
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) {
+          debugPrint('Messaging API -> ${options.method} ${options.uri}');
+          handler.next(options);
+        },
+        onError: (error, handler) {
+          debugPrint(
+            'Messaging API error -> ${error.response?.statusCode} '
+            '${error.requestOptions.uri}: ${error.response?.data}',
+          );
+          handler.next(error);
+        },
+      ),
+    );
     return dio;
   }
 
-  /// Create a conversation with [otherUserId]. The backend forces the
-  /// authenticated user into their own participant slot (by role), so we only
-  /// send the counterpart's id. Returns the new room id, or null when the room
-  /// already exists (HTTP 409) — the caller then locates it from the room list.
-  Future<String?> createRoom({required String otherUserId}) async {
+  /// Creates a conversation while sending both the authenticated identity and
+  /// legacy participant fields, keeping old and new backend deployments
+  /// compatible. Returns null for an already-existing room (HTTP 409).
+  Future<String?> createRoom({
+    required String otherUserId,
+    required String currentUserId,
+    required String currentUserRole,
+  }) async {
     final dio = await _dio();
+    final requestData = <String, dynamic>{'userId': otherUserId};
+    if (currentUserRole == 'recruiter') {
+      requestData['recruiterId'] = currentUserId;
+    } else if (currentUserRole == 'company') {
+      requestData['companyId'] = currentUserId;
+    }
     try {
       final response = await dio.post(
         ApiConstants.messaging.createRoom,
-        data: {'userId': otherUserId},
+        data: requestData,
       );
-      final data = response.data is Map ? response.data['data'] : null;
-      final id = data is Map ? (data['_id'] ?? data['id']) : null;
+      final responseData = response.data is Map ? response.data['data'] : null;
+      final id = responseData is Map
+          ? (responseData['_id'] ?? responseData['id'])
+          : null;
       return id?.toString();
     } on DioException catch (e) {
       if (e.response?.statusCode == 409) return null;
@@ -54,7 +81,9 @@ class MessagingRepository {
     required String userId,
   }) async {
     final dio = await _dio();
-    final response = await dio.get(ApiConstants.messaging.rooms);
+    final response = await dio.get(
+      ApiConstants.messaging.rooms(role: role, userId: userId),
+    );
     final data = response.data is Map<String, dynamic>
         ? response.data['data']
         : null;
@@ -107,12 +136,14 @@ class MessagingRepository {
   }
 
   Future<ChatMessageModel?> sendMessage({
+    required String userId,
     required String roomId,
     required String message,
     required List<File> files,
   }) async {
     final dio = await _dio(multipart: true);
     final formData = FormData.fromMap({
+      'userId': userId,
       'roomId': roomId,
       'message': message,
       'files': [

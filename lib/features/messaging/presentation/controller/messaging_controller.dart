@@ -49,6 +49,8 @@ class MessagingController extends GetxController {
 
   String? get userId => _userId;
   String? get userRole => _userRole;
+  bool get hasPendingRecipient =>
+      _pendingRecipientUserId != null && _pendingRecipientUserId!.isNotEmpty;
 
   List<MessageRoomModel> get filteredRooms {
     final query = searchQuery.value.trim().toLowerCase();
@@ -137,6 +139,7 @@ class MessagingController extends GetxController {
   /// to the messaging screen.
   Future<void> openConversationWith(String otherUserId) async {
     if (otherUserId.isEmpty) return;
+    closeConversation();
     _pendingRecipientUserId = otherUserId;
     isOpeningConversation.value = true;
     try {
@@ -147,11 +150,24 @@ class MessagingController extends GetxController {
 
       final target = _findRoomByOtherUser(otherUserId);
       if (target != null) {
-        await selectRoom(target);
+        // When this profile already has a conversation, show it in the room
+        // list first. The user opens the history by tapping that conversation.
+        _pendingRecipientUserId = null;
       }
     } finally {
       isOpeningConversation.value = false;
     }
+  }
+
+  void closeConversation() {
+    if (_joinedRoomId != null) {
+      _socketService.leaveRoom(_joinedRoomId!);
+      _joinedRoomId = null;
+    }
+    selectedRoom.value = null;
+    messages.clear();
+    attachments.clear();
+    messageController.clear();
   }
 
   MessageRoomModel? _findRoomByOtherUser(String otherUserId) {
@@ -274,7 +290,11 @@ class MessagingController extends GetxController {
 
         // Do not create empty rooms when the profile is first opened. The room
         // is created only when the recruiter/company actually presses Send.
-        await _repository.createRoom(otherUserId: recipientId);
+        await _repository.createRoom(
+          otherUserId: recipientId,
+          currentUserId: _userId!,
+          currentUserRole: _userRole ?? '',
+        );
         await loadRooms();
         room = _findRoomByOtherUser(recipientId);
         if (room == null) {
@@ -292,6 +312,7 @@ class MessagingController extends GetxController {
           .toList();
 
       final response = await _repository.sendMessage(
+        userId: _userId!,
         roomId: room.id,
         message: text,
         files: files,
