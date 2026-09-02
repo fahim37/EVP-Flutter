@@ -55,14 +55,14 @@ class AllJobsScreen extends GetView<AllJobsController> {
           },
         ),
         backgroundColor: Color(0xFF2B7FD0),
-        title: const Text(
-          'Back to Drawer',
-          style: TextStyle(
-            color: AppColors.primaryWhite,
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
+        // title: const Text(
+        //   'Back to Drawer',
+        //   style: TextStyle(
+        //     color: AppColors.primaryWhite,
+        //     fontSize: 20,
+        //     fontWeight: FontWeight.bold,
+        //   ),
+        // ),
       ),
       body: NotificationListener<ScrollNotification>(
         onNotification: (ScrollNotification scrollInfo) {
@@ -98,14 +98,14 @@ class AllJobsScreen extends GetView<AllJobsController> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        "Browse Jobs",
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 28,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
+                      // const Text(
+                      //   "Browse Jobs",
+                      //   style: TextStyle(
+                      //     color: Colors.white,
+                      //     fontSize: 28,
+                      //     fontWeight: FontWeight.bold,
+                      //   ),
+                      // ),
                       const SizedBox(height: 8),
                       const Text(
                         "Browse our curated job openings across industries and locations. Use smart filters to find roles that match your skills, experience, and career goals—your next opportunity starts here.",
