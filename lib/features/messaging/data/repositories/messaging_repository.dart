@@ -20,7 +20,9 @@ class MessagingRepository {
       'Accept': 'application/json',
       'Content-Type': multipart ? 'multipart/form-data' : 'application/json',
     });
-    final token = await _secureStoreServices.retrieveData(KeyConstants.accessToken);
+    final token = await _secureStoreServices.retrieveData(
+      KeyConstants.accessToken,
+    );
     if (token != null && token.isNotEmpty) {
       dio.options.headers['Authorization'] = 'Bearer $token';
     }
@@ -52,9 +54,7 @@ class MessagingRepository {
     required String userId,
   }) async {
     final dio = await _dio();
-    final response = await dio.get(
-      ApiConstants.messaging.rooms(role: role, userId: userId),
-    );
+    final response = await dio.get(ApiConstants.messaging.rooms);
     final data = response.data is Map<String, dynamic>
         ? response.data['data']
         : null;
@@ -64,10 +64,26 @@ class MessagingRepository {
 
     return data
         .whereType<Map>()
-        .map(
-          (item) => MessageRoomModel.fromJson(item.cast<String, dynamic>()),
-        )
+        .map((item) => MessageRoomModel.fromJson(item.cast<String, dynamic>()))
         .toList();
+  }
+
+  Future<int> fetchUnreadCount() async {
+    final dio = await _dio();
+    final response = await dio.get(ApiConstants.messaging.unreadCount);
+    final data = response.data is Map ? response.data['data'] : null;
+    final count = data is Map ? data['count'] : null;
+    return count is int ? count : int.tryParse('$count') ?? 0;
+  }
+
+  Future<int> markRoomRead(String roomId) async {
+    final dio = await _dio();
+    final response = await dio.patch(
+      ApiConstants.messaging.markRoomRead(roomId),
+    );
+    final data = response.data is Map ? response.data['data'] : null;
+    final count = data is Map ? data['count'] : null;
+    return count is int ? count : int.tryParse('$count') ?? 0;
   }
 
   Future<PagedMessagesModel> fetchMessages({
@@ -91,14 +107,12 @@ class MessagingRepository {
   }
 
   Future<ChatMessageModel?> sendMessage({
-    required String userId,
     required String roomId,
     required String message,
     required List<File> files,
   }) async {
     final dio = await _dio(multipart: true);
     final formData = FormData.fromMap({
-      'userId': userId,
       'roomId': roomId,
       'message': message,
       'files': [

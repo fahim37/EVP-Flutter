@@ -4,18 +4,36 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/bottomNavbar/controllers/bottom_nav_controller.dart';
 import '../../data/models/chat_message_model.dart';
-import '../../data/models/message_room_model.dart';
 import '../controller/messaging_controller.dart';
 
-class MessagingScreen extends StatelessWidget {
-  MessagingScreen({super.key});
+class MessagingScreen extends StatefulWidget {
+  const MessagingScreen({super.key, this.candidateUserId});
 
-  final MessagingController controller =
-      Get.isRegistered<MessagingController>()
-      ? Get.find<MessagingController>()
-      : Get.put(
-          MessagingController(Get.find(), Get.find(), Get.find()),
-        );
+  /// When opened from a candidate profile, this user is selected as the
+  /// recipient and the conversation is created if it does not exist yet.
+  final String? candidateUserId;
+
+  @override
+  State<MessagingScreen> createState() => _MessagingScreenState();
+}
+
+class _MessagingScreenState extends State<MessagingScreen> {
+  late final MessagingController controller;
+
+  @override
+  void initState() {
+    super.initState();
+    controller = Get.isRegistered<MessagingController>()
+        ? Get.find<MessagingController>()
+        : Get.put(MessagingController(Get.find(), Get.find(), Get.find()));
+
+    final candidateUserId = widget.candidateUserId?.trim() ?? '';
+    if (candidateUserId.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        controller.openConversationWith(candidateUserId);
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -52,6 +70,14 @@ class MessagingScreen extends StatelessWidget {
                 controller.selectedRoom.value == null) {
               return const Center(child: CircularProgressIndicator());
             }
+            if (controller.isOpeningConversation.value &&
+                controller.selectedRoom.value == null) {
+              return const Center(child: CircularProgressIndicator());
+            }
+
+            final isNewCandidateConversation =
+                (widget.candidateUserId?.trim().isNotEmpty ?? false) &&
+                controller.selectedRoom.value == null;
 
             if (isWide) {
               return Row(
@@ -63,7 +89,11 @@ class MessagingScreen extends StatelessWidget {
                   const VerticalDivider(width: 1),
                   Expanded(
                     child: controller.selectedRoom.value == null
-                        ? const Center(child: Text('Select a conversation'))
+                        ? isNewCandidateConversation
+                              ? _NewConversationArea(controller: controller)
+                              : const Center(
+                                  child: Text('Select a conversation'),
+                                )
                         : _ChatArea(controller: controller),
                   ),
                 ],
@@ -71,6 +101,9 @@ class MessagingScreen extends StatelessWidget {
             }
 
             if (controller.selectedRoom.value == null) {
+              if (isNewCandidateConversation) {
+                return _NewConversationArea(controller: controller);
+              }
               return _RoomList(controller: controller);
             }
 
@@ -128,7 +161,9 @@ class _RoomList extends StatelessWidget {
                     ),
                     title: Text(otherUser?.name ?? 'Unknown User'),
                     subtitle: Text(
-                      room.lastMessage.isEmpty ? 'No messages yet' : room.lastMessage,
+                      room.lastMessage.isEmpty
+                          ? 'No messages yet'
+                          : room.lastMessage,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -231,10 +266,7 @@ class _ChatArea extends StatelessWidget {
                     itemBuilder: (context, index) {
                       final message = controller.messages[index];
                       final isOwn = message.userId?.id == controller.userId;
-                      return _MessageBubble(
-                        message: message,
-                        isOwn: isOwn,
-                      );
+                      return _MessageBubble(message: message, isOwn: isOwn);
                     },
                   ),
                 ),
@@ -242,82 +274,104 @@ class _ChatArea extends StatelessWidget {
             );
           }),
         ),
-        Obx(() {
-          return Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              border: Border(top: BorderSide(color: Colors.grey.shade200)),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (controller.attachments.isNotEmpty)
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: List.generate(controller.attachments.length, (
-                        index,
-                      ) {
-                        final file = controller.attachments[index];
-                        return Chip(
-                          label: Text(
-                            file.name,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          onDeleted: () => controller.removeAttachment(index),
-                        );
-                      }),
-                    ),
-                  ),
-                Row(
-                  children: [
-                    IconButton(
-                      onPressed: controller.pickAttachments,
-                      icon: const Icon(Icons.attach_file),
-                    ),
-                    Expanded(
-                      child: TextField(
-                        controller: controller.messageController,
-                        minLines: 1,
-                        maxLines: 4,
-                        decoration: const InputDecoration(
-                          hintText: 'Type your message',
-                          border: OutlineInputBorder(),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    IconButton(
-                      onPressed: controller.isSending.value
-                          ? null
-                          : controller.sendMessage,
-                      icon: controller.isSending.value
-                          ? const SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Icon(Icons.send),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          );
-        }),
+        _MessageComposer(controller: controller),
       ],
     );
   }
 }
 
+class _NewConversationArea extends StatelessWidget {
+  const _NewConversationArea({required this.controller});
+
+  final MessagingController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        const Expanded(child: SizedBox.expand()),
+        _MessageComposer(controller: controller),
+      ],
+    );
+  }
+}
+
+class _MessageComposer extends StatelessWidget {
+  const _MessageComposer({required this.controller});
+
+  final MessagingController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return Obx(() {
+      return Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          border: Border(top: BorderSide(color: Colors.grey.shade200)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (controller.attachments.isNotEmpty)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: List.generate(controller.attachments.length, (
+                    index,
+                  ) {
+                    final file = controller.attachments[index];
+                    return Chip(
+                      label: Text(file.name, overflow: TextOverflow.ellipsis),
+                      onDeleted: () => controller.removeAttachment(index),
+                    );
+                  }),
+                ),
+              ),
+            Row(
+              children: [
+                IconButton(
+                  onPressed: controller.pickAttachments,
+                  icon: const Icon(Icons.attach_file),
+                ),
+                Expanded(
+                  child: TextField(
+                    controller: controller.messageController,
+                    minLines: 1,
+                    maxLines: 4,
+                    decoration: const InputDecoration(
+                      hintText: 'Type your message',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                ElevatedButton.icon(
+                  onPressed: controller.isSending.value
+                      ? null
+                      : controller.sendMessage,
+                  icon: controller.isSending.value
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.send, size: 18),
+                  label: const Text('Send'),
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+    });
+  }
+}
+
 class _MessageBubble extends StatelessWidget {
-  const _MessageBubble({
-    required this.message,
-    required this.isOwn,
-  });
+  const _MessageBubble({required this.message, required this.isOwn});
 
   final ChatMessageModel message;
   final bool isOwn;
@@ -338,8 +392,9 @@ class _MessageBubble extends StatelessWidget {
           borderRadius: BorderRadius.circular(16),
         ),
         child: Column(
-          crossAxisAlignment:
-              isOwn ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+          crossAxisAlignment: isOwn
+              ? CrossAxisAlignment.end
+              : CrossAxisAlignment.start,
           children: [
             if (message.message.trim().isNotEmpty)
               Text(

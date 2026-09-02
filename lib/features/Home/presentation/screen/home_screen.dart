@@ -10,6 +10,7 @@ import '../../../auth/presentation/screens/login_screen.dart';
 import '../../../job_listing/presentation/screens/job_listing_screen.dart';
 import '../../../notifications/presentation/controller/notifications_controller.dart';
 import '../../../notifications/presentation/widgets/notification_bell.dart';
+import '../../../messaging/presentation/widgets/message_bell.dart';
 import '../controllers/home_controller.dart';
 import '../widgets/app_drawer.dart';
 import '../widgets/custom_searchbox.dart';
@@ -117,7 +118,13 @@ class _HomeScreenState extends State<HomeScreen> {
         actions: [
           Obx(
             () => _authController.isLoggedIn.value
-                ? NotificationBell(iconColor: AppColors.textBlack)
+                ? Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      MessageBell(iconColor: AppColors.textBlack),
+                      NotificationBell(iconColor: AppColors.textBlack),
+                    ],
+                  )
                 : Padding(
                     padding: const EdgeInsets.only(right: 12),
                     child: Center(

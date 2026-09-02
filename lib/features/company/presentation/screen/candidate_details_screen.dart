@@ -6,7 +6,6 @@ import 'package:giveandtake/core/network/constants/api_constants.dart';
 import 'package:giveandtake/core/network/services/auth_storage_service.dart';
 import 'package:giveandtake/features/company/presentation/controller/company_details_controller.dart';
 import 'package:giveandtake/features/company/presentation/widget/elevator-pitch_company_widget.dart';
-import 'package:giveandtake/features/messaging/presentation/controller/messaging_controller.dart';
 import 'package:giveandtake/features/messaging/presentation/screens/messaging_screen.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -118,12 +117,7 @@ class _CandidateDetailsScreenState extends State<CandidateDetailsScreen> {
       return;
     }
 
-    final messaging = Get.isRegistered<MessagingController>()
-        ? Get.find<MessagingController>()
-        : Get.put(MessagingController(Get.find(), Get.find(), Get.find()));
-
-    Get.to(() => MessagingScreen());
-    await messaging.openConversationWith(candidateUserId);
+    await Get.to(() => MessagingScreen(candidateUserId: candidateUserId));
   }
 
   Future<void> _onRefresh() async {
@@ -463,25 +457,25 @@ class _CandidateDetailsScreenState extends State<CandidateDetailsScreen> {
                 ],
 
                 // ==================== MESSAGE ====================
-                // Center(
-                //   child: ElevatedButton.icon(
-                //     onPressed: _startConversation,
-                //     icon: const Icon(
-                //       Icons.message_outlined,
-                //       color: Colors.white,
-                //       size: 18,
-                //     ),
-                //     label: const Text("Message"),
-                //     style: ElevatedButton.styleFrom(
-                //       backgroundColor: const Color(0xFF2B7FD0),
-                //       foregroundColor: Colors.white,
-                //       padding: const EdgeInsets.symmetric(
-                //         horizontal: 40,
-                //         vertical: 14,
-                //       ),
-                //     ),
-                //   ),
-                // ),
+                Center(
+                  child: ElevatedButton.icon(
+                    onPressed: _startConversation,
+                    icon: const Icon(
+                      Icons.message_outlined,
+                      color: Colors.white,
+                      size: 18,
+                    ),
+                    label: const Text("Message"),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF2B7FD0),
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 40,
+                        vertical: 14,
+                      ),
+                    ),
+                  ),
+                ),
                 const SizedBox(height: 24),
               ],
             ),

@@ -34,6 +34,7 @@ class MessagingController extends GetxController {
   final isSending = false.obs;
   final hasMoreMessages = true.obs;
   final error = RxnString();
+  final unreadCount = 0.obs;
 
   int _currentPage = 0;
   int _totalPages = 1;
@@ -41,10 +42,9 @@ class MessagingController extends GetxController {
   String? _userRole;
   String? _joinedRoomId;
   Function(dynamic)? _newMessageHandler;
+  Function(dynamic)? _unreadCountHandler;
+  String? _pendingRecipientUserId;
 
-  // The flag used to open a freshly-created (or already-existing) conversation
-  // once the room list has been (re)loaded.
-  String? _pendingOpenUserId;
   final isOpeningConversation = false.obs;
 
   String? get userId => _userId;
@@ -71,11 +71,11 @@ class MessagingController extends GetxController {
     _userRole = await _authStorageService.getUserRole();
     if ((_userId ?? '').isEmpty || (_userRole ?? '').isEmpty) return;
 
-    await loadRooms();
-
     _newMessageHandler = (payload) {
-      if (payload is! Map<String, dynamic>) return;
-      final newMessage = ChatMessageModel.fromJson(payload);
+      if (payload is! Map) return;
+      final newMessage = ChatMessageModel.fromJson(
+        payload.cast<String, dynamic>(),
+      );
       if (newMessage.id.isEmpty || newMessage.roomId.isEmpty) return;
 
       _upsertRoomPreview(
@@ -90,10 +90,28 @@ class MessagingController extends GetxController {
         if (!exists) {
           messages.add(newMessage);
         }
+        markSelectedRoomRead();
       }
     };
 
+    _unreadCountHandler = (payload) {
+      final value = payload is Map ? payload['count'] : payload;
+      final count = value is int ? value : int.tryParse('$value');
+      if (count != null) unreadCount.value = count;
+    };
+
     _socketService.on('newMessage', _newMessageHandler!);
+    _socketService.on('msg_count', _unreadCountHandler!);
+    _socketService.joinNotification(_userId!);
+    await Future.wait([loadRooms(), loadUnreadCount()]);
+  }
+
+  Future<void> loadUnreadCount() async {
+    try {
+      unreadCount.value = await _repository.fetchUnreadCount();
+    } catch (e) {
+      error.value = e.toString();
+    }
   }
 
   Future<void> loadRooms() async {
@@ -119,23 +137,15 @@ class MessagingController extends GetxController {
   /// to the messaging screen.
   Future<void> openConversationWith(String otherUserId) async {
     if (otherUserId.isEmpty) return;
+    _pendingRecipientUserId = otherUserId;
     isOpeningConversation.value = true;
     try {
       _userId ??= await _authStorageService.getUserId();
       _userRole ??= await _authStorageService.getUserRole();
 
-      _pendingOpenUserId = otherUserId;
-      try {
-        // Idempotent: returns the new room id, or null (409) if it already exists.
-        await _repository.createRoom(otherUserId: otherUserId);
-      } catch (e) {
-        error.value = e.toString();
-      }
-
       await loadRooms();
 
       final target = _findRoomByOtherUser(otherUserId);
-      _pendingOpenUserId = null;
       if (target != null) {
         await selectRoom(target);
       }
@@ -158,6 +168,7 @@ class MessagingController extends GetxController {
     }
 
     selectedRoom.value = room;
+    _pendingRecipientUserId = null;
     messages.clear();
     attachments.clear();
     messageController.clear();
@@ -168,6 +179,17 @@ class MessagingController extends GetxController {
     _joinedRoomId = room.id;
     _socketService.joinRoom(room.id);
     await loadMessages(reset: true);
+    await markSelectedRoomRead();
+  }
+
+  Future<void> markSelectedRoomRead() async {
+    final roomId = selectedRoom.value?.id;
+    if (roomId == null || roomId.isEmpty) return;
+    try {
+      unreadCount.value = await _repository.markRoomRead(roomId);
+    } catch (e) {
+      error.value = e.toString();
+    }
   }
 
   Future<void> loadMessages({bool reset = false}) async {
@@ -223,7 +245,9 @@ class MessagingController extends GetxController {
 
     if (result != null) {
       attachments.assignAll(
-        result.files.where((item) => item.path != null && item.path!.isNotEmpty),
+        result.files.where(
+          (item) => item.path != null && item.path!.isNotEmpty,
+        ),
       );
     }
   }
@@ -233,22 +257,41 @@ class MessagingController extends GetxController {
   }
 
   Future<void> sendMessage() async {
-    final room = selectedRoom.value;
-    final currentUserId = _userId;
-    if (room == null || currentUserId == null || currentUserId.isEmpty) return;
-
     final text = messageController.text.trim();
     if (text.isEmpty && attachments.isEmpty) return;
 
+    _userId ??= await _authStorageService.getUserId();
+    if ((_userId ?? '').isEmpty) return;
+
+    var room = selectedRoom.value;
+    final draftAttachments = List<PlatformFile>.from(attachments);
+
     isSending.value = true;
     try {
-      final files = attachments
+      if (room == null) {
+        final recipientId = _pendingRecipientUserId;
+        if (recipientId == null || recipientId.isEmpty) return;
+
+        // Do not create empty rooms when the profile is first opened. The room
+        // is created only when the recruiter/company actually presses Send.
+        await _repository.createRoom(otherUserId: recipientId);
+        await loadRooms();
+        room = _findRoomByOtherUser(recipientId);
+        if (room == null) {
+          throw StateError('Conversation could not be created');
+        }
+
+        await selectRoom(room);
+        messageController.text = text;
+        attachments.assignAll(draftAttachments);
+      }
+
+      final files = draftAttachments
           .where((item) => item.path != null && item.path!.isNotEmpty)
           .map((item) => File(item.path!))
           .toList();
 
       final response = await _repository.sendMessage(
-        userId: currentUserId,
         roomId: room.id,
         message: text,
         files: files,
@@ -270,6 +313,11 @@ class MessagingController extends GetxController {
       attachments.clear();
     } catch (e) {
       error.value = e.toString();
+      Get.snackbar(
+        'Message not sent',
+        'Please try again.',
+        snackPosition: SnackPosition.BOTTOM,
+      );
     } finally {
       isSending.value = false;
     }
@@ -301,6 +349,9 @@ class MessagingController extends GetxController {
     }
     if (_newMessageHandler != null) {
       _socketService.off('newMessage', _newMessageHandler!);
+    }
+    if (_unreadCountHandler != null) {
+      _socketService.off('msg_count', _unreadCountHandler!);
     }
     messageController.dispose();
     super.onClose();

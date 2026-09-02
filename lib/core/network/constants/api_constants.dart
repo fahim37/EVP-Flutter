@@ -211,8 +211,12 @@ class MessagingEndpoints {
 
   String get createRoom => '$_roomBase/create-message-room';
 
-  String rooms({required String role, required String userId}) =>
-      '$_roomBase/get-message-rooms?type=$role&userId=$userId';
+  String get rooms => '$_roomBase/get-message-rooms';
+
+  String get unreadCount => '$_messageBase/unread-count';
+
+  String markRoomRead(String roomId) =>
+      '$_messageBase/rooms/${Uri.encodeComponent(roomId)}/read';
 
   String roomMessages({
     required String roomId,

@@ -35,7 +35,8 @@ class MessageRoomModel {
       company: json['companyId'] is Map<String, dynamic>
           ? MessageUserModel.fromJson(json['companyId'])
           : null,
-      messageAccepted: json['messageAccepted'] == true,
+      messageAccepted:
+          json['messageAccepted'] == true || json['messsageAccepted'] == true,
       lastMessage: json['lastMessage']?.toString() ?? '',
       lastMessageSender: json['lastMessageSender']?.toString(),
       createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? ''),

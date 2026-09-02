@@ -15,7 +15,9 @@ class MessageUserModel {
 
   factory MessageUserModel.fromJson(Map<String, dynamic> json) {
     final avatar = json['avatar'];
-    final avatarUrl = avatar is Map<String, dynamic> ? avatar['url']?.toString() : null;
+    final avatarUrl = avatar is Map<String, dynamic>
+        ? avatar['url']?.toString()
+        : null;
     return MessageUserModel(
       id: (json['_id'] ?? json['id'] ?? '').toString(),
       name: json['name']?.toString(),
@@ -27,10 +29,7 @@ class MessageUserModel {
 }
 
 class MessageAttachmentModel {
-  MessageAttachmentModel({
-    required this.filename,
-    required this.url,
-  });
+  MessageAttachmentModel({required this.filename, required this.url});
 
   final String filename;
   final String url;
@@ -74,9 +73,8 @@ class ChatMessageModel {
       files: ((json['file'] ?? json['files']) as List<dynamic>? ?? [])
           .whereType<Map>()
           .map(
-            (item) => MessageAttachmentModel.fromJson(
-              item.cast<String, dynamic>(),
-            ),
+            (item) =>
+                MessageAttachmentModel.fromJson(item.cast<String, dynamic>()),
           )
           .toList(),
       createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? ''),
@@ -106,8 +104,7 @@ class PagedMessagesModel {
           )
           .toList(),
       page: meta['page'] is int ? meta['page'] as int : 1,
-      totalPages:
-          meta['totalPages'] is int ? meta['totalPages'] as int : 1,
+      totalPages: meta['totalPages'] is int ? meta['totalPages'] as int : 1,
     );
   }
 }
