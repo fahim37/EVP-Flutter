@@ -324,7 +324,7 @@ class _CandidateDetailsScreenState extends State<CandidateDetailsScreen> {
                       borderRadius: BorderRadius.circular(12),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withOpacity(0.08),
+                          color: Colors.black.withValues(alpha: 0.08),
                           blurRadius: 10,
                           offset: const Offset(0, 4),
                         ),
@@ -394,7 +394,7 @@ class _CandidateDetailsScreenState extends State<CandidateDetailsScreen> {
                       borderRadius: BorderRadius.circular(12),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withOpacity(0.08),
+                          color: Colors.black.withValues(alpha: 0.08),
                           blurRadius: 10,
                           offset: const Offset(0, 4),
                         ),
@@ -433,20 +433,25 @@ class _CandidateDetailsScreenState extends State<CandidateDetailsScreen> {
                     spacing: 16,
                     children: resume.sLink.map((link) {
                       final map = link is Map ? link : <String, dynamic>{};
-                      final label = (map['label'] ?? '').toString().toLowerCase();
+                      final label = (map['label'] ?? '')
+                          .toString()
+                          .toLowerCase();
                       final url = (map['url'] ?? '').toString();
-                      IconData icon = FontAwesomeIcons.globe;
+                      var icon = FontAwesomeIcons.globe;
                       if (label.contains("linkedin") ||
-                          url.toLowerCase().contains("linkedin"))
+                          url.toLowerCase().contains("linkedin")) {
                         icon = FontAwesomeIcons.linkedin;
+                      }
                       if (label.contains("twitter") ||
                           url.toLowerCase().contains("x.com")) {
                         icon = FontAwesomeIcons.twitter;
                       }
-                      if (label.contains("github"))
+                      if (label.contains("github")) {
                         icon = FontAwesomeIcons.github;
-                      if (label.contains("facebook"))
+                      }
+                      if (label.contains("facebook")) {
                         icon = FontAwesomeIcons.facebook;
+                      }
 
                       return InkWell(
                         onTap: url.isEmpty

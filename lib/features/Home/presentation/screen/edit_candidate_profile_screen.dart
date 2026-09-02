@@ -36,97 +36,117 @@ class EditCandidateProfileScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-             _buildSectionTitle('Profile Images'),
-             const SizedBox(height: 16),
-             _buildImagesSection(controller),
-             
-             const SizedBox(height: 54),
-             _buildSectionTitle('Personal Information'),
-             const SizedBox(height: 16),
-             _buildPersonalInfoSection(controller),
+            _buildSectionTitle('Profile Images'),
+            const SizedBox(height: 16),
+            _buildImagesSection(controller),
 
-             const SizedBox(height: 24),
-             _buildSectionTitle('About Me'),
-             const SizedBox(height: 16),
-             _buildAboutMeSection(controller),
+            const SizedBox(height: 54),
+            _buildSectionTitle('Personal Information'),
+            const SizedBox(height: 16),
+            _buildPersonalInfoSection(controller),
 
-             const SizedBox(height: 24),
-             _buildSectionTitle('Social Links'),
-             const SizedBox(height: 16),
-             _buildSocialLinksSection(controller),
+            const SizedBox(height: 24),
+            _buildSectionTitle('About Me'),
+            const SizedBox(height: 16),
+            _buildAboutMeSection(controller),
 
-             const SizedBox(height: 24),
-             _buildSectionTitle('Skills & Expertise'),
-             const SizedBox(height: 16),
-             _buildSkillsSection(controller),
+            const SizedBox(height: 24),
+            _buildSectionTitle('Social Links'),
+            const SizedBox(height: 16),
+            _buildSocialLinksSection(controller),
 
-             const SizedBox(height: 24),
-             _buildSectionTitle('Languages'),
-             const SizedBox(height: 16),
-             _buildLanguagesSection(controller),
+            const SizedBox(height: 24),
+            _buildSectionTitle('Skills & Expertise'),
+            const SizedBox(height: 16),
+            _buildSkillsSection(controller),
 
-             const SizedBox(height: 24),
-             _buildSectionTitle('Certifications'),
-             const SizedBox(height: 16),
-             _buildCertificationsSection(controller),
+            const SizedBox(height: 24),
+            _buildSectionTitle('Languages'),
+            const SizedBox(height: 16),
+            _buildLanguagesSection(controller),
 
-             const SizedBox(height: 24),
-             _buildSectionTitle('Experience'),
-             const SizedBox(height: 16),
-             Obx(() => ListView.separated(
-               shrinkWrap: true,
-               physics: const NeverScrollableScrollPhysics(),
-               itemCount: controller.experienceList.length,
-               separatorBuilder: (ctx, i) => const Divider(height: 32, thickness: 1),
-               itemBuilder: (ctx, i) => EditExperienceFormSection(index: i),
-             )),
-             const SizedBox(height: 16),
-             _buildAddButton('Add Experience', controller.addExperience),
+            const SizedBox(height: 24),
+            _buildSectionTitle('Certifications'),
+            const SizedBox(height: 16),
+            _buildCertificationsSection(controller),
 
-             const SizedBox(height: 24),
-             _buildSectionTitle('Education'),
-             const SizedBox(height: 16),
-             Obx(() => ListView.separated(
-               shrinkWrap: true,
-               physics: const NeverScrollableScrollPhysics(),
-               itemCount: controller.educationList.length,
-               separatorBuilder: (ctx, i) => const Divider(height: 32, thickness: 1),
-               itemBuilder: (ctx, i) => EditEducationFormSection(index: i),
-             )),
-             const SizedBox(height: 16),
-             _buildAddButton('Add Education', controller.addEducation),
+            const SizedBox(height: 24),
+            _buildSectionTitle('Experience'),
+            const SizedBox(height: 16),
+            Obx(
+              () => ListView.separated(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: controller.experienceList.length,
+                separatorBuilder: (ctx, i) =>
+                    const Divider(height: 32, thickness: 1),
+                itemBuilder: (ctx, i) => EditExperienceFormSection(index: i),
+              ),
+            ),
+            const SizedBox(height: 16),
+            _buildAddButton('Add Experience', controller.addExperience),
 
-             const SizedBox(height: 24),
-             _buildSectionTitle('Awards & Honors'),
-             const SizedBox(height: 16),
-             Obx(() => ListView.separated(
-               shrinkWrap: true,
-               physics: const NeverScrollableScrollPhysics(),
-               itemCount: controller.awardsList.length,
-               separatorBuilder: (ctx, i) => const Divider(height: 32, thickness: 1),
-               itemBuilder: (ctx, i) => EditAwardsFormSection(index: i),
-             )),
-             const SizedBox(height: 16),
-             _buildAddButton('Add Award', controller.addAward),
+            const SizedBox(height: 24),
+            _buildSectionTitle('Education'),
+            const SizedBox(height: 16),
+            Obx(
+              () => ListView.separated(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: controller.educationList.length,
+                separatorBuilder: (ctx, i) =>
+                    const Divider(height: 32, thickness: 1),
+                itemBuilder: (ctx, i) => EditEducationFormSection(index: i),
+              ),
+            ),
+            const SizedBox(height: 16),
+            _buildAddButton('Add Education', controller.addEducation),
 
-             const SizedBox(height: 40),
-             SizedBox(
-               width: double.infinity,
-               height: 50,
-               child: Obx(() => ElevatedButton(
-                 onPressed: controller.isUpdating.value 
-                    ? null 
-                    : controller.updateProfile,
-                 style: ElevatedButton.styleFrom(
-                   backgroundColor: theme.primaryColor,
-                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                 ),
-                 child: controller.isUpdating.value
-                    ? const CircularProgressIndicator(color: Colors.white)
-                    : const Text('Update Profile', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
-               )),
-             ),
-             const SizedBox(height: 20),
+            const SizedBox(height: 24),
+            _buildSectionTitle('Awards & Honors'),
+            const SizedBox(height: 16),
+            Obx(
+              () => ListView.separated(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: controller.awardsList.length,
+                separatorBuilder: (ctx, i) =>
+                    const Divider(height: 32, thickness: 1),
+                itemBuilder: (ctx, i) => EditAwardsFormSection(index: i),
+              ),
+            ),
+            const SizedBox(height: 16),
+            _buildAddButton('Add Award', controller.addAward),
+
+            const SizedBox(height: 40),
+            SizedBox(
+              width: double.infinity,
+              height: 50,
+              child: Obx(
+                () => ElevatedButton(
+                  onPressed: controller.isUpdating.value
+                      ? null
+                      : controller.updateProfile,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: theme.primaryColor,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                  child: controller.isUpdating.value
+                      ? const CircularProgressIndicator(color: Colors.white)
+                      : const Text(
+                          'Update Profile',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
           ],
         ),
       ),
@@ -152,7 +172,8 @@ class EditCandidateProfileScreen extends StatelessWidget {
             ImageProvider? image;
             if (controller.bannerPath.value != null) {
               image = FileImage(File(controller.bannerPath.value!));
-            } else if (controller.networkBannerUrl.value != null && controller.networkBannerUrl.value!.isNotEmpty) {
+            } else if (controller.networkBannerUrl.value != null &&
+                controller.networkBannerUrl.value!.isNotEmpty) {
               image = NetworkImage(controller.networkBannerUrl.value!);
             }
 
@@ -162,10 +183,18 @@ class EditCandidateProfileScreen extends StatelessWidget {
               decoration: BoxDecoration(
                 color: Colors.grey.shade300,
                 borderRadius: BorderRadius.circular(12),
-                image: image != null ? DecorationImage(image: image, fit: BoxFit.cover) : null,
+                image: image != null
+                    ? DecorationImage(image: image, fit: BoxFit.cover)
+                    : null,
               ),
               child: image == null
-                  ? const Center(child: Icon(Icons.add_a_photo, color: Colors.grey, size: 40))
+                  ? const Center(
+                      child: Icon(
+                        Icons.add_a_photo,
+                        color: Colors.grey,
+                        size: 40,
+                      ),
+                    )
                   : Stack(
                       children: [
                         Positioned(
@@ -179,7 +208,11 @@ class EditCandidateProfileScreen extends StatelessWidget {
                                   color: Colors.white,
                                   shape: BoxShape.circle,
                                 ),
-                                child: const Icon(Icons.edit, size: 20, color: Colors.black54),
+                                child: const Icon(
+                                  Icons.edit,
+                                  size: 20,
+                                  color: Colors.black54,
+                                ),
                               ),
                               const SizedBox(width: 8),
                               Container(
@@ -188,7 +221,11 @@ class EditCandidateProfileScreen extends StatelessWidget {
                                   color: Colors.white,
                                   shape: BoxShape.circle,
                                 ),
-                                child: const Icon(Icons.delete, size: 20, color: Colors.black54),
+                                child: const Icon(
+                                  Icons.delete,
+                                  size: 20,
+                                  color: Colors.black54,
+                                ),
                               ),
                             ],
                           ),
@@ -208,7 +245,8 @@ class EditCandidateProfileScreen extends StatelessWidget {
               ImageProvider? image;
               if (controller.photoPath.value != null) {
                 image = FileImage(File(controller.photoPath.value!));
-              } else if (controller.networkPhotoUrl.value != null && controller.networkPhotoUrl.value!.isNotEmpty) {
+              } else if (controller.networkPhotoUrl.value != null &&
+                  controller.networkPhotoUrl.value!.isNotEmpty) {
                 image = NetworkImage(controller.networkPhotoUrl.value!);
               }
 
@@ -219,13 +257,21 @@ class EditCandidateProfileScreen extends StatelessWidget {
                   shape: BoxShape.circle,
                   color: Colors.grey.shade400,
                   border: Border.all(color: Colors.white, width: 4),
-                  image: image != null ? DecorationImage(image: image, fit: BoxFit.cover) : null,
+                  image: image != null
+                      ? DecorationImage(image: image, fit: BoxFit.cover)
+                      : null,
                 ),
                 child: Stack(
                   children: [
                     if (image == null)
-                       const Center(child: Icon(Icons.person, size: 80, color: Colors.white)),
-                    
+                      const Center(
+                        child: Icon(
+                          Icons.person,
+                          size: 80,
+                          color: Colors.white,
+                        ),
+                      ),
+
                     // Icons Top Right
                     Positioned(
                       top: 10,
@@ -238,7 +284,11 @@ class EditCandidateProfileScreen extends StatelessWidget {
                               color: Colors.white,
                               shape: BoxShape.circle,
                             ),
-                            child: const Icon(Icons.edit, size: 16, color: Colors.black54),
+                            child: const Icon(
+                              Icons.edit,
+                              size: 16,
+                              color: Colors.black54,
+                            ),
                           ),
                           const SizedBox(width: 4),
                           Container(
@@ -247,7 +297,11 @@ class EditCandidateProfileScreen extends StatelessWidget {
                               color: Colors.white,
                               shape: BoxShape.circle,
                             ),
-                            child: const Icon(Icons.delete, size: 16, color: Colors.black54),
+                            child: const Icon(
+                              Icons.delete,
+                              size: 16,
+                              color: Colors.black54,
+                            ),
                           ),
                         ],
                       ),
@@ -287,35 +341,49 @@ class EditCandidateProfileScreen extends StatelessWidget {
       children: [
         Row(
           children: [
-            Expanded(child: _buildTextField('First Name', controller.firstNameController)),
+            Expanded(
+              child: _buildTextField(
+                'First Name',
+                controller.firstNameController,
+              ),
+            ),
             const SizedBox(width: 16),
-            Expanded(child: _buildTextField('Last Name', controller.surnameController)),
+            Expanded(
+              child: _buildTextField('Last Name', controller.surnameController),
+            ),
           ],
         ),
         const SizedBox(height: 16),
         _buildTextField('Email', controller.emailController),
         const SizedBox(height: 16),
-        Obx(() => SearchableDropdown(
-          hint: 'Select Country',
-          items: controller.countries.toList(),
-          value: controller.selectedCountry.value,
-          onChanged: controller.onCountryChanged,
-        )),
+        Obx(
+          () => SearchableDropdown(
+            hint: 'Select Country',
+            items: controller.countries.toList(),
+            value: controller.selectedCountry.value,
+            onChanged: controller.onCountryChanged,
+          ),
+        ),
         const SizedBox(height: 16),
-        Obx(() => SearchableDropdown(
-          hint: 'Select City',
-          items: controller.cities.toList(),
-          value: controller.selectedCity.value,
-          onChanged: (val) => controller.selectedCity.value = val,
-        )),
+        Obx(
+          () => SearchableDropdown(
+            hint: 'Select City',
+            items: controller.cities.toList(),
+            value: controller.selectedCity.value,
+            onChanged: (val) => controller.selectedCity.value = val,
+          ),
+        ),
         const SizedBox(height: 16),
-        Obx(() => CheckboxListTile(
-          title: const Text('Immediately Available'),
-          value: controller.immediatelyAvailable.value,
-          onChanged: (val) => controller.immediatelyAvailable.value = val ?? false,
-          controlAffinity: ListTileControlAffinity.leading,
-          contentPadding: EdgeInsets.zero,
-        )),
+        Obx(
+          () => CheckboxListTile(
+            title: const Text('Immediately Available'),
+            value: controller.immediatelyAvailable.value,
+            onChanged: (val) =>
+                controller.immediatelyAvailable.value = val ?? false,
+            controlAffinity: ListTileControlAffinity.leading,
+            contentPadding: EdgeInsets.zero,
+          ),
+        ),
       ],
     );
   }
@@ -324,7 +392,10 @@ class EditCandidateProfileScreen extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('About Me', style: TextStyle(fontWeight: FontWeight.w500, fontSize: 14)),
+        const Text(
+          'About Me',
+          style: TextStyle(fontWeight: FontWeight.w500, fontSize: 14),
+        ),
         const SizedBox(height: 6),
         TextField(
           controller: controller.aboutMeController,
@@ -336,7 +407,8 @@ class EditCandidateProfileScreen extends StatelessWidget {
           ),
           onChanged: (text) {
             // Update quill document as well
-            controller.aboutMeQuillController.document = Document()..insert(0, text);
+            controller.aboutMeQuillController.document = Document()
+              ..insert(0, text);
           },
         ),
       ],
@@ -346,26 +418,63 @@ class EditCandidateProfileScreen extends StatelessWidget {
   Widget _buildSocialLinksSection(EditCandidateProfileController controller) {
     return Column(
       children: [
-        _buildSocialField('LinkedIn', FontAwesomeIcons.linkedin, controller.linkedinController),
+        _buildSocialField(
+          'LinkedIn',
+          const FaIcon(FontAwesomeIcons.linkedin, size: 18),
+          controller.linkedinController,
+        ),
         const SizedBox(height: 12),
-        _buildSocialField('Twitter', FontAwesomeIcons.twitter, controller.twitterController),
+        _buildSocialField(
+          'Twitter',
+          const FaIcon(FontAwesomeIcons.twitter, size: 18),
+          controller.twitterController,
+        ),
         const SizedBox(height: 12),
-        _buildSocialField('Facebook', FontAwesomeIcons.facebook, controller.facebookController),
+        _buildSocialField(
+          'Facebook',
+          const FaIcon(FontAwesomeIcons.facebook, size: 18),
+          controller.facebookController,
+        ),
         const SizedBox(height: 12),
-        _buildSocialField('TikTok', FontAwesomeIcons.tiktok, controller.tiktokController),
+        _buildSocialField(
+          'TikTok',
+          const FaIcon(FontAwesomeIcons.tiktok, size: 18),
+          controller.tiktokController,
+        ),
         const SizedBox(height: 12),
-        _buildSocialField('Instagram', FontAwesomeIcons.instagram, controller.instagramController),
+        _buildSocialField(
+          'Instagram',
+          const FaIcon(FontAwesomeIcons.instagram, size: 18),
+          controller.instagramController,
+        ),
         const SizedBox(height: 12),
-        _buildSocialField('Upwork', FontAwesomeIcons.upwork, controller.upworkController),
+        _buildSocialField(
+          'Upwork',
+          const FaIcon(FontAwesomeIcons.upwork, size: 18),
+          controller.upworkController,
+        ),
         const SizedBox(height: 12),
-        _buildSocialField('Fiverr', Icons.business_center, controller.fiverrController),
+        _buildSocialField(
+          'Fiverr',
+          const Icon(Icons.business_center, size: 18),
+          controller.fiverrController,
+        ),
         const SizedBox(height: 12),
-        _buildSocialField('Portfolio', Icons.language, controller.portfolioController),
+        _buildSocialField(
+          'Portfolio',
+          const Icon(Icons.language, size: 18),
+          controller.portfolioController,
+        ),
       ],
     );
   }
 
-  Widget _buildTagsSection(String hint, List<String> tags, Function(String) onAdd, Function(String) onRemove) {
+  Widget _buildTagsSection(
+    String hint,
+    List<String> tags,
+    Function(String) onAdd,
+    Function(String) onRemove,
+  ) {
     final textCtrl = TextEditingController();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -377,11 +486,16 @@ class EditCandidateProfileScreen extends StatelessWidget {
                 controller: textCtrl,
                 decoration: InputDecoration(
                   hintText: hint,
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 0,
+                  ),
                 ),
                 onSubmitted: (val) {
-                  if(val.isNotEmpty) {
+                  if (val.isNotEmpty) {
                     onAdd(val);
                     textCtrl.clear();
                   }
@@ -391,12 +505,12 @@ class EditCandidateProfileScreen extends StatelessWidget {
             const SizedBox(width: 8),
             IconButton(
               onPressed: () {
-                if(textCtrl.text.isNotEmpty) {
+                if (textCtrl.text.isNotEmpty) {
                   onAdd(textCtrl.text);
                   textCtrl.clear();
                 }
-              }, 
-              icon: const Icon(Icons.add_circle, color: Colors.blue)
+              },
+              icon: const Icon(Icons.add_circle, color: Colors.blue),
             ),
           ],
         ),
@@ -404,41 +518,58 @@ class EditCandidateProfileScreen extends StatelessWidget {
         Wrap(
           spacing: 8,
           runSpacing: 8,
-          children: tags.map((tag) => Chip(
-            label: Text(tag),
-            onDeleted: () => onRemove(tag),
-            backgroundColor: Colors.blue.shade50,
-            deleteIconColor: Colors.red,
-          )).toList(),
+          children: tags
+              .map(
+                (tag) => Chip(
+                  label: Text(tag),
+                  onDeleted: () => onRemove(tag),
+                  backgroundColor: Colors.blue.shade50,
+                  deleteIconColor: Colors.red,
+                ),
+              )
+              .toList(),
         ),
       ],
     );
   }
 
   Widget _buildSkillsSection(EditCandidateProfileController controller) {
-    return Obx(() => _buildApiTagsSection(
-      hint: 'Select a skill',
-      options: controller.availableSkills.toList(),
-      tags: controller.skillsList.toList(),
-      onSelectedAdd: (value) => controller.addSkill(value),
-      onRemove: controller.removeSkill,
-      emptyMessage: 'No skill options available from API',
-    ));
-  }
-  
-  Widget _buildLanguagesSection(EditCandidateProfileController controller) {
-    return Obx(() => _buildApiTagsSection(
-      hint: 'Select a language',
-      options: controller.availableLanguages.toList(),
-      tags: controller.languages.toList(),
-      onSelectedAdd: (value) => controller.addLanguage(value),
-      onRemove: controller.removeLanguage,
-      emptyMessage: 'No language options available from API',
-    ));
+    return Obx(
+      () => _buildApiTagsSection(
+        hint: 'Select a skill',
+        options: controller.availableSkills.toList(),
+        tags: controller.skillsList.toList(),
+        onSelectedAdd: (value) => controller.addSkill(value),
+        onRemove: controller.removeSkill,
+        emptyMessage: 'No skill options available from API',
+      ),
+    );
   }
 
-  Widget _buildCertificationsSection(EditCandidateProfileController controller) {
-    return Obx(() => _buildTagsSection('Add a certification', controller.certifications, controller.addCertification, controller.removeCertification));
+  Widget _buildLanguagesSection(EditCandidateProfileController controller) {
+    return Obx(
+      () => _buildApiTagsSection(
+        hint: 'Select a language',
+        options: controller.availableLanguages.toList(),
+        tags: controller.languages.toList(),
+        onSelectedAdd: (value) => controller.addLanguage(value),
+        onRemove: controller.removeLanguage,
+        emptyMessage: 'No language options available from API',
+      ),
+    );
+  }
+
+  Widget _buildCertificationsSection(
+    EditCandidateProfileController controller,
+  ) {
+    return Obx(
+      () => _buildTagsSection(
+        'Add a certification',
+        controller.certifications,
+        controller.addCertification,
+        controller.removeCertification,
+      ),
+    );
   }
 
   Widget _buildApiTagsSection({
@@ -495,38 +626,53 @@ class EditCandidateProfileScreen extends StatelessWidget {
     );
   }
 
-
   Widget _buildTextField(String label, TextEditingController ctrl) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14)),
+        Text(
+          label,
+          style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14),
+        ),
         const SizedBox(height: 6),
         TextField(
           controller: ctrl,
           decoration: InputDecoration(
             border: const OutlineInputBorder(),
             hintText: 'Enter $label',
-            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 14,
+            ),
           ),
         ),
       ],
     );
   }
 
-  Widget _buildSocialField(String label, IconData icon, TextEditingController ctrl) {
+  Widget _buildSocialField(
+    String label,
+    Widget icon,
+    TextEditingController ctrl,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14)),
+        Text(
+          label,
+          style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14),
+        ),
         const SizedBox(height: 6),
         TextField(
           controller: ctrl,
           decoration: InputDecoration(
-            prefixIcon: Icon(icon, size: 18),
+            prefixIcon: icon,
             border: const OutlineInputBorder(),
             hintText: 'Enter $label URL',
-            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 14,
+            ),
           ),
         ),
       ],
