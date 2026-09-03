@@ -62,6 +62,7 @@ class _RecruiterPageScreenState extends State<RecruiterPageScreen> {
   Widget build(BuildContext context) {
     return AppScaffold(
       drawer: const AppDrawer(),
+      
 
       appBar: AppBar(
         title: const Text(
