@@ -164,7 +164,9 @@ class _VideoUploadScreenState extends State<VideoUploadScreen> {
                                           MainAxisAlignment.spaceBetween,
                                       children: [
                                         Padding(
-                                          padding: const EdgeInsets.only(left: 8.0),
+                                          padding: const EdgeInsets.only(
+                                            left: 8.0,
+                                          ),
                                           child: Text(
                                             controller.formatDuration(
                                               controller.currentPosition.value,
@@ -185,7 +187,9 @@ class _VideoUploadScreenState extends State<VideoUploadScreen> {
                                           onPressed: controller.togglePlayPause,
                                         ),
                                         Padding(
-                                          padding: const EdgeInsets.only(right: 8.0),
+                                          padding: const EdgeInsets.only(
+                                            right: 8.0,
+                                          ),
                                           child: Text(
                                             controller.formatDuration(
                                               controller.totalDuration.value,
@@ -217,9 +221,13 @@ class _VideoUploadScreenState extends State<VideoUploadScreen> {
               child: ElevatedButton(
                 onPressed: recruiterController.isVideoUploading.value
                     ? null
-                    : () => recruiterController.uploadVideo(
-                        elevatorPitchController,
-                      ),
+                    : () async {
+                        final videoPath = await recruiterController.uploadVideo(
+                          elevatorPitchController,
+                        );
+                        if (!context.mounted || videoPath == null) return;
+                        Navigator.of(context).pop(videoPath);
+                      },
                 style: ElevatedButton.styleFrom(backgroundColor: Colors.blue),
                 child: Obx(
                   () => Text(

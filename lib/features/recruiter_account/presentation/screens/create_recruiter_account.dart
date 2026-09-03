@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutx_core/core/validation/validators.dart';
 import 'package:get/get.dart';
 import 'package:giveandtake/core/theme/input_decoration_extensions.dart';
 import 'package:giveandtake/features/recruiter_account/presentation/controller/company_image_controller.dart';
@@ -10,7 +9,6 @@ import '../../../../core/common/widgets/app_scaffold.dart';
 import '../controller/country_city_controller.dart';
 import '../controller/description_controller.dart';
 import '../controller/recruiter_controller.dart';
-import '../controller/upload_elevator_pitch.dart';
 import '../widgets/bio.dart';
 import '../widgets/cropped_image_picker_card.dart';
 import '../widgets/country_city_searchable_dropdown.dart';
@@ -28,6 +26,7 @@ class CreateRecruiterAccount extends StatefulWidget {
 
 class _CreateRecruiterAccountState extends State<CreateRecruiterAccount> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  String _uploadedVideoPath = '';
 
   final TextEditingController _descriptionTController = TextEditingController();
   final TextEditingController _firstNameTEController = TextEditingController();
@@ -76,16 +75,31 @@ class _CreateRecruiterAccountState extends State<CreateRecruiterAccount> {
   final DescriptionController descriptionController = Get.put(
     DescriptionController(),
   );
-  final ElevatorPitchController elevatorPitchController = Get.put(
-    ElevatorPitchController(),
-  );
-
   @override
   void initState() {
     super.initState();
+    _uploadedVideoPath = recruiterController.uploadedVideoPath.value;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       bannerPickerController.clearSelection();
       imagePickerController.clearSelection();
+    });
+  }
+
+  Future<void> _openVideoUpload() async {
+    final videoPath = await Get.to<String>(() => const VideoUploadScreen());
+    if (!mounted || videoPath == null || videoPath.isEmpty) return;
+
+    setState(() {
+      _uploadedVideoPath = videoPath;
+    });
+  }
+
+  Future<void> _deleteUploadedVideo() async {
+    final deleted = await recruiterController.deleteElevatorVideo();
+    if (!mounted || !deleted) return;
+
+    setState(() {
+      _uploadedVideoPath = '';
     });
   }
 
@@ -171,16 +185,9 @@ class _CreateRecruiterAccountState extends State<CreateRecruiterAccount> {
                   ),
 
                   SizedBox(height: 16),
-                  GestureDetector(
-                    onTap: () {
-                      Get.to(VideoUploadScreen());
-                    },
-                    child: Obx(() {
-                      if (recruiterController.successVideoUploaded.value &&
-                          recruiterController
-                              .uploadedVideoPath
-                              .value
-                              .isNotEmpty) {
+                  Builder(
+                    builder: (context) {
+                      if (_uploadedVideoPath.isNotEmpty) {
                         return Container(
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(4),
@@ -193,18 +200,15 @@ class _CreateRecruiterAccountState extends State<CreateRecruiterAccount> {
                               ClipRRect(
                                 borderRadius: BorderRadius.circular(4),
                                 child: VideoPlayerWidget(
-                                  videoPath: recruiterController
-                                      .uploadedVideoPath
-                                      .value,
+                                  key: ValueKey(_uploadedVideoPath),
+                                  videoPath: _uploadedVideoPath,
                                 ),
                               ),
                               Positioned(
                                 top: 8,
                                 right: 8,
                                 child: GestureDetector(
-                                  onTap: () {
-                                    recruiterController.deleteElevatorVideo();
-                                  },
+                                  onTap: _deleteUploadedVideo,
                                   child: Container(
                                     decoration: const BoxDecoration(
                                       color: Colors.black54,
@@ -223,42 +227,45 @@ class _CreateRecruiterAccountState extends State<CreateRecruiterAccount> {
                           ),
                         );
                       } else {
-                        return Container(
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(4),
-                            color: const Color(0xFF191919),
-                          ),
-                          height: 150,
-                          width: double.infinity,
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              const Icon(
-                                Icons.image_outlined,
-                                color: Colors.white,
-                                size: 24,
-                              ),
-                              const SizedBox(height: 7),
-                              const Text(
-                                'Drop your files here',
-                                style: TextStyle(
-                                  fontSize: 12,
+                        return GestureDetector(
+                          onTap: _openVideoUpload,
+                          child: Container(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(4),
+                              color: const Color(0xFF191919),
+                            ),
+                            height: 150,
+                            width: double.infinity,
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Icon(
+                                  Icons.image_outlined,
                                   color: Colors.white,
+                                  size: 24,
                                 ),
-                              ),
-                              const SizedBox(height: 9.5),
-                              const Text(
-                                'Choose file',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: Colors.white,
+                                const SizedBox(height: 7),
+                                const Text(
+                                  'Drop your files here',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: Colors.white,
+                                  ),
                                 ),
-                              ),
-                            ],
+                                const SizedBox(height: 9.5),
+                                const Text(
+                                  'Choose file',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         );
                       }
-                    }),
+                    },
                   ),
 
                   SizedBox(height: 16),
