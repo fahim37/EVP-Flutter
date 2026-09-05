@@ -7,6 +7,7 @@ import 'package:giveandtake/features/recruiter_account/presentation/controller/i
 import 'package:giveandtake/features/recruiter_account/presentation/screens/video_upload_screen.dart';
 
 import '../../../../core/common/widgets/app_scaffold.dart';
+import '../../../Home/presentation/screen/home_screen.dart';
 import '../controller/country_city_controller.dart';
 import '../controller/description_controller.dart';
 import '../controller/recruiter_controller.dart';
@@ -123,7 +124,10 @@ class _CreateRecruiterAccountState extends State<CreateRecruiterAccount> {
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios_new, color: Colors.black),
             onPressed: () {
-              Get.back(); // since you're using GetX
+              // This screen can be the root of the nav stack (e.g. reached via
+              // Get.offAll on login), so a plain Get.back() may have nothing
+              // to pop to. Navigate to HomeScreen explicitly instead.
+              Get.offAll(() => const HomeScreen());
             },
           ),
           title: const Text(
