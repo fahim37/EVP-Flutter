@@ -1,5 +1,9 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:giveandtake/core/network/services/auth_storage_service.dart';
+import 'package:giveandtake/core/services/get_user_profile_service.dart';
 import 'package:giveandtake/core/theme/input_decoration_extensions.dart';
 import 'package:giveandtake/features/recruiter_account/presentation/controller/company_image_controller.dart';
 import 'package:giveandtake/features/recruiter_account/presentation/controller/image_controller.dart';
@@ -79,10 +83,33 @@ class _CreateRecruiterAccountState extends State<CreateRecruiterAccount> {
   void initState() {
     super.initState();
     _uploadedVideoPath = recruiterController.uploadedVideoPath.value;
+    _setSignedInEmail();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       bannerPickerController.clearSelection();
       imagePickerController.clearSelection();
     });
+  }
+
+  Future<void> _setSignedInEmail() async {
+    final profileEmail = Get.isRegistered<GetUserProfileService>()
+        ? Get.find<GetUserProfileService>().userInfo?.email.trim()
+        : null;
+
+    if (profileEmail != null && profileEmail.isNotEmpty) {
+      _emailTEController.text = profileEmail;
+      return;
+    }
+
+    final userDataJson = await Get.find<AuthStorageService>().getUserData();
+    if (!mounted || userDataJson == null || userDataJson.isEmpty) return;
+
+    final userData = jsonDecode(userDataJson);
+    if (userData is! Map<String, dynamic>) return;
+
+    final storedEmail = userData['email']?.toString().trim() ?? '';
+    if (storedEmail.isNotEmpty) {
+      _emailTEController.text = storedEmail;
+    }
   }
 
   Future<void> _openVideoUpload() async {
@@ -158,7 +185,7 @@ class _CreateRecruiterAccountState extends State<CreateRecruiterAccount> {
                 children: [
                   // ElevatedButton(onPressed: (){Get.find<RecruiterController>().logout();} , child: Text('Logout')),
                   const Text(
-                    'Upload Your Elevator Speech (Optional)',
+                    'Elevator Video Pitch©',
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
@@ -171,9 +198,7 @@ class _CreateRecruiterAccountState extends State<CreateRecruiterAccount> {
                     children: [
                       Expanded(
                         child: Text(
-                          'Upload a 60-second elevator video'
-                          'pitch introducing your agency and what'
-                          'makes you stand out from the rest!',
+                          'Upload a short video introducing yourself. This is required before submitting.',
                           style: TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.w400,
@@ -270,10 +295,10 @@ class _CreateRecruiterAccountState extends State<CreateRecruiterAccount> {
 
                   SizedBox(height: 16),
 
-                  Text(
-                    'Company Banner',
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
-                  ),
+                  // Text(
+                  //   'Company Banner',
+                  //   style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                  // ),
                   SizedBox(height: 10),
                   Container(
                     decoration: BoxDecoration(
@@ -290,8 +315,8 @@ class _CreateRecruiterAccountState extends State<CreateRecruiterAccount> {
                           height: 150,
                           borderRadius: 8,
                           editLabel: 'Change banner',
-                          placeholderTitle: 'Company banner',
-                          placeholderSubtitle: 'Cropped to 1584 x 396',
+                          placeholderTitle: 'Drop your banner image here',
+                          placeholderSubtitle: 'Supports JPG, PNG • Max 10MB • Cropped to 1584×396 px',
                         );
                       }),
                     ),
@@ -313,8 +338,8 @@ class _CreateRecruiterAccountState extends State<CreateRecruiterAccount> {
                           height: 150,
                           borderRadius: 8,
                           editLabel: 'Change',
-                          placeholderTitle: 'Photo / recruiter logo',
-                          placeholderSubtitle: 'Cropped to 250 x 250',
+                          placeholderTitle: 'Profile Photo',
+                          placeholderSubtitle: 'JPG/PNG, up to 5MB. Square images work best.',
                         );
                       }),
 

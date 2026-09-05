@@ -30,6 +30,8 @@ class PhoneNumberAndEmail extends StatelessWidget {
               TextFormField(
                 controller: _emailTEController,
                 focusNode: _emailFocusNode,
+                readOnly: true,
+                style: const TextStyle(color: Color(0xFF787878)),
                 keyboardType: TextInputType.emailAddress,
                 textInputAction: TextInputAction.next,
                 decoration: context.primaryInputDecoration.copyWith(
