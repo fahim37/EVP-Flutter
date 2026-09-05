@@ -937,8 +937,12 @@ class ElevatorResumeController extends GetxController {
       isUploadingResume.value = true;
       print('Starting resume upload...');
 
-      // Get user info
+      // Get user info. The service's initial load from secure storage runs
+      // unawaited from its constructor, so on a fast first submit (e.g. right
+      // after app launch) `userInfo` can still be null even though the user
+      // is logged in — wait for that load to finish before trusting it.
       final userProfileService = Get.find<GetUserProfileService>();
+      await userProfileService.ready;
       final user = userProfileService.userInfo;
 
       if (user == null) {
