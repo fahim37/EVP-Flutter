@@ -46,6 +46,7 @@ import 'job_controller/location_type_controller.dart';
 
 class RecruiterController extends BaseController {
   final AuthStorageService _authStorageService;
+  bool _isLoggingOut = false;
 
   final Repo _recruiterRepo;
   var isSkipLoading = false.obs;
@@ -990,12 +991,19 @@ class RecruiterController extends BaseController {
   }
 
   Future<void> logout() async {
-    await _authStorageService.clearAuthData();
-    final secureStore = SecureStoreServices();
-    await secureStore.deleteData('email');
-    await secureStore.deleteData('password');
+    if (_isLoggingOut) return;
+    _isLoggingOut = true;
 
-    Get.offAll(() => LoginScreen());
+    try {
+      await _authStorageService.clearAuthData();
+      final secureStore = SecureStoreServices();
+      await secureStore.deleteData('email');
+      await secureStore.deleteData('password');
+
+      Get.offAll(() => LoginScreen());
+    } finally {
+      _isLoggingOut = false;
+    }
   }
 
   List<WebSocialLinkInput> _buildRecruiterLinks({

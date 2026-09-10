@@ -235,7 +235,6 @@
 //           );
           
 //           // Navigate to success screen or plan pricing
-//           Get.to(() => PlanPricingScreen());
 //         },
 //       );
 //     } catch (e) {

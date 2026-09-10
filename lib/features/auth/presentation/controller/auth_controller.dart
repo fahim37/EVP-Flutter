@@ -45,6 +45,7 @@ class AuthController extends BaseController {
   AuthStorageService get authStorageService => _authStorageService;
 
   final isLoggedIn = false.obs;
+  bool _isLoggingOut = false;
 
   AuthController(this._authRepository, this._authStorageService) {
     checkLoginStatus();
@@ -765,6 +766,9 @@ class AuthController extends BaseController {
   }
 
   Future<void> logout() async {
+    if (_isLoggingOut) return;
+    _isLoggingOut = true;
+
     try {
       setLoading(true);
 
@@ -786,15 +790,16 @@ class AuthController extends BaseController {
       await secureStore.deleteAllData();
 
       isLoggedIn.value = false;
-      setLoading(false);
       setError('');
 
       // Navigate to login screen
       Get.offAll(() => LoginScreen());
     } catch (e) {
       DPrint.log("Logout error: $e");
-      setLoading(false);
       setError("Failed to logout");
+    } finally {
+      setLoading(false);
+      _isLoggingOut = false;
     }
   }
 }

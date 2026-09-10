@@ -38,7 +38,6 @@ import '../../../profile_dasboard/presentation/screens/payment_history.dart';
 import '../../../public_view/screens/public_view_candidate_screens.dart';
 import '../../../subscription/screens/subscription_screen.dart';
 import '../screen/candidate_profile_screen.dart';
-import '../screens/my_plan_screen.dart';
 
 // ---- Role-flow screens (recruiter) ----
 import '../../../recruiter_account/presentation/screens/edit_profile_page.dart';
@@ -51,16 +50,12 @@ import '../../../recruiter_account/presentation/screens/company_info_screen.dart
 import '../../../recruiter_account/presentation/screens/change_password_screen.dart';
 
 // ---- Role-flow screens (company) ----
-import '../../../company/presentation/controller/company_details_controller.dart';
 import '../../../company/presentation/screen/company_edit_profile.dart';
 import '../../../company/presentation/screen/manage_job_req_screen.dart';
 import '../../../company/presentation/screen/employee_screen.dart';
 import '../../../company/presentation/screen/recruiter_request_screen.dart';
 import '../../../company/presentation/screen/company_change_password_screen.dart';
 import '../../../company/presentation/screen/connect_company_dialog_screen.dart';
-
-// ---- Shared "My Plan" pricing (recruiter + company) ----
-import '../../../company_pricing/presentation/screens/plan_pricing_screen(company).dart';
 
 class AppDrawer extends StatefulWidget {
   const AppDrawer({super.key});
@@ -108,7 +103,8 @@ class _AppDrawerState extends State<AppDrawer> {
   }
 
   Future<void> _loadAuthStatus() async {
-    final accessToken = await _authController.authStorageService.getAccessToken();
+    final accessToken = await _authController.authStorageService
+        .getAccessToken();
     final role = await _authController.authStorageService.getUserRole();
     if (!mounted) return;
     setState(() {
@@ -150,7 +146,8 @@ class _AppDrawerState extends State<AppDrawer> {
     super.dispose();
   }
 
-  bool get _effectiveIsLoggedIn => _authController.isLoggedIn.value || _isLoggedIn;
+  bool get _effectiveIsLoggedIn =>
+      _authController.isLoggedIn.value || _isLoggedIn;
 
   String get _effectiveRole =>
       (_profileService?.userInfoRx.value?.role ?? _role ?? '').toLowerCase();
@@ -198,8 +195,8 @@ class _AppDrawerState extends State<AppDrawer> {
 
       try {
         // Route on a real recruiter profile, not the always-null message.
-        final hasProfile =
-            await Get.find<RecruiterController>().hasRecruiterProfile();
+        final hasProfile = await Get.find<RecruiterController>()
+            .hasRecruiterProfile();
         if (Get.isDialogOpen ?? false) Get.back();
         DPrint.log('Recruiter hasProfile: $hasProfile');
         if (hasProfile) {
@@ -367,14 +364,6 @@ class _AppDrawerState extends State<AppDrawer> {
         },
       ),
       ListTileForNav(
-        icon: Icons.next_plan_outlined,
-        title: "My Plan",
-        onTap: () {
-          Get.back();
-          Get.to(() => SubscriptionScreen());
-        },
-      ),
-      ListTileForNav(
         icon: Icons.lock_outline,
         title: "Change Password",
         onTap: () {
@@ -422,14 +411,6 @@ class _AppDrawerState extends State<AppDrawer> {
         onTap: () {
           Get.back();
           Get.to(() => CompanyEmployeesScreen());
-        },
-      ),
-      ListTileForNav(
-        icon: Icons.edit_calendar_sharp,
-        title: "My Plan",
-        onTap: () {
-          Get.back();
-          Get.to(() => SubscriptionScreen());
         },
       ),
       ListTileForNav(
@@ -635,10 +616,8 @@ class _AppDrawerState extends State<AppDrawer> {
 
     if (role == 'candidate' &&
         Get.isRegistered<CandidateDashboardController>()) {
-      final resume = Get.find<CandidateDashboardController>()
-          .resumeData
-          .value
-          ?.resume;
+      final resume =
+          Get.find<CandidateDashboardController>().resumeData.value?.resume;
       final photo = resume?.photo?.trim();
       if (photo != null && photo.isNotEmpty) {
         return _absoluteImageUrl(photo);
@@ -679,10 +658,7 @@ class _AppDrawerState extends State<AppDrawer> {
     return '${ApiConstants.baseDomain}/$trimmed';
   }
 
-  Widget _headerAvatar({
-    required String name,
-    required String? avatarUrl,
-  }) {
+  Widget _headerAvatar({required String name, required String? avatarUrl}) {
     const size = 52.0;
     final hasAvatar = avatarUrl != null && avatarUrl.isNotEmpty;
 
@@ -709,10 +685,7 @@ class _AppDrawerState extends State<AppDrawer> {
     );
   }
 
-  Widget _fallbackHeaderAvatar({
-    required String name,
-    required double size,
-  }) {
+  Widget _fallbackHeaderAvatar({required String name, required double size}) {
     return Container(
       width: size,
       height: size,
@@ -750,315 +723,318 @@ class _AppDrawerState extends State<AppDrawer> {
 
   @override
   Widget build(BuildContext context) {
-    return Obx(() => Drawer(
-      backgroundColor: AppColors.primaryWhite,
-      child: SafeArea(
-        child: ListView(
-          padding: EdgeInsets.zero,
-          children: [
-            _buildHeader(),
+    return Obx(
+      () => Drawer(
+        backgroundColor: AppColors.primaryWhite,
+        child: SafeArea(
+          child: ListView(
+            padding: EdgeInsets.zero,
+            children: [
+              _buildHeader(),
 
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  SizedBox(
-                    height: 48,
-                    child: CustomSearchCompany(
-                      hintText: "Search people...",
-                      controller: _searchController,
-                      onChanged: (value) {
-                        controller.onQueryChanged(value);
-                      },
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-
-                  // Reactive search results
-                  Obx(() {
-                    final searchQuery = controller.query.value.trim();
-                    final users = controller.suggestions;
-
-                    if (searchQuery.isEmpty) {
-                      return const SizedBox.shrink();
-                    }
-
-                    // Server request in flight, nothing to show yet.
-                    if (controller.isPeopleLoading.value && users.isEmpty) {
-                      return const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 16),
-                        child: Center(child: CircularProgressIndicator()),
-                      );
-                    }
-
-                    if (controller.peopleError.value.isNotEmpty &&
-                        users.isEmpty) {
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        child: Center(
-                          child: Text(
-                            controller.peopleError.value,
-                            style: const TextStyle(color: Colors.grey),
-                            textAlign: TextAlign.center,
-                          ),
-                        ),
-                      );
-                    }
-
-                    if (users.isEmpty) {
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        child: Center(
-                          child: Text(
-                            'No results found for "$searchQuery".',
-                            style: const TextStyle(color: Colors.grey),
-                          ),
-                        ),
-                      );
-                    }
-
-                    return Container(
-                      constraints: const BoxConstraints(maxHeight: 340),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(12),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.12),
-                            blurRadius: 10,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SizedBox(
+                      height: 48,
+                      child: CustomSearchCompany(
+                        hintText: "Search people...",
+                        controller: _searchController,
+                        onChanged: (value) {
+                          controller.onQueryChanged(value);
+                        },
                       ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          // Scrollable list
-                          Flexible(
-                            child: ListView.builder(
-                              shrinkWrap: true,
-                              padding: EdgeInsets.zero,
-                              itemCount: users.length,
-                              itemBuilder: (context, index) {
-                                final user = users[index];
-                                final avatarUrl = user.avatar?.url?.trim();
-                                final hasAvatar = avatarUrl != null &&
-                                    avatarUrl.isNotEmpty;
-                                return ListTile(
-                                  dense: true,
-                                  leading: CircleAvatar(
-                                    radius: 20,
-                                    backgroundColor: const Color(0xFFDBEAFE),
-                                    backgroundImage: hasAvatar
-                                        ? NetworkImage(avatarUrl)
-                                        : null,
-                                    child: !hasAvatar
-                                        ? Text(
-                                            (user.name?[0] ?? '?')
-                                                .toUpperCase(),
-                                            style: const TextStyle(
-                                              color: Color(0xFF1E3A8A),
-                                            ),
-                                          )
-                                        : null,
-                                  ),
-                                  title: Row(
-                                    children: [
-                                      Flexible(
-                                        child: Text(
-                                          user.name,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                        ),
-                                      ),
-                                      if (user.role.toLowerCase() ==
-                                          'candidate') ...[
-                                        const SizedBox(width: 8),
-                                        const Icon(
-                                          Icons.person_outline,
-                                          color: Colors.green,
-                                          size: 18,
-                                        ),
-                                      ] else if (user.role.toLowerCase() ==
-                                          'company') ...[
-                                        const SizedBox(width: 8),
-                                        const Icon(
-                                          Icons.business,
-                                          color: Colors.purple,
-                                          size: 18,
-                                        ),
-                                      ] else if (user.role.toLowerCase() ==
-                                          'recruiter') ...[
-                                        const SizedBox(width: 8),
-                                        const Icon(
-                                          Icons.how_to_reg,
-                                          color: Colors.blue,
-                                          size: 18,
-                                        ),
-                                      ],
-                                    ],
-                                  ),
-                                  subtitle: Text(user.address),
-                                  // trailing: const Icon(Icons.person_outline),
-                                  onTap: () {
-                                    final slug = user.slug;
+                    ),
+                    const SizedBox(height: 8),
 
-                                    if (slug == null || slug.isEmpty) {
-                                      Get.snackbar(
-                                        'Error',
-                                        'This user has no public profile',
-                                      );
-                                      return;
-                                    }
+                    // Reactive search results
+                    Obx(() {
+                      final searchQuery = controller.query.value.trim();
+                      final users = controller.suggestions;
 
-                                    if (user.role.toLowerCase() ==
-                                        'candidate') {
-                                      Get.to(
-                                        () => PublicViewCandidateScreen(
-                                          slug: slug,
-                                        ),
-                                      );
-                                    } else if (user.role.toLowerCase() ==
-                                        'recruiter') {
-                                      Get.to(
-                                        () => RecruiterPublicViewScreen(
-                                          slug: slug,
-                                        ),
-                                      );
-                                    } else {
-                                      Get.to(
-                                        () => PublicViewSeachScreen(slug: slug),
-                                      );
-                                    }
-                                  },
-                                );
-                              },
+                      if (searchQuery.isEmpty) {
+                        return const SizedBox.shrink();
+                      }
+
+                      // Server request in flight, nothing to show yet.
+                      if (controller.isPeopleLoading.value && users.isEmpty) {
+                        return const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 16),
+                          child: Center(child: CircularProgressIndicator()),
+                        );
+                      }
+
+                      if (controller.peopleError.value.isNotEmpty &&
+                          users.isEmpty) {
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          child: Center(
+                            child: Text(
+                              controller.peopleError.value,
+                              style: const TextStyle(color: Colors.grey),
+                              textAlign: TextAlign.center,
                             ),
                           ),
+                        );
+                      }
 
-                          const Divider(height: 1),
-
-                          TextButton(
-                            onPressed: () {
-                              Get.to(() => const SearchResultsScreen());
-                            },
-                            child: const Text("Show All Results"),
+                      if (users.isEmpty) {
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          child: Center(
+                            child: Text(
+                              'No results found for "$searchQuery".',
+                              style: const TextStyle(color: Colors.grey),
+                            ),
                           ),
-                        ],
-                      ),
-                    );
-                  }),
-                ],
+                        );
+                      }
+
+                      return Container(
+                        constraints: const BoxConstraints(maxHeight: 340),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(12),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.12),
+                              blurRadius: 10,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            // Scrollable list
+                            Flexible(
+                              child: ListView.builder(
+                                shrinkWrap: true,
+                                padding: EdgeInsets.zero,
+                                itemCount: users.length,
+                                itemBuilder: (context, index) {
+                                  final user = users[index];
+                                  final avatarUrl = user.avatar?.url?.trim();
+                                  final hasAvatar =
+                                      avatarUrl != null && avatarUrl.isNotEmpty;
+                                  return ListTile(
+                                    dense: true,
+                                    leading: CircleAvatar(
+                                      radius: 20,
+                                      backgroundColor: const Color(0xFFDBEAFE),
+                                      backgroundImage: hasAvatar
+                                          ? NetworkImage(avatarUrl)
+                                          : null,
+                                      child: !hasAvatar
+                                          ? Text(
+                                              (user.name?[0] ?? '?')
+                                                  .toUpperCase(),
+                                              style: const TextStyle(
+                                                color: Color(0xFF1E3A8A),
+                                              ),
+                                            )
+                                          : null,
+                                    ),
+                                    title: Row(
+                                      children: [
+                                        Flexible(
+                                          child: Text(
+                                            user.name,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: const TextStyle(
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                        ),
+                                        if (user.role.toLowerCase() ==
+                                            'candidate') ...[
+                                          const SizedBox(width: 8),
+                                          const Icon(
+                                            Icons.person_outline,
+                                            color: Colors.green,
+                                            size: 18,
+                                          ),
+                                        ] else if (user.role.toLowerCase() ==
+                                            'company') ...[
+                                          const SizedBox(width: 8),
+                                          const Icon(
+                                            Icons.business,
+                                            color: Colors.purple,
+                                            size: 18,
+                                          ),
+                                        ] else if (user.role.toLowerCase() ==
+                                            'recruiter') ...[
+                                          const SizedBox(width: 8),
+                                          const Icon(
+                                            Icons.how_to_reg,
+                                            color: Colors.blue,
+                                            size: 18,
+                                          ),
+                                        ],
+                                      ],
+                                    ),
+                                    subtitle: Text(user.address),
+                                    // trailing: const Icon(Icons.person_outline),
+                                    onTap: () {
+                                      final slug = user.slug;
+
+                                      if (slug == null || slug.isEmpty) {
+                                        Get.snackbar(
+                                          'Error',
+                                          'This user has no public profile',
+                                        );
+                                        return;
+                                      }
+
+                                      if (user.role.toLowerCase() ==
+                                          'candidate') {
+                                        Get.to(
+                                          () => PublicViewCandidateScreen(
+                                            slug: slug,
+                                          ),
+                                        );
+                                      } else if (user.role.toLowerCase() ==
+                                          'recruiter') {
+                                        Get.to(
+                                          () => RecruiterPublicViewScreen(
+                                            slug: slug,
+                                          ),
+                                        );
+                                      } else {
+                                        Get.to(
+                                          () =>
+                                              PublicViewSeachScreen(slug: slug),
+                                        );
+                                      }
+                                    },
+                                  );
+                                },
+                              ),
+                            ),
+
+                            const Divider(height: 1),
+
+                            TextButton(
+                              onPressed: () {
+                                Get.to(() => const SearchResultsScreen());
+                              },
+                              child: const Text("Show All Results"),
+                            ),
+                          ],
+                        ),
+                      );
+                    }),
+                  ],
+                ),
               ),
-            ),
 
-            // ── BROWSE ──────────────────────────────────────────────
-            _sectionHeader("Browse"),
-            // Elevator Pitch & Resume is candidate-facing — hide it for recruiters.
-            ListTileForNav(
-              title: "Jobs",
-              liconPath:
-                  "assets/icons/list.png", // Reusing list icon or suitable one
-              onTap: () {
-                Get.to(() => const AllJobsScreen());
-              },
-            ),
-            ListTileForNav(
-              title: "Blogs",
-              onTap: () {
-                Get.to(() => BlogScreen());
-              },
-            ),
+              // ── BROWSE ──────────────────────────────────────────────
+              _sectionHeader("Browse"),
+              // Elevator Pitch & Resume is candidate-facing — hide it for recruiters.
+              ListTileForNav(
+                title: "Jobs",
+                liconPath:
+                    "assets/icons/list.png", // Reusing list icon or suitable one
+                onTap: () {
+                  Get.to(() => const AllJobsScreen());
+                },
+              ),
+              ListTileForNav(
+                title: "Blogs",
+                onTap: () {
+                  Get.to(() => BlogScreen());
+                },
+              ),
 
-            // ── MY ACCOUNT (after login only — role-specific flow) ──
-            if (_effectiveIsLoggedIn) ...[
-              _sectionHeader("My Account"),
-              ..._accountTilesForRole(),
+              // ── MY ACCOUNT (after login only — role-specific flow) ──
+              if (_effectiveIsLoggedIn) ...[
+                _sectionHeader("My Account"),
+                ..._accountTilesForRole(),
+              ],
+
+              // ── HELP & INFO ─────────────────────────────────────────
+              _sectionHeader("Help & Info"),
+              ListTileForNav(
+                liconPath: "assets/icons/home.png",
+                title: "About Us",
+                onTap: () {
+                  Get.to(() => AboutUs());
+                },
+              ),
+              ListTileForNav(
+                liconPath: "assets/icons/list.png",
+                title: "Privacy Policy",
+                onTap: () {
+                  Get.to(() => PrivacyPolicy());
+                },
+              ),
+              ListTileForNav(
+                liconPath: "assets/icons/book-open-01.png",
+                title: "Terms & Conditions",
+                onTap: () {
+                  Get.to(() => TermsandConditions());
+                },
+              ),
+              ListTileForNav(
+                liconPath: "assets/icons/Icon (5).png",
+                title: "Frequently Asked Questions",
+                onTap: () {
+                  Get.to(() => FrequentlyQuestions());
+                },
+              ),
+              // Auth-only: shown after login
+              if (_effectiveIsLoggedIn)
+                ListTileForNav(
+                  liconPath: "assets/icons/contactus.png",
+                  title: "Contact Us",
+                  onTap: () {
+                    Get.to(() => ContactUsScreen(member: EditProfileModel()));
+                  },
+                ),
+              for (final page in _customPages)
+                ListTileForNav(
+                  key: ValueKey(page.id),
+                  icon: Icons.description_outlined,
+                  title: page.title,
+                  onTap: () {
+                    final slug = page.type;
+                    if (slug == null) return;
+                    Get.toNamed('/pages/${Uri.encodeComponent(slug)}');
+                  },
+                ),
+
+              const Divider(
+                height: 24,
+                thickness: 0.6,
+                indent: 16,
+                endIndent: 16,
+              ),
+
+              // ── Auth action ─────────────────────────────────────────
+              ListTileForNav(
+                title: _effectiveIsLoggedIn ? "Logout" : "Login",
+                liconPath: "assets/icons/logout_icon_dawer.png",
+                titleColor: _effectiveIsLoggedIn
+                    ? AppColors.deleteButtonBackground
+                    : AppColors.primaryBlue,
+                onTap: () {
+                  if (_effectiveIsLoggedIn) {
+                    _authController.logout();
+                    return;
+                  }
+
+                  Get.back();
+                  Get.to(() => const LoginScreen());
+                },
+              ),
             ],
-
-            // ── HELP & INFO ─────────────────────────────────────────
-            _sectionHeader("Help & Info"),
-            ListTileForNav(
-              liconPath: "assets/icons/home.png",
-              title: "About Us",
-              onTap: () {
-                Get.to(() => AboutUs());
-              },
-            ),
-            ListTileForNav(
-              liconPath: "assets/icons/list.png",
-              title: "Privacy Policy",
-              onTap: () {
-                Get.to(() => PrivacyPolicy());
-              },
-            ),
-            ListTileForNav(
-              liconPath: "assets/icons/book-open-01.png",
-              title: "Terms & Conditions",
-              onTap: () {
-                Get.to(() => TermsandConditions());
-              },
-            ),
-            ListTileForNav(
-              liconPath: "assets/icons/Icon (5).png",
-              title: "Frequently Asked Questions",
-              onTap: () {
-                Get.to(() => FrequentlyQuestions());
-              },
-            ),
-            // Auth-only: shown after login
-            if (_effectiveIsLoggedIn)
-              ListTileForNav(
-                liconPath: "assets/icons/contactus.png",
-                title: "Contact Us",
-                onTap: () {
-                  Get.to(() => ContactUsScreen(member: EditProfileModel()));
-                },
-              ),
-            for (final page in _customPages)
-              ListTileForNav(
-                key: ValueKey(page.id),
-                icon: Icons.description_outlined,
-                title: page.title,
-                onTap: () {
-                  final slug = page.type;
-                  if (slug == null) return;
-                  Get.toNamed('/pages/${Uri.encodeComponent(slug)}');
-                },
-              ),
-
-            const Divider(
-              height: 24,
-              thickness: 0.6,
-              indent: 16,
-              endIndent: 16,
-            ),
-
-            // ── Auth action ─────────────────────────────────────────
-            ListTileForNav(
-              title: _effectiveIsLoggedIn ? "Logout" : "Login",
-              liconPath: "assets/icons/logout_icon_dawer.png",
-              titleColor: _effectiveIsLoggedIn
-                  ? AppColors.deleteButtonBackground
-                  : AppColors.primaryBlue,
-              onTap: () {
-                if (_effectiveIsLoggedIn) {
-                  _authController.logout();
-                  return;
-                }
-
-                Get.back();
-                Get.to(() => const LoginScreen());
-              },
-            ),
-          ],
+          ),
         ),
       ),
-    ));
+    );
   }
 }
 
