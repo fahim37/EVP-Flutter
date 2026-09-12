@@ -112,8 +112,16 @@ class _AppDrawerState extends State<AppDrawer> {
       _role = role;
     });
 
-    if (_isLoggedIn && role?.toLowerCase() == 'candidate') {
-      await _ensureCandidateProfilePhotoLoaded();
+    if (_isLoggedIn) {
+      final normalizedRole = role?.toLowerCase();
+      if (normalizedRole == 'candidate') {
+        await _ensureCandidateProfileLoaded();
+      } else if (normalizedRole == 'recruiter') {
+        await _ensureRecruiterProfileLoaded();
+      } else if (normalizedRole == 'company') {
+        await _ensureCompanyProfileLoaded();
+      }
+      if (mounted) setState(() {});
     }
   }
 
@@ -125,19 +133,66 @@ class _AppDrawerState extends State<AppDrawer> {
     });
   }
 
-  Future<void> _ensureCandidateProfilePhotoLoaded() async {
+  Future<void> _ensureCandidateProfileLoaded() async {
     final controller = Get.isRegistered<CandidateDashboardController>()
         ? Get.find<CandidateDashboardController>()
         : Get.put(CandidateDashboardController());
 
-    final existingPhoto = controller.resumeData.value?.resume?.photo?.trim();
-    if (existingPhoto != null && existingPhoto.isNotEmpty) return;
+    if (controller.resumeData.value != null) return;
     if (controller.isLoadingResume.value) return;
 
     final userId = await _authController.authStorageService.getUserId();
     if (userId == null || userId.isEmpty) return;
 
     await controller.fetchResume(userId);
+  }
+
+  Future<void> _ensureRecruiterProfileLoaded() async {
+    final ctrl = Get.isRegistered<RecruiterController>()
+        ? Get.find<RecruiterController>()
+        : Get.put(RecruiterController(Get.find(), Get.find()));
+
+    if (ctrl.userInfo.value == null && !ctrl.isLoading.value) {
+      await ctrl.fetchProfile();
+    }
+  }
+
+  Future<void> _ensureCompanyProfileLoaded() async {
+    final ctrl = Get.isRegistered<CompanyDetailsController>()
+        ? Get.find<CompanyDetailsController>()
+        : Get.put(CompanyDetailsController(Get.find(), Get.find()));
+
+    if (ctrl.userInfo.value == null && !ctrl.isLoading.value) {
+      await ctrl.fetchCompanyProfile();
+    }
+  }
+
+  bool get _hasCandidatePitch {
+    if (!Get.isRegistered<CandidateDashboardController>()) return false;
+    final controller = Get.find<CandidateDashboardController>();
+    final resumeData = controller.resumeData.value;
+    if (resumeData?.resume == null) return false;
+    final pitches = resumeData?.elevatorPitch ?? [];
+    if (pitches.isEmpty) return false;
+    final first = pitches.first;
+    return first.video != null &&
+        ((first.video?.hlsUrl?.trim().isNotEmpty ?? false) ||
+         (first.video?.url?.trim().isNotEmpty ?? false));
+  }
+
+  bool get _hasRecruiterProfile {
+    if (!Get.isRegistered<RecruiterController>()) return false;
+    final ctrl = Get.find<RecruiterController>();
+    final user = ctrl.userInfo.value;
+    if (user == null) return false;
+    return user.id.isNotEmpty && user.firstName.trim().isNotEmpty;
+  }
+
+  bool get _hasCompanyProfile {
+    if (!Get.isRegistered<CompanyDetailsController>()) return false;
+    final ctrl = Get.find<CompanyDetailsController>();
+    final companies = ctrl.userInfo.value?.companies ?? [];
+    return companies.isNotEmpty;
   }
 
   @override
@@ -253,14 +308,15 @@ class _AppDrawerState extends State<AppDrawer> {
           Get.to(() => const CandidateProfileScreen());
         },
       ),
-      ListTileForNav(
-        icon: Icons.video_library_outlined,
-        title: "Elevator Video Pitch",
-        onTap: () {
-          Get.back();
-          _handleElevatorPitch();
-        },
-      ),
+      if (!_hasCandidatePitch)
+        ListTileForNav(
+          icon: Icons.video_library_outlined,
+          title: "Elevator Video Pitch",
+          onTap: () {
+            Get.back();
+            _handleElevatorPitch();
+          },
+        ),
       ListTileForNav(
         liconPath: "assets/icons/list.png",
         title: "Job History",
@@ -306,6 +362,15 @@ class _AppDrawerState extends State<AppDrawer> {
 
   List<Widget> _recruiterTiles() {
     return [
+      if (!_hasRecruiterProfile)
+        ListTileForNav(
+          icon: Icons.video_library_outlined,
+          title: "Elevator Video Pitch",
+          onTap: () {
+            Get.back();
+            _handleElevatorPitch();
+          },
+        ),
       ListTileForNav(
         icon: Icons.edit,
         title: "Edit Profile",
@@ -376,6 +441,15 @@ class _AppDrawerState extends State<AppDrawer> {
 
   List<Widget> _companyTiles() {
     return [
+      if (!_hasCompanyProfile)
+        ListTileForNav(
+          icon: Icons.video_library_outlined,
+          title: "Elevator Video Pitch",
+          onTap: () {
+            Get.back();
+            _handleElevatorPitch();
+          },
+        ),
       ListTileForNav(
         icon: Icons.work_outline,
         title: "Manage Jobs",
@@ -933,7 +1007,15 @@ class _AppDrawerState extends State<AppDrawer> {
 
               // ── BROWSE ──────────────────────────────────────────────
               _sectionHeader("Browse"),
-              // Elevator Pitch & Resume is candidate-facing — hide it for recruiters.
+              if (!_effectiveIsLoggedIn)
+                ListTileForNav(
+                  icon: Icons.video_library_outlined,
+                  title: "Elevator Video Pitch",
+                  onTap: () {
+                    Get.back();
+                    _handleElevatorPitch();
+                  },
+                ),
               ListTileForNav(
                 title: "Jobs",
                 liconPath:
