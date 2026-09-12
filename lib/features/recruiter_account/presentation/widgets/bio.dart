@@ -28,12 +28,12 @@ class Bio extends StatelessWidget {
               fontWeight: FontWeight.w500,
               color: Color(0xFF000000),
             ),
-            children: [
-              const TextSpan(
-                text: ' *',
-                style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
-              ),
-            ],
+            // children: [
+            //   const TextSpan(
+            //     text: ' *',
+            //     style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
+            //   ),
+            // ],
           ),
         ),
 

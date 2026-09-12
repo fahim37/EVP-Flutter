@@ -20,7 +20,6 @@ class CustomBottomNavBar extends StatelessWidget {
           // }
           //
           // if (index == 2) {
-          //   Get.to(() => const PlanPricingScreen());
           // }
           //
           // if (index == 3) {

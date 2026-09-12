@@ -46,6 +46,7 @@ import 'job_controller/location_type_controller.dart';
 
 class RecruiterController extends BaseController {
   final AuthStorageService _authStorageService;
+  bool _isLoggingOut = false;
 
   final Repo _recruiterRepo;
   var isSkipLoading = false.obs;
@@ -516,7 +517,7 @@ class RecruiterController extends BaseController {
     );
   }
 
-  Future<void> uploadVideo(
+  Future<String?> uploadVideo(
     ElevatorPitchController elevatorPitchController,
   ) async {
     final videoPath = elevatorPitchController.selectedVideoPath.value;
@@ -524,13 +525,13 @@ class RecruiterController extends BaseController {
     //Check if video is selected
     if (videoPath.isEmpty) {
       setError('Please select a video first.');
-      return;
+      return null;
     }
 
     final file = File(videoPath);
     if (!file.existsSync()) {
       Get.snackbar('Error', 'Selected video file not found.');
-      return;
+      return null;
     }
 
     isVideoUploading.value = true;
@@ -541,7 +542,7 @@ class RecruiterController extends BaseController {
       setError('User ID not found. Please log in again.');
       Get.snackbar('Error', 'User ID not found. Please log in again.');
       isVideoUploading.value = false;
-      return;
+      return null;
     }
 
     DPrint.log('Starting video upload for userId: $userId, file: ${file.path}');
@@ -649,18 +650,18 @@ class RecruiterController extends BaseController {
           'Success',
           'Video uploaded successfully',
         );
-        if (Get.context != null) {
-          Navigator.of(Get.context!).pop();
+        // A profile does not exist yet on the create-account screen. Only
+        // refresh when this upload was launched from an existing profile.
+        if (userInfo.value != null) {
+          await Future.delayed(const Duration(milliseconds: 500));
+          try {
+            await fetchProfile();
+          } catch (e) {
+            DPrint.log('Error refreshing profile: $e');
+          }
         }
 
-        // Small delay to allow backend to finish writing the video metadata before we fetch the profile
-        await Future.delayed(const Duration(milliseconds: 500));
-
-        try {
-          await fetchProfile();
-        } catch (e) {
-          DPrint.log('Error refreshing profile: $e');
-        }
+        return videoPath;
       } else {
         throw Exception(
           'Failed to upload video to storage. Status: ${uploadToStorageResponse.statusCode}',
@@ -674,6 +675,7 @@ class RecruiterController extends BaseController {
         'Failed',
         'Maximum allowed video duration is 60 seconds for your plan',
       );
+      return null;
     } finally {
       isVideoUploading.value = false;
     }
@@ -746,7 +748,9 @@ class RecruiterController extends BaseController {
     setError('');
 
     if (!successVideoUploaded.value) {
-      setError('Upload an elevator pitch before creating your recruiter account.');
+      setError(
+        'Upload an elevator pitch before creating your recruiter account.',
+      );
       Get.snackbar(
         'Elevator Pitch Required',
         'Upload an elevator pitch before creating your recruiter account.',
@@ -987,12 +991,19 @@ class RecruiterController extends BaseController {
   }
 
   Future<void> logout() async {
-    await _authStorageService.clearAuthData();
-    final secureStore = SecureStoreServices();
-    await secureStore.deleteData('email');
-    await secureStore.deleteData('password');
+    if (_isLoggingOut) return;
+    _isLoggingOut = true;
 
-    Get.offAll(() => LoginScreen());
+    try {
+      await _authStorageService.clearAuthData();
+      final secureStore = SecureStoreServices();
+      await secureStore.deleteData('email');
+      await secureStore.deleteData('password');
+
+      Get.offAll(() => LoginScreen());
+    } finally {
+      _isLoggingOut = false;
+    }
   }
 
   List<WebSocialLinkInput> _buildRecruiterLinks({
