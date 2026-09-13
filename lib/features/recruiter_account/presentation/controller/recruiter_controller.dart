@@ -20,11 +20,9 @@ import 'package:giveandtake/features/recruiter_account/data/models/leave_company
 import 'package:giveandtake/features/recruiter_account/data/models/public_view_response_model.dart';
 import 'package:giveandtake/features/recruiter_account/domain/repo/repo.dart';
 import 'package:giveandtake/features/recruiter_account/presentation/controller/upload_elevator_pitch.dart';
-import 'package:giveandtake/features/recruiter_account/presentation/screens/create_recruiter_account.dart';
 import 'package:giveandtake/features/recruiter_account/presentation/screens/recruiter_page.dart';
 import 'package:giveandtake/core/contracts/web/recruiter_company_contract.dart';
 import '../../../../core/base/base_controller.dart';
-import '../../../../core/network/services/multiple_form_data_manager.dart';
 import '../../../../core/network/services/secure_store_services.dart';
 import '../../../auth/presentation/screens/login_screen.dart';
 import '../../data/models/current_password_update_request_model.dart';
@@ -77,8 +75,6 @@ class RecruiterController extends BaseController {
       Rxn<GetSingleJobResponseModel>();
 
   var archiveJobs = <JobModel>[].obs;
-
-  final MultiFormDataManager _multiFormDataManager = MultiFormDataManager();
 
   RecruiterController(this._recruiterRepo, this._authStorageService);
 
@@ -747,6 +743,8 @@ class RecruiterController extends BaseController {
     setLoading(true);
     setError('');
 
+    final selectedCompanyId = selectedCompany.value?.trim();
+
     if (!successVideoUploaded.value) {
       setError(
         'Upload an elevator pitch before creating your recruiter account.',
@@ -781,7 +779,9 @@ class RecruiterController extends BaseController {
         zipCode: zipCode.toString(),
         emailAddress: emailAddress,
         phoneNumber: phoneNumber,
-        companyId: selectedCompany.value,
+        // Company membership requires approval. Create the recruiter first,
+        // then submit the selection through the dedicated connection endpoint.
+        companyId: null,
         socialLinks: _buildRecruiterLinks(
           linkedIn: linkedIn,
           twitter: twitter,
@@ -798,24 +798,52 @@ class RecruiterController extends BaseController {
     );
     final formRequest = await payload.toFormData();
 
-    print(' Fields: ${formRequest.fields}');
-    print(' Files: ${formRequest.files}');
-
     final result = await _recruiterRepo.createRecruiter(formRequest);
 
-    result.fold(
-      (fail) {
+    await result.fold<Future<void>>(
+      (fail) async {
         setError(fail.message);
         DPrint.log('Create Recruiter: ${fail.message}');
-        setLoading(false); // Fix: Use setLoading instead of isLoading
+        setLoading(false);
+        Get.snackbar('Error', fail.message);
       },
       (success) async {
         DPrint.log('Create Recruiter: ${success.message}');
-        // Fetch the updated profile data before navigating
-        await fetchProfile(); // Add this line to refresh userInfo
+
+        String? companyConnectionError;
+        if (selectedCompanyId != null && selectedCompanyId.isNotEmpty) {
+          final connectionResult = await _recruiterRepo.connectCompany(
+            ConnectCompanyRequest(companyId: selectedCompanyId),
+          );
+          connectionResult.fold(
+            (fail) {
+              companyConnectionError = fail.message;
+              DPrint.log(
+                'Recruiter created, company request failed: ${fail.message}',
+              );
+            },
+            (connectionSuccess) {
+              DPrint.log(
+                'Company connection request: ${connectionSuccess.message}',
+              );
+            },
+          );
+        }
+
+        await fetchProfile();
+        selectedCompany.value = null;
         Get.offAll(RecruiterPageScreen());
-        setLoading(false); // Fix: Use setLoading instead of isLoading
-        Get.snackbar('Success', success.message); // Show success message
+        setLoading(false);
+
+        if (companyConnectionError != null) {
+          Get.snackbar(
+            'Recruiter account created',
+            'The profile was created, but the company request failed: '
+                '$companyConnectionError',
+          );
+        } else {
+          Get.snackbar('Success', success.message);
+        }
       },
     );
   }

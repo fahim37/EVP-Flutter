@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutx_core/core/validation/validators.dart';
 import 'package:giveandtake/core/theme/input_decoration_extensions.dart';
 
 class Name extends StatelessWidget {
@@ -80,12 +79,6 @@ class Name extends StatelessWidget {
                     fontWeight: FontWeight.w400,
                   ),
                 ),
-                validator: (value) {
-                  if (value == null || value.trim().isEmpty) {
-                    return 'This field is required';
-                  }
-                  return null;
-                },
               ),
             ],
           ),

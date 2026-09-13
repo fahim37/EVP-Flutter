@@ -32,6 +32,7 @@ class CreateRecruiterAccount extends StatefulWidget {
 class _CreateRecruiterAccountState extends State<CreateRecruiterAccount> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   String _uploadedVideoPath = '';
+  bool _isSubmitting = false;
 
   final TextEditingController _descriptionTController = TextEditingController();
   final TextEditingController _firstNameTEController = TextEditingController();
@@ -53,8 +54,6 @@ class _CreateRecruiterAccountState extends State<CreateRecruiterAccount> {
 
   final recruiterController = Get.find<RecruiterController>();
 
-  late int zipCode = int.tryParse(_postalCodeTEController.text) ?? 0;
-
   final ImageController imagePickerController = Get.put(ImageController());
   final CompanyImageController bannerPickerController = Get.put(
     CompanyImageController(),
@@ -63,7 +62,6 @@ class _CreateRecruiterAccountState extends State<CreateRecruiterAccount> {
   final FocusNode _firstNameFocusNode = FocusNode();
   final FocusNode _surNameFocusNode = FocusNode();
   final FocusNode _emailFocusNode = FocusNode();
-  final FocusNode _phoneNumberFocusNode = FocusNode();
   final FocusNode _currentPositionFocusNode = FocusNode();
   final FocusNode _postalCodeFocusNode = FocusNode();
   final FocusNode _linkedINFocusNode = FocusNode();
@@ -131,28 +129,80 @@ class _CreateRecruiterAccountState extends State<CreateRecruiterAccount> {
     });
   }
 
-  _submit() {
-    recruiterController.createRecruiterScreen(
-      bannerPickerController.selectedImage.value!,
-      imagePickerController.selectedImage.value!,
-      _descriptionTController.text,
-      _firstNameTEController.text,
-      _surNameTEController.text,
-      _emailTEController.text,
-      _phoneNumberTEController.text,
-      _currentPositionTEController.text,
-      controller.selectedCountry.toString(),
-      controller.selectedCity.toString(),
-      zipCode,
-      _linkedINTEController.text,
-      _twitterTEController.text,
-      _upworkTEController.text,
-      _facebookTEController.text,
-      _tiktokTEController.text,
-      _instaTEController.text,
-      _fiverrTEController.text,
-      _companyTEController.text,
+  Future<void> _submit() async {
+    if (_isSubmitting) return;
+
+    debugPrint(
+      'Recruiter Save tapped: company=${recruiterController.selectedCompany.value}, '
+      'video=${recruiterController.successVideoUploaded.value}, '
+      'banner=${bannerPickerController.selectedImage.value != null}, '
+      'photo=${imagePickerController.selectedImage.value != null}',
     );
+
+    final formState = _formKey.currentState;
+    if (formState == null || !formState.validate()) {
+      Get.snackbar(
+        'Required information missing',
+        'Please review the highlighted fields before saving.',
+      );
+      return;
+    }
+
+    final banner = bannerPickerController.selectedImage.value;
+    if (banner == null) {
+      Get.snackbar('Error', 'Recruiter banner is required');
+      return;
+    }
+
+    final profileImage = imagePickerController.selectedImage.value;
+    if (profileImage == null) {
+      Get.snackbar('Error', 'Profile image is required');
+      return;
+    }
+
+    if (!recruiterController.successVideoUploaded.value) {
+      Get.snackbar(
+        'Elevator Pitch Required',
+        'Upload your elevator pitch before saving the recruiter profile.',
+      );
+      return;
+    }
+
+    final selectedCountry = controller.selectedCountry.value?.trim() ?? '';
+    final selectedCity = controller.selectedCity.value?.trim() ?? '';
+    if (selectedCountry.isEmpty || selectedCity.isEmpty) {
+      Get.snackbar('Error', 'Please select both country and city');
+      return;
+    }
+
+    final zipCode = int.tryParse(_postalCodeTEController.text.trim()) ?? 0;
+
+    setState(() => _isSubmitting = true);
+    try {
+      await recruiterController.createRecruiterScreen(
+        banner,
+        profileImage,
+        _descriptionTController.text,
+        _firstNameTEController.text,
+        _surNameTEController.text,
+        _emailTEController.text,
+        _phoneNumberTEController.text,
+        _currentPositionTEController.text,
+        selectedCountry,
+        selectedCity,
+        zipCode,
+        _linkedINTEController.text,
+        _twitterTEController.text,
+        _upworkTEController.text,
+        _facebookTEController.text,
+        _tiktokTEController.text,
+        _instaTEController.text,
+        _fiverrTEController.text,
+        _companyTEController.text,
+      );
+    } finally {
+      if (mounted) setState(() => _isSubmitting = false);
+    }
   }
 
   @override
@@ -320,7 +370,8 @@ class _CreateRecruiterAccountState extends State<CreateRecruiterAccount> {
                           borderRadius: 8,
                           editLabel: 'Change banner',
                           placeholderTitle: 'Drop your banner image here',
-                          placeholderSubtitle: 'Supports JPG, PNG • Max 10MB • Cropped to 1584×396 px',
+                          placeholderSubtitle:
+                              'Supports JPG, PNG • Max 10MB • Cropped to 1584×396 px',
                         );
                       }),
                     ),
@@ -343,7 +394,8 @@ class _CreateRecruiterAccountState extends State<CreateRecruiterAccount> {
                           borderRadius: 8,
                           editLabel: 'Change',
                           placeholderTitle: 'Profile Photo',
-                          placeholderSubtitle: 'JPG/PNG, up to 5MB. Square images work best.',
+                          placeholderSubtitle:
+                              'JPG/PNG, up to 5MB. Square images work best.',
                         );
                       }),
 
@@ -504,43 +556,34 @@ class _CreateRecruiterAccountState extends State<CreateRecruiterAccount> {
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(
-                      onPressed: () {
-                        if (!_formKey.currentState!.validate()) return;
-
-                        if (bannerPickerController.selectedImage.value ==
-                            null) {
-                          Get.snackbar('Error', 'Company banner is required');
-                          return;
-                        }
-
-                        if (imagePickerController.selectedImage.value == null) {
-                          Get.snackbar('Error', 'Profile image is required');
-                          return;
-                        }
-
-                        if (recruiterController.successVideoUploaded.value) {
-                          _submit();
-                        }
-                      },
-
-                      // onPressed: () {
-                      //   _submit();
-                      //   // if(recruiterController.successVideoUploaded.value){
-                      //   //   _submit();
-                      //
-                      //   // }
-                      // },
+                      onPressed: _isSubmitting
+                          ? null
+                          : () async {
+                              await _submit();
+                            },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Color(0xFF9494EC),
+                        backgroundColor: const Color(0xFF9494EC),
+                        disabledBackgroundColor: const Color(
+                          0xFF9494EC,
+                        ).withValues(alpha: 0.6),
                       ),
-                      child: const Text(
-                        'Save',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
+                      child: _isSubmitting
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : const Text(
+                              'Save',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
                     ),
                   ),
                 ],

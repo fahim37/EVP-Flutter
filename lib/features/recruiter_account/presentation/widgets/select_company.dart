@@ -18,38 +18,56 @@ class CompanyDropdown extends StatelessWidget {
       }
 
       if (controller.companies.isEmpty) {
-        Text('No company found');
+        return const Text('No company found');
       }
 
       return DropdownButtonFormField<GetCompanyResponseModel>(
         decoration: context.primaryInputDecoration.copyWith(
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
         ),
-        hint:Text('Select Company', style: TextStyle(
-          color: Color(0xFF787878),
-          fontSize: 14,
-          fontWeight: FontWeight.w400,
-        ),),
-        value: controller.companies.firstWhereOrNull(
-              (company) => company.id == controller.selectedCompany.value,
+        hint: const Text(
+          'Select Company',
+          style: TextStyle(
+            color: Color(0xFF787878),
+            fontSize: 14,
+            fontWeight: FontWeight.w400,
+          ),
+        ),
+        initialValue: controller.companies.firstWhereOrNull(
+          (company) => company.id == controller.selectedCompany.value,
         ),
         onChanged: (value) {
-          DPrint.log("Select Company Drop -> ${value!.id}");
+          if (value == null) return;
+          DPrint.log("Select Company Drop -> ${value.id}");
           controller.selectedCompany.value = value.id;
         },
         items: controller.companies.map((company) {
+          final logoUri = Uri.tryParse(company.clogo.trim());
+          final hasNetworkLogo =
+              logoUri != null &&
+              (logoUri.scheme == 'http' || logoUri.scheme == 'https') &&
+              logoUri.host.isNotEmpty;
+
           return DropdownMenuItem(
             value: company,
             child: SizedBox(
-                width: 200,      // make sure this is wide enough for avatar + text
-                height: 50,
+              width: 200,
+              height: 50,
               child: Row(
                 children: [
                   CircleAvatar(
-                    backgroundImage: NetworkImage(company.clogo),
+                    backgroundImage: hasNetworkLogo
+                        ? NetworkImage(company.clogo.trim())
+                        : null,
                     radius: 15,
+                    child: hasNetworkLogo
+                        ? null
+                        : const Icon(Icons.business, size: 16),
                   ),
-                  Expanded(child: Text(company.cname, overflow: TextOverflow.ellipsis,)),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(company.cname, overflow: TextOverflow.ellipsis),
+                  ),
                 ],
               ),
             ),
