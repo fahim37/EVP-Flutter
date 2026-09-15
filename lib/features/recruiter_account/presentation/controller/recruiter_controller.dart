@@ -542,6 +542,7 @@ class RecruiterController extends BaseController {
     }
 
     DPrint.log('Starting video upload for userId: $userId, file: ${file.path}');
+    String? uploadError;
     try {
       //Upload new video using pre-signed URL flow
       final apiClient = ApiClient();
@@ -566,6 +567,7 @@ class RecruiterController extends BaseController {
       UploadVideoResponseModel? uploadResponse;
       urlResult.fold(
         (fail) {
+          uploadError = fail.message;
           DPrint.log('❌ Failed to get upload URL: ${fail.message}');
           throw Exception('Failed to get upload URL: ${fail.message}');
         },
@@ -634,6 +636,7 @@ class RecruiterController extends BaseController {
         );
 
         if (!completeSuccess) {
+          uploadError = completeError;
           throw Exception(completeError);
         }
 
@@ -669,7 +672,9 @@ class RecruiterController extends BaseController {
         backgroundColor: Colors.red,
         colorText: Colors.white,
         'Failed',
-        'Maximum allowed video duration is 60 seconds for your plan',
+        uploadError?.isNotEmpty == true
+            ? uploadError!
+            : 'Unable to upload video. Please try again.',
       );
       return null;
     } finally {
