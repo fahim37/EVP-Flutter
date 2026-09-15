@@ -275,6 +275,11 @@ class PaymentEndpoints {
 
   final String confirmPayment = '$_base/confirm-payment';
 
+  /// Links a native App Store / Google Play candidate subscription.
+  final String verifyStorePurchase = '$_base/iap/verify';
+
+  final String candidateSubscriptionStatus = '$_base/iap/candidate-status';
+
   String getUserPayments(String userId, int page, int limit) =>
       '$_base/user/$userId?page=$page&limit=$limit';
 }

@@ -5,16 +5,40 @@ import 'package:flutx_core/flutx_core.dart';
 import 'package:get/get.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 
+import 'package:giveandtake/core/network/api_client.dart';
+import 'package:giveandtake/core/network/constants/api_constants.dart';
+import 'package:giveandtake/core/network/services/auth_storage_service.dart';
+
 /// Owns the candidate-only native in-app-purchase subscription flow.
+///
+/// Apple / Google charge the user, then the backend confirms the purchase with
+/// the store and activates Premium. A purchase is only marked complete once the
+/// backend has given a definite answer, so a purchase delivered while offline
+/// or logged out is kept by the store and retried instead of being lost.
 class SubscriptionController extends GetxController {
   final InAppPurchase _inAppPurchase = InAppPurchase.instance;
 
   StreamSubscription<List<PurchaseDetails>>? _purchaseSubscription;
 
   final RxBool isStoreAvailable = false.obs;
-  final RxBool isLoading = false.obs;
+  final RxBool isLoading = true.obs;
+  final RxBool isPurchasing = false.obs;
+  final RxBool isPremiumActive = false.obs;
+  final Rxn<DateTime> premiumExpiresAt = Rxn<DateTime>();
   final RxList<ProductDetails> subscriptions = <ProductDetails>[].obs;
   final RxList<String> notFoundIds = <String>[].obs;
+
+  /// Purchases the backend has not confirmed yet; retried when the
+  /// subscription screen opens or is refreshed.
+  final Map<String, PurchaseDetails> _unverifiedPurchases =
+      <String, PurchaseDetails>{};
+
+  /// Feedback is only shown while the subscription screen is open, so
+  /// renewals delivered in the background stay silent.
+  bool _isScreenOpen = false;
+
+  /// Backend answers that will not change on retry.
+  static const Set<int> _rejectedStatusCodes = <int>{400, 403, 409};
 
   static const List<String> _androidProductIds = <String>['candidate_monthly'];
   static const List<String> _iosProductIds = <String>[
@@ -30,7 +54,24 @@ class SubscriptionController extends GetxController {
         DPrint.log('Purchase stream error: $error');
       },
     );
-    initializeSubscriptions();
+  }
+
+  Future<void> openSubscriptionScreen() async {
+    _isScreenOpen = true;
+    await refreshSubscriptionScreen();
+  }
+
+  void closeSubscriptionScreen() {
+    _isScreenOpen = false;
+  }
+
+  /// Loads products and Premium status, and retries unconfirmed purchases.
+  Future<void> refreshSubscriptionScreen() async {
+    await Future.wait<void>(<Future<void>>[
+      initializeSubscriptions(),
+      refreshPremiumStatus(),
+    ]);
+    await _retryUnverifiedPurchases();
   }
 
   Future<void> initializeSubscriptions() async {
@@ -80,6 +121,22 @@ class SubscriptionController extends GetxController {
     return orderedProducts;
   }
 
+  /// Asks the backend whether the candidate currently has Premium, from any
+  /// source (App Store, Google Play or a web payment).
+  Future<void> refreshPremiumStatus() async {
+    if (!await _hasSession()) return;
+
+    final result = await Get.find<ApiClient>().get<Map<String, dynamic>>(
+      ApiConstants.payment.candidateSubscriptionStatus,
+      fromJsonT: _asMap,
+    );
+    result.fold<void>(
+      (failure) =>
+          DPrint.log('Subscription status unavailable: ${failure.message}'),
+      (success) => _applyPremiumStatus(success.data),
+    );
+  }
+
   Future<void> buySubscription(ProductDetails product) async {
     if (!_isCandidateProduct(product.id)) {
       throw ArgumentError.value(
@@ -89,9 +146,16 @@ class SubscriptionController extends GetxController {
       );
     }
 
-    await _inAppPurchase.buyNonConsumable(
-      purchaseParam: PurchaseParam(productDetails: product),
-    );
+    isPurchasing.value = true;
+    try {
+      final bool started = await _inAppPurchase.buyNonConsumable(
+        purchaseParam: PurchaseParam(productDetails: product),
+      );
+      if (!started) isPurchasing.value = false;
+    } catch (_) {
+      isPurchasing.value = false;
+      rethrow;
+    }
   }
 
   Future<void> restorePurchases() => _inAppPurchase.restorePurchases();
@@ -103,12 +167,18 @@ class SubscriptionController extends GetxController {
           DPrint.log('Candidate purchase is pending: ${purchase.productID}');
           break;
         case PurchaseStatus.error:
+          isPurchasing.value = false;
           DPrint.log(
             'Candidate purchase error: '
             '${purchase.error?.message ?? 'Unknown error'}',
           );
+          _notify(
+            'Purchase failed',
+            purchase.error?.message ?? 'The purchase could not be completed.',
+          );
           break;
         case PurchaseStatus.canceled:
+          isPurchasing.value = false;
           DPrint.log('Candidate purchase cancelled: ${purchase.productID}');
           break;
         case PurchaseStatus.purchased:
@@ -117,12 +187,14 @@ class SubscriptionController extends GetxController {
             DPrint.log('Ignoring unsupported product: ${purchase.productID}');
             break;
           }
-          final bool verified = await _verifyPurchaseOnServer(purchase);
-          if (!verified) {
-            DPrint.log('Purchase verification failed: ${purchase.productID}');
+          final bool settled = await _verifyPurchaseOnServer(purchase);
+          isPurchasing.value = false;
+          if (!settled) {
+            // Left incomplete so the store keeps it; retried later.
+            _unverifiedPurchases[_purchaseKey(purchase)] = purchase;
             continue;
           }
-          await _grantCandidateSubscriptionAccess(purchase);
+          _unverifiedPurchases.remove(_purchaseKey(purchase));
           break;
       }
 
@@ -137,17 +209,89 @@ class SubscriptionController extends GetxController {
         _iosProductIds.contains(productId);
   }
 
+  /// Sends the purchase to the backend, which confirms it with Apple / Google
+  /// and activates Premium. Returns true once the backend gave a definite
+  /// answer; false (logged out, offline, server error) keeps it for a retry.
   Future<bool> _verifyPurchaseOnServer(PurchaseDetails purchase) async {
-    // TODO: Send the receipt/token to the backend and return its verification
-    // result before granting the candidate entitlement.
-    return true;
+    if (!await _hasSession()) {
+      DPrint.log(
+        'Purchase verification waits for login: ${purchase.productID}',
+      );
+      return false;
+    }
+
+    final result = await Get.find<ApiClient>().post<Map<String, dynamic>>(
+      ApiConstants.payment.verifyStorePurchase,
+      data: <String, dynamic>{
+        'platform': Platform.isIOS ? 'ios' : 'android',
+        'productId': purchase.productID,
+        if (Platform.isIOS) 'transactionId': purchase.purchaseID,
+        if (Platform.isAndroid)
+          'purchaseToken': purchase.verificationData.serverVerificationData,
+      },
+      fromJsonT: _asMap,
+    );
+
+    return result.fold<bool>(
+      (failure) {
+        DPrint.log(
+          'Purchase verification failed '
+          '(${failure.statusCode}): ${failure.message}',
+        );
+        if (_rejectedStatusCodes.contains(failure.statusCode)) {
+          _notify('Subscription not activated', failure.message);
+          return true;
+        }
+        _notify(
+          'Activation pending',
+          'Your payment was received, but Premium could not be activated yet. '
+              'Pull down on this screen to try again.',
+        );
+        return false;
+      },
+      (success) {
+        _applyPremiumStatus(success.data);
+        if (isPremiumActive.value) {
+          _notify('Premium activated', 'Your Premium subscription is active.');
+        } else {
+          _notify(
+            'Subscription inactive',
+            'This subscription is no longer active.',
+          );
+        }
+        return true;
+      },
+    );
   }
 
-  Future<void> _grantCandidateSubscriptionAccess(
-    PurchaseDetails purchase,
-  ) async {
-    DPrint.log('Grant candidate subscription access: ${purchase.productID}');
+  void _applyPremiumStatus(Map<String, dynamic> data) {
+    isPremiumActive.value = data['isPremium'] == true;
+    final Object? expiresAt = data['expiresAt'];
+    premiumExpiresAt.value = expiresAt is String
+        ? DateTime.tryParse(expiresAt)?.toLocal()
+        : null;
   }
+
+  Future<void> _retryUnverifiedPurchases() async {
+    if (_unverifiedPurchases.isEmpty) return;
+    await _handlePurchaseUpdates(_unverifiedPurchases.values.toList());
+  }
+
+  Future<bool> _hasSession() async {
+    final String? token = await Get.find<AuthStorageService>().getAccessToken();
+    return token != null && token.trim().isNotEmpty;
+  }
+
+  void _notify(String title, String message) {
+    if (!_isScreenOpen) return;
+    Get.snackbar(title, message, snackPosition: SnackPosition.BOTTOM);
+  }
+
+  static String _purchaseKey(PurchaseDetails purchase) =>
+      purchase.purchaseID ?? purchase.verificationData.serverVerificationData;
+
+  static Map<String, dynamic> _asMap(dynamic json) =>
+      json is Map<String, dynamic> ? json : <String, dynamic>{};
 
   @override
   void onClose() {
