@@ -1,9 +1,13 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 
 import 'package:giveandtake/core/common/widgets/app_scaffold.dart';
 import 'package:giveandtake/core/theme/app_colors.dart';
+import 'package:giveandtake/features/home_static_screens/presentation/screen/Terms_screen.dart';
+import 'package:giveandtake/features/home_static_screens/presentation/screen/privacy_policy.dart';
 
 import '../controller/subscription_controller.dart';
 
@@ -23,6 +27,13 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
     subscriptionController = Get.isRegistered<SubscriptionController>()
         ? Get.find<SubscriptionController>()
         : Get.put(SubscriptionController());
+    subscriptionController.openSubscriptionScreen();
+  }
+
+  @override
+  void dispose() {
+    subscriptionController.closeSubscriptionScreen();
+    super.dispose();
   }
 
   Future<void> _buyProduct(ProductDetails product) async {
@@ -82,7 +93,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
             icon: Icons.storefront_outlined,
             title: 'Store unavailable',
             message: 'The app store is not available on this device.',
-            onRetry: subscriptionController.initializeSubscriptions,
+            onRetry: subscriptionController.refreshSubscriptionScreen,
           );
         }
         if (subscriptionController.subscriptions.isEmpty) {
@@ -90,23 +101,37 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
             icon: Icons.subscriptions_outlined,
             title: 'No subscriptions available',
             message: 'No candidate subscription is available right now.',
-            onRetry: subscriptionController.initializeSubscriptions,
+            onRetry: subscriptionController.refreshSubscriptionScreen,
           );
         }
 
+        // Read here so Obx rebuilds the cards when these change.
+        final bool isPremiumActive =
+            subscriptionController.isPremiumActive.value;
+        final DateTime? premiumExpiresAt =
+            subscriptionController.premiumExpiresAt.value;
+        final bool isPurchasing = subscriptionController.isPurchasing.value;
+        final List<ProductDetails> products = subscriptionController
+            .subscriptions
+            .toList();
+
         return RefreshIndicator(
-          onRefresh: subscriptionController.initializeSubscriptions,
-          child: ListView.separated(
+          onRefresh: subscriptionController.refreshSubscriptionScreen,
+          child: ListView(
             padding: const EdgeInsets.fromLTRB(24, 40, 24, 48),
-            itemCount: subscriptionController.subscriptions.length,
-            separatorBuilder: (_, _) => const SizedBox(height: 20),
-            itemBuilder: (context, index) {
-              final product = subscriptionController.subscriptions[index];
-              return _CandidatePlanCard(
-                product: product,
-                onSubscribe: () => _buyProduct(product),
-              );
-            },
+            children: [
+              for (final ProductDetails product in products) ...[
+                _CandidatePlanCard(
+                  product: product,
+                  isActive: isPremiumActive,
+                  expiresAt: premiumExpiresAt,
+                  isPurchasing: isPurchasing,
+                  onSubscribe: () => _buyProduct(product),
+                ),
+                const SizedBox(height: 20),
+              ],
+              const _SubscriptionTerms(),
+            ],
           ),
         );
       }),
@@ -132,10 +157,37 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
   }
 }
 
+String _formatDate(DateTime date) {
+  const List<String> months = <String>[
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
+  return '${date.day} ${months[date.month - 1]} ${date.year}';
+}
+
 class _CandidatePlanCard extends StatelessWidget {
-  const _CandidatePlanCard({required this.product, required this.onSubscribe});
+  const _CandidatePlanCard({
+    required this.product,
+    required this.isActive,
+    required this.expiresAt,
+    required this.isPurchasing,
+    required this.onSubscribe,
+  });
 
   final ProductDetails product;
+  final bool isActive;
+  final DateTime? expiresAt;
+  final bool isPurchasing;
   final VoidCallback onSubscribe;
 
   List<String> get _features {
@@ -176,7 +228,7 @@ class _CandidatePlanCard extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           Text(
-            product.price,
+            '${product.price} / month',
             style: const TextStyle(
               fontSize: 22,
               color: Color(0xff1A1A1A),
@@ -210,11 +262,23 @@ class _CandidatePlanCard extends StatelessWidget {
               ),
             ),
           ),
+          if (isActive && expiresAt != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Text(
+                'Active until ${_formatDate(expiresAt!)}',
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: Color(0xff2E7DD1),
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
           const SizedBox(height: 8),
           SizedBox(
             width: double.infinity,
             child: OutlinedButton(
-              onPressed: onSubscribe,
+              onPressed: isActive || isPurchasing ? null : onSubscribe,
               style: OutlinedButton.styleFrom(
                 foregroundColor: const Color(0xff2E7DD1),
                 side: const BorderSide(color: Color(0xff2E7DD1), width: 1.5),
@@ -223,14 +287,66 @@ class _CandidatePlanCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(25),
                 ),
               ),
-              child: const Text(
-                'Subscribe',
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-              ),
+              child: isPurchasing
+                  ? const SizedBox(
+                      height: 18,
+                      width: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : Text(
+                      isActive ? 'Subscribed' : 'Subscribe',
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
             ),
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Auto-renewal disclosure and legal links required for store subscriptions.
+class _SubscriptionTerms extends StatelessWidget {
+  const _SubscriptionTerms();
+
+  @override
+  Widget build(BuildContext context) {
+    final String account = Platform.isIOS ? 'Apple ID' : 'Google Play account';
+    final String store = Platform.isIOS ? 'App Store' : 'Google Play';
+
+    return Column(
+      children: [
+        Text(
+          'Payment is charged to your $account when you confirm the purchase. '
+          'The subscription renews automatically each month unless it is '
+          'cancelled at least 24 hours before the end of the current period. '
+          'You can manage or cancel it at any time in your $store account '
+          'settings.',
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            fontSize: 11,
+            color: Color(0xff8593A3),
+            height: 1.4,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          alignment: WrapAlignment.center,
+          children: [
+            TextButton(
+              onPressed: () => Get.to(() => TermsandConditions()),
+              child: const Text('Terms of Use'),
+            ),
+            TextButton(
+              onPressed: () => Get.to(() => PrivacyPolicy()),
+              child: const Text('Privacy Policy'),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

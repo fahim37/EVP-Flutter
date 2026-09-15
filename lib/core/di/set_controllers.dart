@@ -76,8 +76,7 @@ void setupController() {
     fenix: true,
   );
 
-  Get.lazyPut<SubscriptionController>(
-    () => SubscriptionController(),
-    fenix: true,
-  );
+  // Permanent so the store purchase listener outlives the subscription screen:
+  // renewals and interrupted purchases can be delivered at any time.
+  Get.put<SubscriptionController>(SubscriptionController(), permanent: true);
 }
