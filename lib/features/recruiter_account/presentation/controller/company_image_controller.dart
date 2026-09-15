@@ -33,7 +33,7 @@ class CompanyImageController extends GetxController {
 
   void showPickerOptions() {
     Get.bottomSheet(
-      Container(
+      Material(
         color: Colors.white,
         child: Wrap(
           children: [

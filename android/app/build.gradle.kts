@@ -65,5 +65,5 @@ dependencies {
     implementation("androidx.media3:media3-exoplayer:$media3Version")
     implementation("androidx.media3:media3-exoplayer-dash:$media3Version") // For DASH playback
     implementation("androidx.media3:media3-ui:$media3Version")             // For UI components like PlayerView
-    implementation("com.paypal.android:paypal-native-payments:1.7.1")
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
 }

@@ -3,7 +3,7 @@ description: "A new Flutter project."
 
 publish_to: "none"
 
-version: 1.0.7+1 #ios
+version: 1.0.7+3 #ios
 # version: 1.0.9+9 #android
 
 environment:
@@ -16,7 +16,6 @@ dependencies:
         sdk: flutter
     draggable_home: ^1.0.5
     cupertino_icons: ^1.0.8
-    webview_flutter: ^4.13.0
     http: ^1.1.0
     http_auth: ^1.0.4
 

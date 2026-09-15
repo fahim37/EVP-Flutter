@@ -32,7 +32,7 @@ class ElevatorResumeScreen extends StatelessWidget {
          
           icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white),
           onPressed: () {
-            Get.to(()=>const HomeScreen()); // since you're using GetX
+            Get.offAll(() => const HomeScreen());
           },
         ),
          backgroundColor: Color(0xFF2B7FD0),

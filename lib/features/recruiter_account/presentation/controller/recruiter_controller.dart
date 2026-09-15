@@ -20,11 +20,9 @@ import 'package:giveandtake/features/recruiter_account/data/models/leave_company
 import 'package:giveandtake/features/recruiter_account/data/models/public_view_response_model.dart';
 import 'package:giveandtake/features/recruiter_account/domain/repo/repo.dart';
 import 'package:giveandtake/features/recruiter_account/presentation/controller/upload_elevator_pitch.dart';
-import 'package:giveandtake/features/recruiter_account/presentation/screens/create_recruiter_account.dart';
 import 'package:giveandtake/features/recruiter_account/presentation/screens/recruiter_page.dart';
 import 'package:giveandtake/core/contracts/web/recruiter_company_contract.dart';
 import '../../../../core/base/base_controller.dart';
-import '../../../../core/network/services/multiple_form_data_manager.dart';
 import '../../../../core/network/services/secure_store_services.dart';
 import '../../../auth/presentation/screens/login_screen.dart';
 import '../../data/models/current_password_update_request_model.dart';
@@ -46,6 +44,7 @@ import 'job_controller/location_type_controller.dart';
 
 class RecruiterController extends BaseController {
   final AuthStorageService _authStorageService;
+  bool _isLoggingOut = false;
 
   final Repo _recruiterRepo;
   var isSkipLoading = false.obs;
@@ -76,8 +75,6 @@ class RecruiterController extends BaseController {
       Rxn<GetSingleJobResponseModel>();
 
   var archiveJobs = <JobModel>[].obs;
-
-  final MultiFormDataManager _multiFormDataManager = MultiFormDataManager();
 
   RecruiterController(this._recruiterRepo, this._authStorageService);
 
@@ -545,6 +542,7 @@ class RecruiterController extends BaseController {
     }
 
     DPrint.log('Starting video upload for userId: $userId, file: ${file.path}');
+    String? uploadError;
     try {
       //Upload new video using pre-signed URL flow
       final apiClient = ApiClient();
@@ -569,6 +567,7 @@ class RecruiterController extends BaseController {
       UploadVideoResponseModel? uploadResponse;
       urlResult.fold(
         (fail) {
+          uploadError = fail.message;
           DPrint.log('❌ Failed to get upload URL: ${fail.message}');
           throw Exception('Failed to get upload URL: ${fail.message}');
         },
@@ -637,6 +636,7 @@ class RecruiterController extends BaseController {
         );
 
         if (!completeSuccess) {
+          uploadError = completeError;
           throw Exception(completeError);
         }
 
@@ -672,7 +672,9 @@ class RecruiterController extends BaseController {
         backgroundColor: Colors.red,
         colorText: Colors.white,
         'Failed',
-        'Maximum allowed video duration is 60 seconds for your plan',
+        uploadError?.isNotEmpty == true
+            ? uploadError!
+            : 'Unable to upload video. Please try again.',
       );
       return null;
     } finally {
@@ -746,6 +748,8 @@ class RecruiterController extends BaseController {
     setLoading(true);
     setError('');
 
+    final selectedCompanyId = selectedCompany.value?.trim();
+
     if (!successVideoUploaded.value) {
       setError(
         'Upload an elevator pitch before creating your recruiter account.',
@@ -780,7 +784,9 @@ class RecruiterController extends BaseController {
         zipCode: zipCode.toString(),
         emailAddress: emailAddress,
         phoneNumber: phoneNumber,
-        companyId: selectedCompany.value,
+        // Company membership requires approval. Create the recruiter first,
+        // then submit the selection through the dedicated connection endpoint.
+        companyId: null,
         socialLinks: _buildRecruiterLinks(
           linkedIn: linkedIn,
           twitter: twitter,
@@ -797,24 +803,52 @@ class RecruiterController extends BaseController {
     );
     final formRequest = await payload.toFormData();
 
-    print(' Fields: ${formRequest.fields}');
-    print(' Files: ${formRequest.files}');
-
     final result = await _recruiterRepo.createRecruiter(formRequest);
 
-    result.fold(
-      (fail) {
+    await result.fold<Future<void>>(
+      (fail) async {
         setError(fail.message);
         DPrint.log('Create Recruiter: ${fail.message}');
-        setLoading(false); // Fix: Use setLoading instead of isLoading
+        setLoading(false);
+        Get.snackbar('Error', fail.message);
       },
       (success) async {
         DPrint.log('Create Recruiter: ${success.message}');
-        // Fetch the updated profile data before navigating
-        await fetchProfile(); // Add this line to refresh userInfo
+
+        String? companyConnectionError;
+        if (selectedCompanyId != null && selectedCompanyId.isNotEmpty) {
+          final connectionResult = await _recruiterRepo.connectCompany(
+            ConnectCompanyRequest(companyId: selectedCompanyId),
+          );
+          connectionResult.fold(
+            (fail) {
+              companyConnectionError = fail.message;
+              DPrint.log(
+                'Recruiter created, company request failed: ${fail.message}',
+              );
+            },
+            (connectionSuccess) {
+              DPrint.log(
+                'Company connection request: ${connectionSuccess.message}',
+              );
+            },
+          );
+        }
+
+        await fetchProfile();
+        selectedCompany.value = null;
         Get.offAll(RecruiterPageScreen());
-        setLoading(false); // Fix: Use setLoading instead of isLoading
-        Get.snackbar('Success', success.message); // Show success message
+        setLoading(false);
+
+        if (companyConnectionError != null) {
+          Get.snackbar(
+            'Recruiter account created',
+            'The profile was created, but the company request failed: '
+                '$companyConnectionError',
+          );
+        } else {
+          Get.snackbar('Success', success.message);
+        }
       },
     );
   }
@@ -990,12 +1024,19 @@ class RecruiterController extends BaseController {
   }
 
   Future<void> logout() async {
-    await _authStorageService.clearAuthData();
-    final secureStore = SecureStoreServices();
-    await secureStore.deleteData('email');
-    await secureStore.deleteData('password');
+    if (_isLoggingOut) return;
+    _isLoggingOut = true;
 
-    Get.offAll(() => LoginScreen());
+    try {
+      await _authStorageService.clearAuthData();
+      final secureStore = SecureStoreServices();
+      await secureStore.deleteData('email');
+      await secureStore.deleteData('password');
+
+      Get.offAll(() => LoginScreen());
+    } finally {
+      _isLoggingOut = false;
+    }
   }
 
   List<WebSocialLinkInput> _buildRecruiterLinks({

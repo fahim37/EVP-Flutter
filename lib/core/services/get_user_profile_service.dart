@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:get/get.dart';
@@ -22,6 +23,14 @@ class GetUserProfileService extends BaseController {
   // Expose the internal Rx so UI can react to changes via Obx  (add by zafor)
   Rxn<UserModel> get userInfoRx => _userInfo;
 
+  // Completes once the initial storage read (kicked off in the constructor
+  // above) has finished, so callers that read `userInfo` right after app
+  // start can await it instead of racing an unawaited async load — otherwise
+  // a quick first read (e.g. a form submitted right after launch) sees
+  // `userInfo == null` even though the user is actually logged in.
+  final Completer<void> _initialLoad = Completer<void>();
+  Future<void> get ready => _initialLoad.future;
+
   // Load user data from secure storage
   Future<void> _loadUserDataFromStorage() async {
     try {
@@ -33,6 +42,8 @@ class GetUserProfileService extends BaseController {
     } catch (e) {
       // If there's an error loading user data, just continue with null user
       print('Error loading user data from storage: $e');
+    } finally {
+      if (!_initialLoad.isCompleted) _initialLoad.complete();
     }
   }
 

@@ -17,6 +17,7 @@ import '../../../recruiter_account/presentation/screens/video_upload_screen.dart
 import '../../../recruiter_account/presentation/widgets/bio.dart';
 import '../../../recruiter_account/presentation/widgets/cropped_image_picker_card.dart';
 import '../../../recruiter_account/presentation/widgets/video_player_widget.dart';
+import '../../../Home/presentation/screen/home_screen.dart';
 import '../controller/company_account_controller.dart';
 import '../widget/custom_text_field.dart';
 import '../widget/month_added_widget.dart';
@@ -122,7 +123,10 @@ class _CreateCompanyAccountPageState extends State<CreateCompanyAccountPage> {
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white),
           onPressed: () {
-            // Get.to(()=>const HomeScreen()); // since you're using GetX
+            // This screen can be the root of the nav stack (e.g. reached via
+            // Get.offAll on login), so a plain Get.back() may have nothing to
+            // pop to. Navigate to HomeScreen explicitly instead.
+            Get.offAll(() => const HomeScreen());
           },
         ),
         backgroundColor: Color(0xFF2B7FD0),

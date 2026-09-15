@@ -18,8 +18,6 @@ import 'package:giveandtake/features/job_listing/domain/repo/user_profile_reposi
 import 'package:giveandtake/features/job_listing/domain/repositories/job_application_repository.dart';
 import 'package:giveandtake/features/messaging/data/repositories/messaging_repository.dart';
 import 'package:giveandtake/features/notifications/data/repositories/notification_repository.dart';
-import 'package:giveandtake/features/plan_pricing/data/repositories/paypal_repository_impl.dart';
-import 'package:giveandtake/features/plan_pricing/domain/repositories/paypal_repository.dart';
 import 'package:giveandtake/features/recruiter_account/data/repo/repo_impl.dart';
 import 'package:giveandtake/features/recruiter_account/domain/repo/repo.dart';
 import 'package:giveandtake/features/search/data/repo/search_repository_impl.dart';
@@ -55,11 +53,6 @@ void setupRepository() {
 
   Get.lazyPut<UserProfileRepository>(
     () => UserProfileRepositoryImpl(apiClient: Get.find()),
-    fenix: true,
-  );
-
-  Get.lazyPut<PaypalRepository>(
-    () => PaypalRepositoryImpl(apiClient: Get.find()),
     fenix: true,
   );
 

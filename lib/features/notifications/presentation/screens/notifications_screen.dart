@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 
-import 'package:giveandtake/features/Home/presentation/screens/my_plan_screen.dart';
 import 'package:giveandtake/features/messaging/presentation/screens/messaging_screen.dart';
 import 'package:giveandtake/features/profile_dasboard/presentation/screens/job_history.dart';
+import 'package:giveandtake/features/subscription/screens/subscription_screen.dart';
 
 import '../../../../core/bottomNavbar/controllers/bottom_nav_controller.dart';
 import '../../data/models/app_notification_model.dart';
@@ -16,9 +16,7 @@ class NotificationsScreen extends StatelessWidget {
   final NotificationsController controller =
       Get.isRegistered<NotificationsController>()
       ? Get.find<NotificationsController>()
-      : Get.put(
-          NotificationsController(Get.find(), Get.find(), Get.find()),
-        );
+      : Get.put(NotificationsController(Get.find(), Get.find(), Get.find()));
 
   @override
   Widget build(BuildContext context) {
@@ -43,7 +41,8 @@ class NotificationsScreen extends StatelessWidget {
         actions: [
           Obx(
             () => TextButton(
-              onPressed: controller.isMarking.value ||
+              onPressed:
+                  controller.isMarking.value ||
                       controller.unreadCount.value == 0
                   ? null
                   : controller.markAllRead,
@@ -157,7 +156,7 @@ class NotificationsScreen extends StatelessWidget {
   }
 
   Widget? _destinationFor(AppNotificationModel notification) {
-    final role = controller.userRole;
+    final role = controller.userRole?.toLowerCase();
     final isOwner = role == 'recruiter' || role == 'company';
 
     switch (notification.type) {
@@ -169,10 +168,12 @@ class NotificationsScreen extends StatelessWidget {
         // needs controllers not guaranteed to be live here, so only the
         // candidate case deep-links for now.
         return isOwner ? null : const JobHistoryScreen();
-      // Billing / subscription -> the plan screen (where they can renew/upgrade).
+      // Candidate subscriptions are managed exclusively through native IAP.
+      // Business-account subscription notifications intentionally have no
+      // purchase destination in the mobile app.
       case 'payg_expired':
       case 'Subscription Expired':
-        return const MyPlanScreen();
+        return isOwner ? null : const SubscriptionScreen();
       // New chat message -> messaging.
       case 'message':
         return MessagingScreen();

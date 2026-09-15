@@ -70,13 +70,14 @@ class ProfileDashboardScreen extends StatelessWidget {
                   _menuTile("assets/icons/jobhistory.png", "Job History", () {
                     Get.to(() => const JobHistoryScreen());
                   }),
-                  _menuTile(
-                    "assets/icons/paymenthistory.png",
-                    "Payment History",
-                    () {
-                      Get.to(() => const PaymentHistoryScreen());
-                    },
-                  ),
+                  if (isCandidate)
+                    _menuTile(
+                      "assets/icons/paymenthistory.png",
+                      "Payment History",
+                      () {
+                        Get.to(() => const PaymentHistoryScreen());
+                      },
+                    ),
                   _menuTile("assets/icons/logout.png", "Log out", () {
                     Get.find<AuthController>().logout();
                   }),

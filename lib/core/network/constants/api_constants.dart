@@ -55,10 +55,8 @@ class ApiConstants {
   static ContactEndpoints get contact => ContactEndpoints();
 
   static PaymentEndpoints get payment => PaymentEndpoints();
-  static PaypalEndpoints get paypal => PaypalEndpoints();
   static RecruiterAccountApi get recruiter => RecruiterAccountApi();
   static JobEndpoints get jobs => JobEndpoints();
-  static SubscriptionEndpoints get subscription => SubscriptionEndpoints();
   static ContentEndpoints get content => ContentEndpoints();
   static ElevatorPitchVideo get elevatorPitchVideo => ElevatorPitchVideo();
   static CategoryEndpoints get category => CategoryEndpoints();
@@ -279,21 +277,6 @@ class PaymentEndpoints {
 
   String getUserPayments(String userId, int page, int limit) =>
       '$_base/user/$userId?page=$page&limit=$limit';
-}
-
-// PayPal endpoints
-class PaypalEndpoints {
-  static const String _base = '${ApiConstants.baseUrl}/payments/paypal';
-
-  final String createOrder = '$_base/create-order';
-  final String captureOrder = '$_base/capture-order';
-}
-
-// Subscription endpoints
-class SubscriptionEndpoints {
-  static const String _base = '${ApiConstants.baseUrl}/subscription';
-
-  final String getPlans = '$_base/plans';
 }
 
 class CategoryEndpoints {
