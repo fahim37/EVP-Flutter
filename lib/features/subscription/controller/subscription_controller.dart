@@ -25,6 +25,9 @@ class SubscriptionController extends GetxController {
   final RxBool isPurchasing = false.obs;
   final RxBool isPremiumActive = false.obs;
   final Rxn<DateTime> premiumExpiresAt = Rxn<DateTime>();
+
+  /// 'monthly' or 'yearly' for the plan providing Premium; null when unknown.
+  final RxnString premiumTerm = RxnString();
   final RxList<ProductDetails> subscriptions = <ProductDetails>[].obs;
   final RxList<String> notFoundIds = <String>[].obs;
 
@@ -43,7 +46,16 @@ class SubscriptionController extends GetxController {
   static const List<String> _androidProductIds = <String>['candidate_monthly'];
   static const List<String> _iosProductIds = <String>[
     'com.pooelcentral.giveandtake.candidate.premium',
+    'com.pooelcentral.giveandtake.candidate.yearly',
   ];
+
+  /// Non-renewing products: one payment for 12 months of Premium.
+  static const Set<String> _yearlyProductIds = <String>{
+    'com.pooelcentral.giveandtake.candidate.yearly',
+  };
+
+  bool isYearlyProduct(String productId) =>
+      _yearlyProductIds.contains(productId);
 
   @override
   void onInit() {
@@ -270,6 +282,8 @@ class SubscriptionController extends GetxController {
     premiumExpiresAt.value = expiresAt is String
         ? DateTime.tryParse(expiresAt)?.toLocal()
         : null;
+    final Object? term = data['term'];
+    premiumTerm.value = isPremiumActive.value && term is String ? term : null;
   }
 
   Future<void> _retryUnverifiedPurchases() async {

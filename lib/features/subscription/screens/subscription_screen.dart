@@ -110,10 +110,14 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
             subscriptionController.isPremiumActive.value;
         final DateTime? premiumExpiresAt =
             subscriptionController.premiumExpiresAt.value;
+        final String? premiumTerm = subscriptionController.premiumTerm.value;
         final bool isPurchasing = subscriptionController.isPurchasing.value;
         final List<ProductDetails> products = subscriptionController
             .subscriptions
             .toList();
+        final bool hasYearly = products.any(
+          (product) => subscriptionController.isYearlyProduct(product.id),
+        );
 
         return RefreshIndicator(
           onRefresh: subscriptionController.refreshSubscriptionScreen,
@@ -123,14 +127,21 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
               for (final ProductDetails product in products) ...[
                 _CandidatePlanCard(
                   product: product,
-                  isActive: isPremiumActive,
+                  isYearly: subscriptionController.isYearlyProduct(product.id),
+                  state: _planState(
+                    isYearly: subscriptionController.isYearlyProduct(
+                      product.id,
+                    ),
+                    isPremiumActive: isPremiumActive,
+                    premiumTerm: premiumTerm,
+                  ),
                   expiresAt: premiumExpiresAt,
                   isPurchasing: isPurchasing,
                   onSubscribe: () => _buyProduct(product),
                 ),
                 const SizedBox(height: 20),
               ],
-              const _SubscriptionTerms(),
+              _SubscriptionTerms(hasYearly: hasYearly),
             ],
           ),
         );
@@ -157,6 +168,32 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
   }
 }
 
+/// How a plan card relates to the candidate's current Premium.
+enum _PlanState {
+  available,
+  subscribed,
+
+  /// A yearly plan already covers what the monthly plan gives.
+  included,
+
+  /// On monthly and may switch to yearly, but must cancel monthly themselves.
+  upgradeFromMonthly,
+}
+
+_PlanState _planState({
+  required bool isYearly,
+  required bool isPremiumActive,
+  required String? premiumTerm,
+}) {
+  if (!isPremiumActive) return _PlanState.available;
+  final String cardTerm = isYearly ? 'yearly' : 'monthly';
+  // Older backends do not report the term: treat Premium as covering every plan.
+  if (premiumTerm == null || premiumTerm == cardTerm) {
+    return _PlanState.subscribed;
+  }
+  return isYearly ? _PlanState.upgradeFromMonthly : _PlanState.included;
+}
+
 String _formatDate(DateTime date) {
   const List<String> months = <String>[
     'Jan',
@@ -178,17 +215,34 @@ String _formatDate(DateTime date) {
 class _CandidatePlanCard extends StatelessWidget {
   const _CandidatePlanCard({
     required this.product,
-    required this.isActive,
+    required this.isYearly,
+    required this.state,
     required this.expiresAt,
     required this.isPurchasing,
     required this.onSubscribe,
   });
 
   final ProductDetails product;
-  final bool isActive;
+  final bool isYearly;
+  final _PlanState state;
   final DateTime? expiresAt;
   final bool isPurchasing;
   final VoidCallback onSubscribe;
+
+  bool get _canBuy =>
+      state == _PlanState.available || state == _PlanState.upgradeFromMonthly;
+
+  String get _buttonLabel {
+    switch (state) {
+      case _PlanState.subscribed:
+        return 'Subscribed';
+      case _PlanState.included:
+        return 'Included in your plan';
+      case _PlanState.available:
+      case _PlanState.upgradeFromMonthly:
+        return isYearly ? 'Buy 12 months' : 'Subscribe monthly';
+    }
+  }
 
   List<String> get _features {
     final lines = product.description
@@ -218,17 +272,36 @@ class _CandidatePlanCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Premium Plan',
-            style: TextStyle(
-              fontSize: 16,
-              color: Color(0xff2E7DD1),
-              fontWeight: FontWeight.w600,
-            ),
+          Row(
+            children: [
+              const Text(
+                'Premium Plan',
+                style: TextStyle(
+                  fontSize: 16,
+                  color: Color(0xff2E7DD1),
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: const Color(0xff2E7DD1)),
+                ),
+                child: Text(
+                  isYearly ? 'Annual' : 'Monthly',
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: Color(0xff2E7DD1),
+                  ),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 10),
           Text(
-            '${product.price} / month',
+            '${product.price} / ${isYearly ? 'year' : 'month'}',
             style: const TextStyle(
               fontSize: 22,
               color: Color(0xff1A1A1A),
@@ -262,7 +335,7 @@ class _CandidatePlanCard extends StatelessWidget {
               ),
             ),
           ),
-          if (isActive && expiresAt != null)
+          if (state == _PlanState.subscribed && expiresAt != null)
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: Text(
@@ -274,11 +347,25 @@ class _CandidatePlanCard extends StatelessWidget {
                 ),
               ),
             ),
+          if (state == _PlanState.upgradeFromMonthly)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Text(
+                'You are on the monthly plan. Cancel it in your '
+                '${Platform.isIOS ? 'App Store' : 'Google Play'} settings so '
+                'you are not charged for both.',
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: Color(0xff8593A3),
+                  height: 1.3,
+                ),
+              ),
+            ),
           const SizedBox(height: 8),
           SizedBox(
             width: double.infinity,
             child: OutlinedButton(
-              onPressed: isActive || isPurchasing ? null : onSubscribe,
+              onPressed: !_canBuy || isPurchasing ? null : onSubscribe,
               style: OutlinedButton.styleFrom(
                 foregroundColor: const Color(0xff2E7DD1),
                 side: const BorderSide(color: Color(0xff2E7DD1), width: 1.5),
@@ -294,7 +381,7 @@ class _CandidatePlanCard extends StatelessWidget {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : Text(
-                      isActive ? 'Subscribed' : 'Subscribe',
+                      _buttonLabel,
                       style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
@@ -310,7 +397,9 @@ class _CandidatePlanCard extends StatelessWidget {
 
 /// Auto-renewal disclosure and legal links required for store subscriptions.
 class _SubscriptionTerms extends StatelessWidget {
-  const _SubscriptionTerms();
+  const _SubscriptionTerms({required this.hasYearly});
+
+  final bool hasYearly;
 
   @override
   Widget build(BuildContext context) {
@@ -321,10 +410,12 @@ class _SubscriptionTerms extends StatelessWidget {
       children: [
         Text(
           'Payment is charged to your $account when you confirm the purchase. '
-          'The subscription renews automatically each month unless it is '
-          'cancelled at least 24 hours before the end of the current period. '
-          'You can manage or cancel it at any time in your $store account '
-          'settings.',
+          'The monthly subscription renews automatically each month unless it '
+          'is cancelled at least 24 hours before the end of the current '
+          'period. You can manage or cancel it at any time in your $store '
+          'account settings.'
+          '${hasYearly ? ' The annual plan is a one-time payment for 12 months '
+                    'of Premium and does not renew automatically.' : ''}',
           textAlign: TextAlign.center,
           style: const TextStyle(
             fontSize: 11,
