@@ -99,7 +99,13 @@ class _CandidateDashboardScreenState extends State<CandidateDashboardScreen>
       backgroundColor: Colors.white,
       appBar: AppBar(
         leading: IconButton(
-          onPressed: () => Get.to(() => const HomeScreen()),
+          onPressed: () {
+            if (Get.key.currentState?.canPop() ?? false) {
+              Get.back();
+            } else {
+              Get.offAll(() => const HomeScreen());
+            }
+          },
           icon: const Icon(Icons.arrow_back_ios, color: Colors.white, size: 20),
         ),
         title: const Text(
