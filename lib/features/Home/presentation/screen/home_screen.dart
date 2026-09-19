@@ -127,23 +127,23 @@ class _HomeScreenState extends State<HomeScreen> {
                   )
                 : Padding(
                     padding: const EdgeInsets.only(right: 12),
-                    child: Center(
-                      child: TextButton(
-                        onPressed: () => Get.to(() => const LoginScreen()),
-                        style: TextButton.styleFrom(
-                          minimumSize: const Size(0, 36),
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        ),
-                        child: const Text(
-                          'Login',
-                          style: TextStyle(
-                            color: AppColors.textBlack,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ),
+                    // child: Center(
+                    //   child: TextButton(
+                    //     onPressed: () => Get.to(() => const LoginScreen()),
+                    //     style: TextButton.styleFrom(
+                    //       minimumSize: const Size(0, 36),
+                    //       padding: const EdgeInsets.symmetric(horizontal: 12),
+                    //       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    //     ),
+                    //     child: const Text(
+                    //       'Login',
+                    //       style: TextStyle(
+                    //         color: AppColors.textBlack,
+                    //         fontWeight: FontWeight.w600,
+                    //       ),
+                    //     ),
+                    //   ),
+                    // ),
                   ),
           ),
           const SizedBox(width: 4),

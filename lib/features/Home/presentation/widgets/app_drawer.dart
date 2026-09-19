@@ -37,6 +37,7 @@ import '../../../profile_dasboard/presentation/screens/job_history.dart';
 import '../../../profile_dasboard/presentation/screens/payment_history.dart';
 import '../../../public_view/screens/public_view_candidate_screens.dart';
 import '../../../subscription/screens/subscription_screen.dart';
+import '../screen/candidate_dashboard_screen.dart';
 import '../screen/candidate_profile_screen.dart';
 
 // ---- Role-flow screens (recruiter) ----
@@ -177,7 +178,7 @@ class _AppDrawerState extends State<AppDrawer> {
     final first = pitches.first;
     return first.video != null &&
         ((first.video?.hlsUrl?.trim().isNotEmpty ?? false) ||
-         (first.video?.url?.trim().isNotEmpty ?? false));
+            (first.video?.url?.trim().isNotEmpty ?? false));
   }
 
   bool get _hasRecruiterProfile {
@@ -299,6 +300,8 @@ class _AppDrawerState extends State<AppDrawer> {
   }
 
   List<Widget> _candidateTiles() {
+    final hasCandidatePitch = _hasCandidatePitch;
+
     return [
       ListTileForNav(
         liconPath: "assets/icons/home.png",
@@ -308,15 +311,18 @@ class _AppDrawerState extends State<AppDrawer> {
           Get.to(() => const CandidateProfileScreen());
         },
       ),
-      if (!_hasCandidatePitch)
-        ListTileForNav(
-          icon: Icons.video_library_outlined,
-          title: "Elevator Video Pitch",
-          onTap: () {
-            Get.back();
+      ListTileForNav(
+        icon: Icons.video_library_outlined,
+        title: "Elevator Video Pitch",
+        onTap: () {
+          Get.back();
+          if (hasCandidatePitch) {
+            Get.to(() => const CandidateDashboardScreen());
+          } else {
             _handleElevatorPitch();
-          },
-        ),
+          }
+        },
+      ),
       ListTileForNav(
         liconPath: "assets/icons/list.png",
         title: "Job History",
