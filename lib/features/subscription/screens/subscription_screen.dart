@@ -111,7 +111,10 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
         final DateTime? premiumExpiresAt =
             subscriptionController.premiumExpiresAt.value;
         final String? premiumTerm = subscriptionController.premiumTerm.value;
-        final bool isPurchasing = subscriptionController.isPurchasing.value;
+        final bool isPurchaseInProgress =
+            subscriptionController.isPurchasing.value;
+        final String? purchasingProductId =
+            subscriptionController.purchasingProductId.value;
         final List<ProductDetails> products = subscriptionController
             .subscriptions
             .toList();
@@ -136,7 +139,8 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                     premiumTerm: premiumTerm,
                   ),
                   expiresAt: premiumExpiresAt,
-                  isPurchasing: isPurchasing,
+                  isPurchasing: purchasingProductId == product.id,
+                  isPurchaseInProgress: isPurchaseInProgress,
                   onSubscribe: () => _buyProduct(product),
                 ),
                 const SizedBox(height: 20),
@@ -219,6 +223,7 @@ class _CandidatePlanCard extends StatelessWidget {
     required this.state,
     required this.expiresAt,
     required this.isPurchasing,
+    required this.isPurchaseInProgress,
     required this.onSubscribe,
   });
 
@@ -227,6 +232,7 @@ class _CandidatePlanCard extends StatelessWidget {
   final _PlanState state;
   final DateTime? expiresAt;
   final bool isPurchasing;
+  final bool isPurchaseInProgress;
   final VoidCallback onSubscribe;
 
   bool get _canBuy =>
@@ -240,18 +246,20 @@ class _CandidatePlanCard extends StatelessWidget {
         return 'Included in your plan';
       case _PlanState.available:
       case _PlanState.upgradeFromMonthly:
-        return isYearly ? 'Buy 12 months' : 'Subscribe monthly';
+        return isYearly ? 'Subscribe annual' : 'Subscribe monthly';
     }
   }
 
-  List<String> get _features {
-    final lines = product.description
-        .split(RegExp(r'[\n•]+'))
-        .map((line) => line.trim())
-        .where((line) => line.isNotEmpty)
-        .toList(growable: false);
-    return lines.isEmpty ? const <String>['Candidate premium features'] : lines;
-  }
+  String get _planTitle =>
+      isYearly ? 'Premium Twelve Months Plan' : 'Premium One-Month Plan';
+
+  List<String> get _features => isYearly
+      ? const <String>[
+          '12 Months Plan',
+          'CV Review and Feedback',
+          'EVPitch review and Feedback',
+        ]
+      : const <String>['60-second Elevator Video Pitch©'];
 
   @override
   Widget build(BuildContext context) {
@@ -274,12 +282,14 @@ class _CandidatePlanCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Text(
-                'Premium Plan',
-                style: TextStyle(
-                  fontSize: 16,
-                  color: Color(0xff2E7DD1),
-                  fontWeight: FontWeight.w600,
+              Expanded(
+                child: Text(
+                  _planTitle,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    color: Color(0xff2E7DD1),
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
               const SizedBox(width: 8),
@@ -300,15 +310,38 @@ class _CandidatePlanCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 10),
-          Text(
-            '${product.price} / ${isYearly ? 'year' : 'month'}',
-            style: const TextStyle(
-              fontSize: 22,
-              color: Color(0xff1A1A1A),
+          RichText(
+            text: TextSpan(
+              children: [
+                TextSpan(
+                  text: product.price,
+                  style: const TextStyle(
+                    fontSize: 30,
+                    color: Color(0xff1A1A1A),
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                TextSpan(
+                  text: ' / ${isYearly ? 'year' : 'month'}',
+                  style: const TextStyle(
+                    fontSize: 14,
+                    color: Color(0xff8593A3),
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+          const Text(
+            'What you will get',
+            style: TextStyle(
+              fontSize: 14,
+              color: Color(0xff8593A3),
               fontWeight: FontWeight.w700,
             ),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 14),
           ..._features.map(
             (feature) => Padding(
               padding: const EdgeInsets.only(bottom: 12),
@@ -325,9 +358,10 @@ class _CandidatePlanCard extends StatelessWidget {
                     child: Text(
                       feature,
                       style: const TextStyle(
-                        fontSize: 13,
-                        color: Color(0xff4A4A4A),
+                        fontSize: 16,
+                        color: Color(0xff2B2F33),
                         height: 1.3,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                   ),
@@ -365,7 +399,7 @@ class _CandidatePlanCard extends StatelessWidget {
           SizedBox(
             width: double.infinity,
             child: OutlinedButton(
-              onPressed: !_canBuy || isPurchasing ? null : onSubscribe,
+              onPressed: !_canBuy || isPurchaseInProgress ? null : onSubscribe,
               style: OutlinedButton.styleFrom(
                 foregroundColor: const Color(0xff2E7DD1),
                 side: const BorderSide(color: Color(0xff2E7DD1), width: 1.5),

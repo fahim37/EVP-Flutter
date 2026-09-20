@@ -23,6 +23,7 @@ class SubscriptionController extends GetxController {
   final RxBool isStoreAvailable = false.obs;
   final RxBool isLoading = true.obs;
   final RxBool isPurchasing = false.obs;
+  final RxnString purchasingProductId = RxnString();
   final RxBool isPremiumActive = false.obs;
   final Rxn<DateTime> premiumExpiresAt = Rxn<DateTime>();
 
@@ -159,13 +160,18 @@ class SubscriptionController extends GetxController {
     }
 
     isPurchasing.value = true;
+    purchasingProductId.value = product.id;
     try {
       final bool started = await _inAppPurchase.buyNonConsumable(
         purchaseParam: PurchaseParam(productDetails: product),
       );
-      if (!started) isPurchasing.value = false;
+      if (!started) {
+        isPurchasing.value = false;
+        purchasingProductId.value = null;
+      }
     } catch (_) {
       isPurchasing.value = false;
+      purchasingProductId.value = null;
       rethrow;
     }
   }
@@ -180,6 +186,7 @@ class SubscriptionController extends GetxController {
           break;
         case PurchaseStatus.error:
           isPurchasing.value = false;
+          purchasingProductId.value = null;
           DPrint.log(
             'Candidate purchase error: '
             '${purchase.error?.message ?? 'Unknown error'}',
@@ -191,6 +198,7 @@ class SubscriptionController extends GetxController {
           break;
         case PurchaseStatus.canceled:
           isPurchasing.value = false;
+          purchasingProductId.value = null;
           DPrint.log('Candidate purchase cancelled: ${purchase.productID}');
           break;
         case PurchaseStatus.purchased:
@@ -201,6 +209,7 @@ class SubscriptionController extends GetxController {
           }
           final bool settled = await _verifyPurchaseOnServer(purchase);
           isPurchasing.value = false;
+          purchasingProductId.value = null;
           if (!settled) {
             // Left incomplete so the store keeps it; retried later.
             _unverifiedPurchases[_purchaseKey(purchase)] = purchase;
