@@ -23,8 +23,12 @@ class SubscriptionController extends GetxController {
   final RxBool isStoreAvailable = false.obs;
   final RxBool isLoading = true.obs;
   final RxBool isPurchasing = false.obs;
+  final RxnString purchasingProductId = RxnString();
   final RxBool isPremiumActive = false.obs;
   final Rxn<DateTime> premiumExpiresAt = Rxn<DateTime>();
+
+  /// 'monthly' or 'yearly' for the plan providing Premium; null when unknown.
+  final RxnString premiumTerm = RxnString();
   final RxList<ProductDetails> subscriptions = <ProductDetails>[].obs;
   final RxList<String> notFoundIds = <String>[].obs;
 
@@ -43,7 +47,16 @@ class SubscriptionController extends GetxController {
   static const List<String> _androidProductIds = <String>['candidate_monthly'];
   static const List<String> _iosProductIds = <String>[
     'com.pooelcentral.giveandtake.candidate.premium',
+    'com.pooelcentral.giveandtake.candidate.yearly',
   ];
+
+  /// Non-renewing products: one payment for 12 months of Premium.
+  static const Set<String> _yearlyProductIds = <String>{
+    'com.pooelcentral.giveandtake.candidate.yearly',
+  };
+
+  bool isYearlyProduct(String productId) =>
+      _yearlyProductIds.contains(productId);
 
   @override
   void onInit() {
@@ -147,13 +160,18 @@ class SubscriptionController extends GetxController {
     }
 
     isPurchasing.value = true;
+    purchasingProductId.value = product.id;
     try {
       final bool started = await _inAppPurchase.buyNonConsumable(
         purchaseParam: PurchaseParam(productDetails: product),
       );
-      if (!started) isPurchasing.value = false;
+      if (!started) {
+        isPurchasing.value = false;
+        purchasingProductId.value = null;
+      }
     } catch (_) {
       isPurchasing.value = false;
+      purchasingProductId.value = null;
       rethrow;
     }
   }
@@ -168,6 +186,7 @@ class SubscriptionController extends GetxController {
           break;
         case PurchaseStatus.error:
           isPurchasing.value = false;
+          purchasingProductId.value = null;
           DPrint.log(
             'Candidate purchase error: '
             '${purchase.error?.message ?? 'Unknown error'}',
@@ -179,6 +198,7 @@ class SubscriptionController extends GetxController {
           break;
         case PurchaseStatus.canceled:
           isPurchasing.value = false;
+          purchasingProductId.value = null;
           DPrint.log('Candidate purchase cancelled: ${purchase.productID}');
           break;
         case PurchaseStatus.purchased:
@@ -189,6 +209,7 @@ class SubscriptionController extends GetxController {
           }
           final bool settled = await _verifyPurchaseOnServer(purchase);
           isPurchasing.value = false;
+          purchasingProductId.value = null;
           if (!settled) {
             // Left incomplete so the store keeps it; retried later.
             _unverifiedPurchases[_purchaseKey(purchase)] = purchase;
@@ -270,6 +291,8 @@ class SubscriptionController extends GetxController {
     premiumExpiresAt.value = expiresAt is String
         ? DateTime.tryParse(expiresAt)?.toLocal()
         : null;
+    final Object? term = data['term'];
+    premiumTerm.value = isPremiumActive.value && term is String ? term : null;
   }
 
   Future<void> _retryUnverifiedPurchases() async {
