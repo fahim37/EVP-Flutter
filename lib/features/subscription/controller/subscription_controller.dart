@@ -44,7 +44,10 @@ class SubscriptionController extends GetxController {
   /// Backend answers that will not change on retry.
   static const Set<int> _rejectedStatusCodes = <int>{400, 403, 409};
 
-  static const List<String> _androidProductIds = <String>['candidate_monthly'];
+  static const List<String> _androidProductIds = <String>[
+    'candidate_monthly',
+    'candidate_yearly',
+  ];
   static const List<String> _iosProductIds = <String>[
     'com.pooelcentral.giveandtake.candidate.premium',
     'com.pooelcentral.giveandtake.candidate.yearly',
@@ -52,6 +55,7 @@ class SubscriptionController extends GetxController {
 
   /// Non-renewing products: one payment for 12 months of Premium.
   static const Set<String> _yearlyProductIds = <String>{
+    'candidate_yearly',
     'com.pooelcentral.giveandtake.candidate.yearly',
   };
 
