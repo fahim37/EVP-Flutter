@@ -1,4 +1,5 @@
 // features/recruiter_account/presentation/controller/job_edit_controller.dart
+import 'package:flutter/material.dart';
 import 'package:flutter_quill/flutter_quill.dart' as quill;
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
@@ -14,6 +15,7 @@ import 'job_controller/career_stage_controller.dart';
 import 'job_controller/employment_type_controller.dart';
 import 'job_controller/experience_level_controller.dart';
 import 'job_controller/location_type_controller.dart';
+import '../widgets/vacancy_input_formatter.dart';
 
 class JobEditController extends GetxController {
   final RecruiterController recruiterController = Get.find();
@@ -275,6 +277,20 @@ class JobEditController extends GetxController {
 
   Future<void> saveJob() async {
     if (job.value == null) return;
+
+    final vacancyCount = int.tryParse(vacancies.value.trim());
+    if (vacancyCount == null ||
+        vacancyCount < kMinVacancies ||
+        vacancyCount > kMaxVacancies) {
+      Get.snackbar(
+        'Validation Error',
+        'Number of vacancies must be between $kMinVacancies and $kMaxVacancies.',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
+      return;
+    }
 
     final loc = Get.find<LocationController>();
     final jobCategoryId = _resolveSelectedCategoryId();

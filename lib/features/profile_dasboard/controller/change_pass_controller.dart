@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'package:giveandtake/core/utils/password_policy.dart';
 import '../data/models/change_password_request_model.dart';
 import '../data/repo/change_password_repo_impl.dart';
 
@@ -22,11 +23,7 @@ class ChangePasswordController extends GetxController {
     isSuccess.value = false;
     clearServerError();
 
-    if (newPassword.value.length < 12 ||
-        !newPassword.value.contains(RegExp(r'[A-Z]')) ||
-        !newPassword.value.contains(RegExp(r'[a-z]')) ||
-        !newPassword.value.contains(RegExp(r'[0-9]')) ||
-        !newPassword.value.contains(RegExp(r'[!@#\$&*~]')) ||
+    if (!PasswordPolicy.isValid(newPassword.value) ||
         newPassword.value != confirmPassword.value) {
       hasError.value = true;
       return;

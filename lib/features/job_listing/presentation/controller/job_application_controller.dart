@@ -38,7 +38,8 @@ class JobApplicationController extends GetxController {
   final Rxn<PlatformFile> selectedResume = Rxn<PlatformFile>();
   final RxBool isPickingResume = false.obs;
   final RxString visaOption = ''.obs;
-  final RxBool agreeToShareCV = true.obs;
+  // Consent must be given explicitly before applying (matches web).
+  final RxBool agreeToShareCV = false.obs;
 
   // FilePicker can only handle one native request at a time on iOS.
   static Future<FilePickerResult?>? _activeResumePickerRequest;
@@ -360,6 +361,33 @@ class JobApplicationController extends GetxController {
         return;
       }
 
+      // All custom questions are mandatory (same rule as the web app).
+      final answers = <Map<String, String>>[];
+      var hasUnansweredQuestion = false;
+      for (var q in customQuestions) {
+        final id = q['_id'] ?? q['id'] ?? q['question'];
+        final answer = id == null
+            ? ''
+            : answerControllers[id.toString()]?.text.trim() ?? '';
+        if (answer.isEmpty) {
+          hasUnansweredQuestion = true;
+        } else {
+          answers.add({'question': q['question'] ?? '', 'ans': answer});
+        }
+      }
+
+      if (hasUnansweredQuestion) {
+        Get.snackbar(
+          'Error',
+          'Please answer all custom questions.',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.red,
+          colorText: Colors.white,
+        );
+        isSubmittingApplication.value = false;
+        return;
+      }
+
       if (shouldAskVisa && isVisaRequired && visaOption.value.trim().isEmpty) {
         Get.snackbar(
           'Error',
@@ -372,19 +400,35 @@ class JobApplicationController extends GetxController {
         return;
       }
 
-      final answers = <Map<String, String>>[];
-      for (var q in customQuestions) {
-        final id = q['_id'] ?? q['id'] ?? q['question'];
-        if (id != null && answerControllers.containsKey(id.toString())) {
-          final answer = answerControllers[id.toString()]?.text.trim() ?? '';
-          if (answer.isNotEmpty) {
-            answers.add({'question': q['question'] ?? '', 'ans': answer});
-          }
-        }
+      // The backend's AppliedJob.resumeId references an uploaded resume file,
+      // so only a file uploaded here counts. The profile id from /get-resume
+      // (passed in as `resumeId`) is not a resume file and is not sent.
+      final pickedResume = selectedResume.value;
+      if (isResumeRequired && pickedResume == null) {
+        Get.snackbar(
+          'Error',
+          'Please upload a resume before submitting.',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.red,
+          colorText: Colors.white,
+        );
+        isSubmittingApplication.value = false;
+        return;
       }
 
-      String? resolvedResumeId = resumeId ?? existingResumeId;
-      final pickedResume = selectedResume.value;
+      if (!agreeToShareCV.value) {
+        Get.snackbar(
+          'Error',
+          'Please agree to share your video pitch with the recruiter.',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.red,
+          colorText: Colors.white,
+        );
+        isSubmittingApplication.value = false;
+        return;
+      }
+
+      String? resolvedResumeId;
       if (pickedResume != null) {
         if (pickedResume.path == null || pickedResume.path!.isEmpty) {
           Get.snackbar(

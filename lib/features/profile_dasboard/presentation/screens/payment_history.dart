@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../data/models/payment_history_response_model.dart';
 import '../controller/payment_history_controller.dart';
@@ -141,7 +142,14 @@ class PaymentHistoryScreen extends StatelessWidget {
     final String plan = transaction.planId?.title ?? 'N/A';
     final double amount = transaction.amount;
     final String status = transaction.paymentStatus;
-    final bool isRefunded = transaction.planStatus.toLowerCase() == 'refunded';
+    final bool isRefunded =
+        transaction.planStatus.toLowerCase() == 'refunded' ||
+        status.toLowerCase() == 'refunded';
+    final String? storePlatform = switch (transaction.storePlatform) {
+      'apple' => 'apple',
+      'google' => 'google',
+      _ => null,
+    };
     final bool isCompleted =
         status.toLowerCase() == 'complete' ||
         status.toLowerCase() == 'completed';
@@ -369,43 +377,38 @@ class PaymentHistoryScreen extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
-
-                  // Refund Button
-                  ElevatedButton(
-                    onPressed: isRefunded
-                        ? null
-                        : () {
-                            Get.snackbar(
-                              'Refund Request',
-                              'Processing refund request for $transactionId',
-                              snackPosition: SnackPosition.BOTTOM,
-                              backgroundColor: Colors.orange.shade50,
-                              duration: const Duration(seconds: 2),
-                            );
-                          },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: isRefunded
-                          ? Colors.grey.shade300
-                          : const Color(0xFFFF6B6B),
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 6,
+                  // Refunds: App Store / Google Play purchases are refunded by
+                  // Apple or Google, so the button sends the user to them.
+                  // Web (Stripe/PayPal) payments are refunded on the website.
+                  if (storePlatform != null) ...[
+                    const SizedBox(width: 8),
+                    ElevatedButton(
+                      onPressed: isRefunded
+                          ? null
+                          : () => _requestStoreRefund(storePlatform),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: isRefunded
+                            ? Colors.grey.shade300
+                            : const Color(0xFFFF6B6B),
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
+                        minimumSize: const Size(0, 32),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(6),
+                        ),
                       ),
-                      minimumSize: const Size(0, 32),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                    ),
-                    child: Text(
-                      isRefunded ? 'Refunded' : 'Refund',
-                      style: const TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w500,
+                      child: Text(
+                        isRefunded ? 'Refunded' : 'Request Refund',
+                        style: const TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
                     ),
-                  ),
+                  ],
                 ],
               ),
             ],
@@ -413,5 +416,53 @@ class PaymentHistoryScreen extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  /// App Store / Google Play purchases can only be refunded by Apple or
+  /// Google (the backend rejects them), so send the user to the store.
+  Future<void> _requestStoreRefund(String storePlatform) async {
+    final isApple = storePlatform == 'apple';
+    final storeName = isApple ? 'Apple' : 'Google Play';
+
+    final proceed = await Get.dialog<bool>(
+      AlertDialog(
+        title: const Text('Request a refund'),
+        content: Text(
+          'This subscription was purchased through '
+          '${isApple ? 'the App Store' : 'Google Play'}, so refunds are '
+          'reviewed and issued by $storeName.\n\n'
+          'You will be taken to $storeName to submit your request.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Get.back(result: false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Get.back(result: true),
+            child: const Text('Continue'),
+          ),
+        ],
+      ),
+    );
+    if (proceed != true) return;
+
+    final url = Uri.parse(
+      isApple
+          ? 'https://reportaproblem.apple.com/'
+          : 'https://play.google.com/store/account/orderhistory',
+    );
+    try {
+      final opened = await launchUrl(url, mode: LaunchMode.externalApplication);
+      if (!opened) throw Exception('launch failed');
+    } catch (_) {
+      Get.snackbar(
+        'Unable to open $storeName',
+        'Please visit ${url.toString()} to request a refund.',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.orange.shade50,
+        duration: const Duration(seconds: 4),
+      );
+    }
   }
 }

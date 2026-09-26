@@ -17,6 +17,7 @@ import '../widgets/country_city_searchable_dropdown.dart';
 import '../widgets/currency_picker_sheet.dart';
 import '../widgets/job_description_editor.dart';
 import '../widgets/recuired_item.dart';
+import '../widgets/vacancy_input_formatter.dart';
 
 class JobUpdateScreen extends StatefulWidget {
   const JobUpdateScreen({super.key});
@@ -314,6 +315,7 @@ class _JobUpdateScreenState extends State<JobUpdateScreen> {
                 controller: vacanciesTEController,
                 focusNode: vacanciesFocusNode,
                 onChanged: (value) => controller.vacancies.value = value,
+                inputFormatters: vacancyInputFormatters,
                 keyboardType: TextInputType.number,
                 decoration: context.primaryInputDecoration.copyWith(
                   hintText: vacanciesTEController.text,

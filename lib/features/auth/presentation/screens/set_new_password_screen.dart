@@ -5,6 +5,7 @@ import 'package:giveandtake/core/common/widgets/app_logo.dart';
 import 'package:giveandtake/core/theme/app_buttoms.dart';
 import 'package:giveandtake/core/theme/input_decoration_extensions.dart';
 import 'package:giveandtake/features/auth/presentation/controller/auth_controller.dart';
+import 'package:giveandtake/core/utils/password_policy.dart';
 
 import '../../../../core/common/widgets/app_scaffold.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -50,7 +51,7 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
     if (_passwordTEController.text.isEmpty ||
         _confirmPasswordTEController.text.isEmpty ||
         _passwordTEController.text != _confirmPasswordTEController.text ||
-        _passwordTEController.text.length < 8) {
+        !PasswordPolicy.isValid(_passwordTEController.text.trim())) {
       _showValidationError.value = true;
       return;
     }

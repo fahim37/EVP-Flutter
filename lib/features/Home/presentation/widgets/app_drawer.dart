@@ -434,6 +434,16 @@ class _AppDrawerState extends State<AppDrawer> {
           Get.to(() => CompanyInformation());
         },
       ),
+      // Read-only history of web payments. Plans are not sold in the app for
+      // recruiters/companies, so there is no "All Plans" entry here.
+      ListTileForNav(
+        icon: Icons.receipt_long_outlined,
+        title: "Payment History",
+        onTap: () {
+          Get.back();
+          Get.to(() => const PaymentHistoryScreen());
+        },
+      ),
       ListTileForNav(
         icon: Icons.lock_outline,
         title: "Change Password",
@@ -499,6 +509,16 @@ class _AppDrawerState extends State<AppDrawer> {
         onTap: () {
           Get.back();
           Get.to(() => RecruiterRequestsScreen());
+        },
+      ),
+      // Read-only history of web payments. Plans are not sold in the app for
+      // recruiters/companies, so there is no "All Plans" entry here.
+      ListTileForNav(
+        icon: Icons.receipt_long_outlined,
+        title: "Payment History",
+        onTap: () {
+          Get.back();
+          Get.to(() => const PaymentHistoryScreen());
         },
       ),
       ListTileForNav(

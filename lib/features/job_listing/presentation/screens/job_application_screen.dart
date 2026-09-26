@@ -192,7 +192,8 @@ class JobApplicationScreen extends StatelessWidget {
             Obx(
               () => ResumeUploadSection(
                 selectedResume: controller.selectedResume.value,
-                existingResumeId: controller.existingResumeId,
+                // The profile id from /get-resume is not an uploaded resume file,
+                // so no "existing resume on file" banner is shown here.
                 onUpload: controller.pickResume,
                 onRemove: controller.removeResume,
                 onDownload: controller.downloadFile,
@@ -211,7 +212,7 @@ class JobApplicationScreen extends StatelessWidget {
                 ),
                 value: controller.agreeToShareCV.value,
                 onChanged: (value) {
-                  controller.agreeToShareCV.value = value ?? true;
+                  controller.agreeToShareCV.value = value ?? false;
                 },
                 contentPadding: EdgeInsets.zero,
                 controlAffinity: ListTileControlAffinity.leading,

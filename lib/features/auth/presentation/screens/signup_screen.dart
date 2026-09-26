@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutx_core/core/validation/validators.dart';
 import 'package:flutx_core/flutx_core.dart';
+import 'package:giveandtake/core/utils/password_policy.dart';
 import 'package:get/get.dart';
 import 'package:giveandtake/core/common/widgets/app_scaffold.dart';
 import 'package:giveandtake/core/theme/app_buttoms.dart';
@@ -152,19 +153,9 @@ class _SignupScreenState extends State<SignupScreen> {
       return;
     }
 
-    // Password strength — matches the web frontend rules: at least 10
-    // characters with an uppercase, a lowercase, a number and a special char.
-    final pwd = _passwordTEController.text;
-    final strongPassword = pwd.length >= 10 &&
-        RegExp(r'[A-Z]').hasMatch(pwd) &&
-        RegExp(r'[a-z]').hasMatch(pwd) &&
-        RegExp(r'\d').hasMatch(pwd) &&
-        RegExp(r'''[!@#$%^&*()_+\-=\[\]{};:'"\\|,.<>/?]''').hasMatch(pwd);
-    if (!strongPassword) {
-      _authController.setError(
-        'Password must be at least 10 characters and include an uppercase '
-        'letter, a lowercase letter, a number and a special character.',
-      );
+    // Password strength — same rules as the web frontend.
+    if (!PasswordPolicy.isValid(_passwordTEController.text)) {
+      _authController.setError(PasswordPolicy.requirementMessage);
       return;
     }
 

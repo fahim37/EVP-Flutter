@@ -1,0 +1,20 @@
+/// Password rules shared by sign-up, change password and reset password.
+/// Matches the web frontend: at least 10 characters with an uppercase letter,
+/// a lowercase letter, a number and a special character.
+class PasswordPolicy {
+  PasswordPolicy._();
+
+  static const int minLength = 10;
+
+  static const String requirementMessage =
+      'Password must be at least $minLength characters and include an '
+      'uppercase letter, a lowercase letter, a number and a special character.';
+
+  static bool isValid(String password) {
+    return password.length >= minLength &&
+        RegExp(r'[A-Z]').hasMatch(password) &&
+        RegExp(r'[a-z]').hasMatch(password) &&
+        RegExp(r'\d').hasMatch(password) &&
+        RegExp(r'''[!@#$%^&*()_+\-=\[\]{};:'"\\|,.<>/?~]''').hasMatch(password);
+  }
+}

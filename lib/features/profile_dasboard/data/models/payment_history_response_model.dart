@@ -34,6 +34,8 @@ class PaymentTransaction {
   final String duration;
   final String transactionId;
   final String paymentMethod;
+  // "apple" or "google" for App Store / Google Play purchases, null otherwise.
+  final String? storePlatform;
   final String planStatus;
   final double refundAdminFee;
   final double refundDeductions;
@@ -49,6 +51,7 @@ class PaymentTransaction {
     required this.duration,
     required this.transactionId,
     required this.paymentMethod,
+    this.storePlatform,
     required this.planStatus,
     required this.refundAdminFee,
     required this.refundDeductions,
@@ -68,6 +71,7 @@ class PaymentTransaction {
       duration: json['duration'] as String? ?? '',
       transactionId: json['transactionId'] as String? ?? '',
       paymentMethod: json['paymentMethod'] as String? ?? '',
+      storePlatform: json['storePlatform'] as String?,
       planStatus: json['planStatus'] as String? ?? '',
       refundAdminFee: (json['refundAdminFee'] as num?)?.toDouble() ?? 0.0,
       refundDeductions: (json['refundDeductions'] as num?)?.toDouble() ?? 0.0,
@@ -86,6 +90,7 @@ class PaymentTransaction {
       'duration': duration,
       'transactionId': transactionId,
       'paymentMethod': paymentMethod,
+      if (storePlatform != null) 'storePlatform': storePlatform,
       'planStatus': planStatus,
       'refundAdminFee': refundAdminFee,
       'refundDeductions': refundDeductions,

@@ -80,7 +80,10 @@ class EditCandidateProfileScreen extends StatelessWidget {
                 itemCount: controller.experienceList.length,
                 separatorBuilder: (ctx, i) =>
                     const Divider(height: 32, thickness: 1),
-                itemBuilder: (ctx, i) => EditExperienceFormSection(index: i),
+                itemBuilder: (ctx, i) => EditExperienceFormSection(
+                  key: ObjectKey(controller.experienceList[i]),
+                  index: i,
+                ),
               ),
             ),
             const SizedBox(height: 16),

@@ -14,6 +14,7 @@ import 'job_controller/employment_type_controller.dart';
 import 'job_controller/experience_level_controller.dart';
 import 'job_controller/job_posting_expiration_controller.dart';
 import 'job_controller/location_type_controller.dart';
+import '../widgets/vacancy_input_formatter.dart';
 
 class JobPostingController extends GetxController {
   final LocationController locationController = Get.find<LocationController>();
@@ -157,7 +158,11 @@ class JobPostingController extends GetxController {
         final vac = vacancies.value.trim();
         if (vac.isEmpty) return false;
         final vacInt = int.tryParse(vac);
-        if (vacInt == null || vacInt <= 0) return false;
+        if (vacInt == null ||
+            vacInt < kMinVacancies ||
+            vacInt > kMaxVacancies) {
+          return false;
+        }
 
         return true;
 
@@ -209,9 +214,16 @@ class JobPostingController extends GetxController {
       // Specific messages per step
       switch (currentStep.value) {
         case 1:
-          _showValidationError(
-            'Please enter at least 20 words in the job description.',
-          );
+          final vacInt = int.tryParse(vacancies.value.trim());
+          if (vacInt == null ||
+              vacInt < kMinVacancies ||
+              vacInt > kMaxVacancies) {
+            _showValidationError(
+              'Number of vacancies must be between $kMinVacancies and $kMaxVacancies.',
+            );
+          } else {
+            _showValidationError('Please complete all required fields.');
+          }
           break;
         case 2:
           _showValidationError(

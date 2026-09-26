@@ -160,10 +160,12 @@ class _RequirementItem extends StatelessWidget {
               ),
               const SizedBox(width: 10),
               Flexible(
+                // Wrap long labels (e.g. the visa question) instead of
+                // truncating them.
                 child: Text(
                   label,
                   style: const TextStyle(fontSize: 16),
-                  overflow: TextOverflow.ellipsis,
+                  softWrap: true,
                 ),
               ),
             ],

@@ -15,6 +15,7 @@ import '../controller/job_controller/job_posting_expiration_controller.dart';
 import '../controller/job_controller/location_type_controller.dart';
 import '../widgets/job_description_editor.dart';
 import '../widgets/recuired_item.dart';
+import '../widgets/vacancy_input_formatter.dart';
 
 class JobDetailEditScreen extends StatefulWidget {
   final String jobId;
@@ -324,6 +325,7 @@ class _JobDetailEditScreenState extends State<JobDetailEditScreen> {
                   initialValue: controller.vacancies.value,
                   keyboardType: TextInputType.number,
                   onChanged: (v) => controller.vacancies.value = v,
+                  inputFormatters: vacancyInputFormatters,
                   decoration: context.primaryInputDecoration.copyWith(
                     hintText: "1",
                   ),

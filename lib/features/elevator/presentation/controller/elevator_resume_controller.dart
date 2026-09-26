@@ -836,7 +836,8 @@ class ElevatorResumeController extends GetxController {
   }
 
   void removeExperience(int index) {
-    if (experienceList.length > 1) {
+    // Work experience is optional, so the last entry can be removed too.
+    if (index >= 0 && index < experienceList.length) {
       experienceList.removeAt(index);
     }
   }

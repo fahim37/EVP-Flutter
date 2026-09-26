@@ -9,6 +9,7 @@ import '../controller/country_city_controller.dart';
 import '../controller/job_controller/employment_type_controller.dart';
 import '../controller/job_controller/experience_level_controller.dart';
 import '../controller/job_posting_controller.dart';
+import 'vacancy_input_formatter.dart';
 import 'country_city_searchable_dropdown.dart';
 import 'currency_picker_sheet.dart';
 
@@ -419,6 +420,7 @@ class _JobDetailsStepState extends State<JobDetailsStep> {
                   controller: _vacanciesTEController,
                   focusNode: _vacanciesFocusNode,
                   onChanged: (value) => controller.vacancies.value = value,
+                  inputFormatters: vacancyInputFormatters,
                   keyboardType: TextInputType.number,
                   decoration: context.primaryInputDecoration.copyWith(
                     hintText: _vacanciesTEController.text,

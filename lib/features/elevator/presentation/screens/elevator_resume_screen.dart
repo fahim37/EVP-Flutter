@@ -755,6 +755,7 @@ class ElevatorResumeScreen extends StatelessWidget {
                     ...List.generate(
                       controller.experienceList.length,
                       (index) => Padding(
+                        key: ObjectKey(controller.experienceList[index]),
                         padding: const EdgeInsets.only(bottom: 12.0),
                         child: _SectionCard(
                           child: ExperienceFormSection(index: index),

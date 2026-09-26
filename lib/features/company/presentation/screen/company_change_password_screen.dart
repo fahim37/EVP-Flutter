@@ -84,7 +84,7 @@ class CompanyChangePasswordScreen extends StatelessWidget {
                         child: Padding(
                           padding: EdgeInsets.only(left: 0),
                           child: Text(
-                            "Passphrase must be at least 12 characters and \n include one uppercase, one lowercase, one number, \n and one special character.",
+                            "Passphrase must be at least 10 characters and \n include one uppercase, one lowercase, one number, \n and one special character.",
                             style: TextStyle(
                               color: Color(0xFFB90000),
                               fontSize: 10,
