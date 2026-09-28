@@ -2,7 +2,7 @@ import 'package:flutter/services.dart';
 
 /// Number of vacancies allowed on a job post (same range as the web app).
 const int kMinVacancies = 1;
-const int kMaxVacancies = 50;
+const int kMaxVacancies = 100;
 
 /// Digits only, and never more than [kMaxVacancies].
 final List<TextInputFormatter> vacancyInputFormatters = [
