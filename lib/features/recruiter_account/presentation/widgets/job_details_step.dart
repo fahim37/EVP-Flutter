@@ -433,7 +433,7 @@ class _JobDetailsStepState extends State<JobDetailsStep> {
                           onTap: () {
                             int value =
                                 int.tryParse(_vacanciesTEController.text) ?? 0;
-                            if (value < 50) {
+                            if (value < 100) {
                               value++;
                               _vacanciesTEController.text = value.toString();
                               controller.vacancies.value = value
@@ -513,7 +513,7 @@ class _JobDetailsStepState extends State<JobDetailsStep> {
 
               const SizedBox(height: 4),
               Text(
-                "Maximum 50",
+                "Maximum 100",
                 style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
               ),
 

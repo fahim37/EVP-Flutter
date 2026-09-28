@@ -328,7 +328,7 @@ class _JobUpdateScreenState extends State<JobUpdateScreen> {
                         onTap: () {
                           int value =
                               int.tryParse(vacanciesTEController.text) ?? 0;
-                          if (value < 50) {
+                          if (value < 100) {
                             value++;
                             vacanciesTEController.text = value.toString();
                             controller.vacancies.value = value
@@ -408,7 +408,7 @@ class _JobUpdateScreenState extends State<JobUpdateScreen> {
 
             const SizedBox(height: 4),
             const Text(
-              "Maximum 50",
+              "Maximum 100",
               style: TextStyle(fontSize: 12, color: Colors.grey),
             ),
 

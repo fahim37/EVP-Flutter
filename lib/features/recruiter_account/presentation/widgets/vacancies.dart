@@ -35,7 +35,7 @@ class Vacancy extends StatelessWidget {
                 onTap: () {
                   int value =
                       int.tryParse(_vacanciesTEController.text) ?? 0;
-                  if (value < 50) {
+                  if (value < 100) {
                     value++;
                     _vacanciesTEController.text = value.toString();
                     controller.vacancies.value = value
