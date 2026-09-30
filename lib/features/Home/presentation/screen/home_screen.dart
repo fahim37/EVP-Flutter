@@ -371,7 +371,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   ),
                                   const SizedBox(width: 8),
                                   Text(
-                                    'clientsupport@evpitch.com',
+                                    'info@evpitch.com',
                                     style: TextStyle(
                                       fontSize: 11,
                                       color: Colors.white,
