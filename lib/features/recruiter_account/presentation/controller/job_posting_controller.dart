@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_quill/flutter_quill.dart' as quill;
 import 'package:get/get.dart';
+import 'package:giveandtake/core/utils/job_description_policy.dart';
 import 'package:giveandtake/core/contracts/web/job_contract.dart';
 import 'package:giveandtake/core/utils/quill_html_converter.dart';
 import 'package:giveandtake/features/recruiter_account/data/models/get_category_response_model.dart';
@@ -167,10 +168,9 @@ class JobPostingController extends GetxController {
         return true;
 
       case 2: // Job Description
-        // Require at least some meaningful description
-        final plain = jobDescriptionPlain.value.trim();
-        if (plain.isEmpty || plain.length < 50) return false;
-        return true;
+        return JobDescriptionPolicy.validate(
+          jobDescriptionQuillController.document.toPlainText(),
+        ) == null;
 
       case 3: // Application Requirements
         // Optional step – always valid
@@ -227,7 +227,9 @@ class JobPostingController extends GetxController {
           break;
         case 2:
           _showValidationError(
-            'Job description exceeds 2000 characters. Please shorten it.',
+            JobDescriptionPolicy.validate(
+              jobDescriptionQuillController.document.toPlainText(),
+            ) ?? 'Please provide a job description.',
           );
           break;
         default:

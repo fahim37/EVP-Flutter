@@ -11,7 +11,7 @@ import '../../../../core/common/widgets/app_scaffold.dart';
 import '../../../../core/theme/app_colors.dart';
 
 const passwordRequirements = '''Passwords should be:\n
-A minimum of ’10 characters’
+A minimum of ${PasswordPolicy.minLength} characters
 A minimum of 1 number
 A minimum of 1 special character
 A minimum of 1 upper case character

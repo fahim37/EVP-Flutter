@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:giveandtake/core/utils/password_policy.dart';
 
 import '../../../profile_dasboard/controller/change_pass_controller.dart';
 
@@ -84,7 +85,7 @@ class CompanyChangePasswordScreen extends StatelessWidget {
                         child: Padding(
                           padding: EdgeInsets.only(left: 0),
                           child: Text(
-                            "Passphrase must be at least 10 characters and \n include one uppercase, one lowercase, one number, \n and one special character.",
+                            PasswordPolicy.requirementMessage,
                             style: TextStyle(
                               color: Color(0xFFB90000),
                               fontSize: 10,

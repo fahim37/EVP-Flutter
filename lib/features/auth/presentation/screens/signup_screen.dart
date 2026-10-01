@@ -547,7 +547,7 @@ class _SignupScreenState extends State<SignupScreen> {
                                     ),
                                   ),
 
-                              validator: Validators.password,
+                              validator: PasswordPolicy.validate,
                             );
                           },
                         ),

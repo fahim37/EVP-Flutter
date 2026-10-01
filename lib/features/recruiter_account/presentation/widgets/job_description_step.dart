@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:giveandtake/core/utils/job_description_policy.dart';
 import 'package:intl/intl.dart';
 import '../controller/job_posting_controller.dart';
 import '../controller/job_controller/job_posting_expiration_controller.dart';
@@ -42,8 +43,8 @@ class JobDescriptionStep extends StatelessWidget {
               Obx(() {
                 final charCount = controller.characterCount.value;
                 final wordCount = controller.wordCount.value;
-                const wordMin = 20;
-                const charMax = 2000;
+                const wordMin = JobDescriptionPolicy.minWords;
+                const charMax = JobDescriptionPolicy.maxCharacters;
 
                 final bool wordValid = wordCount >= wordMin;
                 final bool charValid = charCount <= charMax;
@@ -249,38 +250,6 @@ class JobDescriptionStep extends StatelessWidget {
                     ),
                     child: ElevatedButton(
                       onPressed: () {
-                        final wordCount = controller.wordCount.value;
-                        final charCount = controller.characterCount.value;
-
-                        const int wordMin = 20;
-                        const int charMax = 2000;
-
-                        // Check word count
-                        if (wordCount < wordMin) {
-                          Get.snackbar(
-                            "Incomplete Information",
-                            "Please provide a job description (at least 20 words).",
-                            snackPosition: SnackPosition.BOTTOM,
-                            backgroundColor: Colors.red.shade700,
-                            colorText: Colors.white,
-                            duration: const Duration(seconds: 4),
-                          );
-                          return;
-                        }
-
-                        // Check character limit
-                        if (charCount > charMax) {
-                          Get.snackbar(
-                            "Incomplete Information",
-                            "Job description exceeds 2000 characters. Please shorten it.",
-                            snackPosition: SnackPosition.BOTTOM,
-                            backgroundColor: Colors.red.shade700,
-                            colorText: Colors.white,
-                            duration: const Duration(seconds: 4),
-                          );
-                          return;
-                        }
-
                         // All validations passed → go to next step
                         controller.nextStep();
                       },

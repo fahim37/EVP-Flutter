@@ -17,4 +17,8 @@ class PasswordPolicy {
         RegExp(r'\d').hasMatch(password) &&
         RegExp(r'''[!@#$%^&*()_+\-=\[\]{};:'"\\|,.<>/?~]''').hasMatch(password);
   }
+
+  static String? validate(String? password) {
+    return password != null && isValid(password) ? null : requirementMessage;
+  }
 }

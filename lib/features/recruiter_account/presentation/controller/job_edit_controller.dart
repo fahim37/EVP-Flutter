@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:giveandtake/core/contracts/web/job_contract.dart';
 import 'package:giveandtake/core/utils/quill_html_converter.dart';
+import 'package:giveandtake/core/utils/job_description_policy.dart';
 import 'package:giveandtake/features/recruiter_account/data/models/get_single_job_response_model.dart'
     hide ApplicationRequirement, CustomQuestion;
 import 'package:giveandtake/features/recruiter_account/data/models/job_update_request_model.dart';
@@ -277,6 +278,20 @@ class JobEditController extends GetxController {
 
   Future<void> saveJob() async {
     if (job.value == null) return;
+
+    final descriptionError = JobDescriptionPolicy.validate(
+      jobDescriptionQuillController.document.toPlainText(),
+    );
+    if (descriptionError != null) {
+      Get.snackbar(
+        'Validation Error',
+        descriptionError,
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
+      return;
+    }
 
     final vacancyCount = int.tryParse(vacancies.value.trim());
     if (vacancyCount == null ||
