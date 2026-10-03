@@ -9,6 +9,14 @@ void main() {
     expect(PasswordPolicy.isValid('Abcdefghi1!'), isTrue);
   });
 
+  test('accepts eighteen characters and rejects nineteen', () {
+    expect(PasswordPolicy.maxLength, 18);
+    expect(PasswordPolicy.isValid('Abcdefghijklmnop1!'), isTrue);
+    expect(PasswordPolicy.isValid('Abcdefghijklmnopq1!'), isFalse);
+    expect(PasswordPolicy.validate('Abcdefghijklmnopq1!'),
+        PasswordPolicy.requirementMessage);
+  });
+
   test('preserves all character requirements', () {
     for (final password in ['abcdefgh1!', 'ABCDEFGH1!', 'Abcdefghi!', 'Abcdefghi1']) {
       expect(PasswordPolicy.isValid(password), isFalse);

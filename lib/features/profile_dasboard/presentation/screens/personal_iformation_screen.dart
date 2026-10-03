@@ -1,3 +1,5 @@
+import 'package:giveandtake/core/utils/password_policy.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:giveandtake/features/profile_dasboard/presentation/screens/edit_personal_information_screen.dart';
@@ -276,6 +278,9 @@ class PersonalInfoScreen extends StatelessWidget {
                     const SizedBox(height: 8),
                     TextFormField(
                       controller: passwordCtrl,
+                      inputFormatters: [
+                        LengthLimitingTextInputFormatter(PasswordPolicy.maxLength),
+                      ],
                       obscureText: true,
                       decoration: InputDecoration(
                         hintText: 'Enter your password',
@@ -441,6 +446,9 @@ class PersonalInfoScreen extends StatelessWidget {
                     const SizedBox(height: 8),
                     TextFormField(
                       controller: passwordCtrl,
+                      inputFormatters: [
+                        LengthLimitingTextInputFormatter(PasswordPolicy.maxLength),
+                      ],
                       obscureText: true,
                       decoration: InputDecoration(
                         hintText: 'Enter your password',

@@ -1,3 +1,5 @@
+import 'package:giveandtake/core/utils/password_policy.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutx_core/flutx_core.dart';
@@ -163,6 +165,9 @@ class _LoginScreenState extends State<LoginScreen>
                             return TextFormField(
                               controller: _passwordController,
                               focusNode: _passwordFocus,
+                              inputFormatters: [
+                                LengthLimitingTextInputFormatter(PasswordPolicy.maxLength),
+                              ],
                               obscureText: obscure,
                               textInputAction: TextInputAction.done,
                               style: TextStyle(color: AppColors.textGrey),

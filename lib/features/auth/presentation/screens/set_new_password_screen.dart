@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:giveandtake/core/common/constants/app_images.dart';
@@ -11,7 +12,7 @@ import '../../../../core/common/widgets/app_scaffold.dart';
 import '../../../../core/theme/app_colors.dart';
 
 const passwordRequirements = '''Passwords should be:\n
-A minimum of ${PasswordPolicy.minLength} characters
+Between ${PasswordPolicy.minLength} and ${PasswordPolicy.maxLength} characters
 A minimum of 1 number
 A minimum of 1 special character
 A minimum of 1 upper case character
@@ -132,6 +133,9 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
                           return TextFormField(
                             controller: _passwordTEController,
                             focusNode: _passwordFocus,
+                            inputFormatters: [
+                              LengthLimitingTextInputFormatter(PasswordPolicy.maxLength),
+                            ],
                             obscureText: obscure,
                             textInputAction: TextInputAction.next,
                             style: TextStyle(color: AppColors.textGrey),
@@ -164,6 +168,9 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
                           return TextFormField(
                             controller: _confirmPasswordTEController,
                             focusNode: _confirmPasswordFocus,
+                            inputFormatters: [
+                              LengthLimitingTextInputFormatter(PasswordPolicy.maxLength),
+                            ],
                             obscureText: obscure,
                             textInputAction: TextInputAction.done,
                             style: TextStyle(color: AppColors.textBlack),

@@ -2,7 +2,7 @@ import 'package:get/get.dart';
 
 class DescriptionController extends GetxController {
   var wordCount = 0.obs;
-  final int maxWords = 400;
+  final int maxWords = 200;
 
   int countWords(String text) {
     if (text.trim().isEmpty) return 0;

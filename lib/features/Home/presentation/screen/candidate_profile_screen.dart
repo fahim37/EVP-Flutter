@@ -1,3 +1,5 @@
+import 'package:giveandtake/core/utils/password_policy.dart';
+import 'package:flutter/services.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -354,6 +356,9 @@ class _CandidateProfileScreenState extends State<CandidateProfileScreen> {
                     const SizedBox(height: 8),
                     TextFormField(
                       controller: passwordCtrl,
+                      inputFormatters: [
+                        LengthLimitingTextInputFormatter(PasswordPolicy.maxLength),
+                      ],
                       obscureText: true,
                       decoration: _dialogInputDecoration(
                         hintText: 'Enter your password',
@@ -503,6 +508,9 @@ class _CandidateProfileScreenState extends State<CandidateProfileScreen> {
                     const SizedBox(height: 8),
                     TextFormField(
                       controller: passwordCtrl,
+                      inputFormatters: [
+                        LengthLimitingTextInputFormatter(PasswordPolicy.maxLength),
+                      ],
                       obscureText: true,
                       decoration: _dialogInputDecoration(
                         hintText: 'Enter your password',

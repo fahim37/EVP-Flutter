@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:giveandtake/core/utils/password_policy.dart';
@@ -200,6 +201,9 @@ class ChangePasswordScreen extends StatelessWidget {
           height: height,
           child: TextFormField(
             controller: controller,
+            inputFormatters: [
+              LengthLimitingTextInputFormatter(PasswordPolicy.maxLength),
+            ],
             obscureText: isObscure.value,
             obscuringCharacter: "*",
             onChanged: onChanged,

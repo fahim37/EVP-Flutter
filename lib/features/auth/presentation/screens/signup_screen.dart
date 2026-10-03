@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutx_core/core/validation/validators.dart';
@@ -429,7 +430,7 @@ class _SignupScreenState extends State<SignupScreen> {
                         //   validator: Validators.phone,
                         //   autofillHints: const [AutofillHints.email],
                         // ),
-                   
+
 
                         //*<-------------Date of Birth--------------->*//
                         // Text(
@@ -502,7 +503,7 @@ class _SignupScreenState extends State<SignupScreen> {
                         //     }
                         //   },
                         // ),
-                     
+
 
                         //* <-----------------Password----------------->*//
                         Text(
@@ -520,6 +521,9 @@ class _SignupScreenState extends State<SignupScreen> {
                             return TextFormField(
                               controller: _passwordTEController,
                               focusNode: _passwordFocus,
+                              inputFormatters: [
+                                LengthLimitingTextInputFormatter(PasswordPolicy.maxLength),
+                              ],
                               obscureText: obscure,
                               textInputAction: TextInputAction.next,
                               style: TextStyle(color: AppColors.textBlack),
@@ -568,6 +572,9 @@ class _SignupScreenState extends State<SignupScreen> {
                             return TextFormField(
                               controller: _confirmPasswordTEController,
                               focusNode: _confirmPasswordFocus,
+                              inputFormatters: [
+                                LengthLimitingTextInputFormatter(PasswordPolicy.maxLength),
+                              ],
                               obscureText: obscure,
                               textInputAction: TextInputAction.done,
                               style: TextStyle(color: AppColors.textBlack),

@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:flutx_core/flutx_core.dart';
 import 'package:get/get.dart';
@@ -225,6 +226,9 @@ class _ChangePasswordScreenState extends State<ChangePassword> {
           height: height,
           child: TextFormField(
             controller: controller,
+            inputFormatters: [
+              LengthLimitingTextInputFormatter(PasswordPolicy.maxLength),
+            ],
             obscureText: isObscure.value,
             obscuringCharacter: "*",
             onChanged: onChanged,
