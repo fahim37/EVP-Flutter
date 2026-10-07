@@ -1028,3 +1028,4 @@ String _getSocialIcon(String? label) {
       return 'assets/icons/link.png';
   }
 }
+
