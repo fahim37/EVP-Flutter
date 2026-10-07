@@ -1,0 +1,2 @@
+# CocoaPods compares these files byte-for-byte during Xcode builds.
+ios/Podfile.lock text eol=lf
