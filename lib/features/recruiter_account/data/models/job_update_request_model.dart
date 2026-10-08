@@ -1,5 +1,3 @@
-import 'package:giveandtake/core/contracts/web/job_contract.dart';
-
 class UpdateJobRequest {
   UpdateJobRequest({
     this.applicationRequirement,
@@ -16,6 +14,7 @@ class UpdateJobRequest {
     this.experience,
     this.expiryDate,
     this.expirationDateDays,
+    this.extendExpiry,
     this.jobApprove,
     this.jobCategoryId,
     this.location,
@@ -52,6 +51,7 @@ class UpdateJobRequest {
   String? experience;
   String? expiryDate;
   String? expirationDateDays;
+  bool? extendExpiry;
   String? jobApprove;
   String? jobCategoryId;
   String? location;
@@ -81,7 +81,7 @@ class UpdateJobRequest {
                 (x) => ApplicationRequirement.fromJson(x),
               ),
             )
-          : [],
+          : null,
       arcrivedJob: json['arcrivedJob'],
       website_Url: json['website_Url'] ?? json['companyUrl'],
       careerStage: json['career_Stage'],
@@ -91,15 +91,16 @@ class UpdateJobRequest {
           ? List<CustomQuestion>.from(
               json['customQuestion'].map((x) => CustomQuestion.fromJson(x)),
             )
-          : [],
+          : null,
       deadline: json['deadline'],
       description: json['description'],
       department: json['department'],
-      educationExperience: json['educationExperience'] ?? [],
+      educationExperience: json['educationExperience'],
       employementType: json['employement_Type'],
       experience: json['experience'],
       expiryDate: json['expiryDate'],
       expirationDateDays: json['expirationDate']?.toString(),
+      extendExpiry: json['extendExpiry'],
       jobApprove: json['jobApprove'],
       jobCategoryId: json['jobCategoryId'],
       location: json['location'],
@@ -126,81 +127,45 @@ class UpdateJobRequest {
     );
   }
 
-  Map<String, dynamic> toJson() {
-    final payload = JobPayloadBuilder.build(
-      JobContractInput(
-        userId: userId ?? '',
-        companyId: companyId,
-        title: title ?? '',
-        description: description ?? '',
-        location: location ?? '',
-        vacancy: vacancy ?? 1,
-        experience: experience ?? '',
-        jobCategoryId: jobCategoryId ?? '',
-        name: name ?? '',
-        role: role ?? '',
-        compensation: compensation ?? '',
-        employementType: employementType ?? '',
-        publishDate: publishDate ?? createdAt ?? DateTime.now().toIso8601String(),
-        careerStage: careerStage ?? '',
-        locationType: locationType ?? '',
-        expirationDateDays:
-            expirationDateDays ?? _deriveExpirationDateDays(publishDate, expiryDate),
-        applicationRequirement: (applicationRequirement ?? <ApplicationRequirement>[])
-            .map(
-              (item) => JobRequirementInput(
-                requirement: item.requirement ?? '',
-                status: item.status ?? '',
-              ),
-            )
-            .toList(),
-        customQuestion: (customQuestion ?? <CustomQuestion>[])
-            .map((item) => JobQuestionInput(question: item.question ?? ''))
-            .toList(),
-        status: status ?? 'active',
-        archivedJob: arcrivedJob ?? false,
-        websiteUrl: website_Url,
-        salaryRange: salaryRange,
-        shift: shift,
-        responsibilities: responsibilities ?? const <String>[],
-        educationExperience: educationExperience
-                ?.map((item) => item.toString())
-                .toList() ??
-            const <String>[],
-        benefits: benefits ?? const <String>[],
-      ),
-    );
-
-    payload['_id'] = id;
-    payload['createdAt'] = createdAt;
-    payload['updatedAt'] = updatedAt;
-    payload['jobApprove'] = jobApprove;
-    payload['recruiterId'] = recruiterId;
-
-    if (applicationRequirement != null) {
-      payload['applicationRequirement'] = applicationRequirement!
+  // PATCH requests preserve all omitted fields, including dates and approval.
+  Map<String, dynamic> toJson() => {
+    if (userId != null) 'userId': userId,
+    if (title != null) 'title': title,
+    if (description != null) 'description': description,
+    if (location != null) 'location': location,
+    if (vacancy != null) 'vacancy': vacancy,
+    if (experience != null) 'experience': experience,
+    if (jobCategoryId != null && jobCategoryId!.isNotEmpty)
+      'jobCategoryId': jobCategoryId,
+    if (name != null) 'name': name,
+    if (role != null) 'role': role,
+    if (compensation != null) 'compensation': compensation,
+    if (employementType != null && employementType!.isNotEmpty)
+      'employement_Type': employementType,
+    if (careerStage != null && careerStage!.isNotEmpty)
+      'career_Stage': careerStage,
+    if (locationType != null && locationType!.isNotEmpty)
+      'location_Type': locationType,
+    if (website_Url != null) 'website_Url': website_Url,
+    if (salaryRange != null) 'salaryRange': salaryRange,
+    if (shift != null) 'shift': shift,
+    if (status != null) 'status': status,
+    if (arcrivedJob != null) 'arcrivedJob': arcrivedJob,
+    if (publishDate != null) 'publishDate': publishDate,
+    if (deadline != null) 'deadline': deadline,
+    if (expiryDate != null) 'expiryDate': expiryDate,
+    if (expirationDateDays != null) 'expirationDate': expirationDateDays,
+    if (extendExpiry != null) 'extendExpiry': extendExpiry,
+    if (applicationRequirement != null)
+      'applicationRequirement': applicationRequirement!
           .map((item) => item.toJson())
-          .toList();
-    }
-    if (customQuestion != null) {
-      payload['customQuestion'] = customQuestion!.map((item) => item.toJson()).toList();
-    }
-
-    return payload;
-  }
-
-  static String _deriveExpirationDateDays(String? publishDate, String? expiryDate) {
-    final publish = DateTime.tryParse(publishDate ?? '');
-    final expiry = DateTime.tryParse(expiryDate ?? '');
-    if (publish == null || expiry == null) {
-      return '30';
-    }
-    final difference = expiry.difference(publish).inDays;
-    if (difference <= 0) {
-      return '30';
-    }
-    return difference.toString();
-  }
+          .toList(),
+    if (customQuestion != null)
+      'customQuestion': customQuestion!.map((item) => item.toJson()).toList(),
+    if (responsibilities != null) 'responsibilities': responsibilities,
+    if (educationExperience != null) 'educationExperience': educationExperience,
+    if (benefits != null) 'benefits': benefits,
+  };
 }
 
 class ApplicationRequirement {
@@ -219,10 +184,10 @@ class ApplicationRequirement {
   }
 
   Map<String, dynamic> toJson() => {
-        'requirement': requirement,
-        'status': status,
-        if (id != null) '_id': id,
-      };
+    'requirement': requirement,
+    'status': status,
+    if (id != null) '_id': id,
+  };
 }
 
 class CustomQuestion {
@@ -232,14 +197,11 @@ class CustomQuestion {
   String? id;
 
   factory CustomQuestion.fromJson(Map<String, dynamic> json) {
-    return CustomQuestion(
-      question: json['question'],
-      id: json['_id'],
-    );
+    return CustomQuestion(question: json['question'], id: json['_id']);
   }
 
   Map<String, dynamic> toJson() => {
-        'question': question,
-        if (id != null) '_id': id,
-      };
+    'question': question,
+    if (id != null) '_id': id,
+  };
 }

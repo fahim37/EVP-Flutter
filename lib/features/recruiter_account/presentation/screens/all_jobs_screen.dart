@@ -100,7 +100,7 @@ class _AllJobsScreenState extends State<AllJobsScreen> {
 
                   const SizedBox(height: 6),
 
-                  _infoRow("Status", job.status),
+                  _infoRow("Status", job.derivedStatus.isNotEmpty ? job.derivedStatus : job.status),
                   _infoRow("Ordered", formatDate(job.createdAt)),
                   _infoRow("Published", formatDate(job.publishDate)),
                   _infoRow("Expiry", formatDate(job.deadline)),

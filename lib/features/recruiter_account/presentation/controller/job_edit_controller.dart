@@ -2,7 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_quill/flutter_quill.dart' as quill;
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
+import 'dart:convert';
 import 'package:giveandtake/core/contracts/web/job_contract.dart';
 import 'package:giveandtake/core/utils/quill_html_converter.dart';
 import 'package:giveandtake/core/utils/job_description_policy.dart';
@@ -59,7 +59,10 @@ class JobEditController extends GetxController {
     super.onClose();
   }
 
+  var isSaving = false.obs;
   var publishNow = true.obs;
+  bool _scheduleChanged = false;
+  Map<String, dynamic> _initialEditValues = {};
   Rx<DateTime?> selectedPublishDate = Rx<DateTime?>(null);
 
   // Roles list based on selected category
@@ -100,8 +103,6 @@ class JobEditController extends GetxController {
     locationTypeController = Get.find<LocationTypeController>();
     careerStageController = Get.find<CareerStageController>();
 
-    ever(recruiterController.singleJob, (_) => _populateFromJob());
-
     jobDescriptionQuillController.addListener(() {
       jobDescriptionHtml.value = QuillHtmlConverter.documentToHtml(
         jobDescriptionQuillController.document,
@@ -112,10 +113,11 @@ class JobEditController extends GetxController {
   Future<void> fetchJob(String jobId) async {
     isLoading(true);
     await recruiterController.getSingleJob(jobId);
+    await _populateFromJob();
     isLoading(false);
   }
 
-  void _populateFromJob() async {
+  Future<void> _populateFromJob() async {
     final j = recruiterController.singleJob.value;
     if (j == null) return;
 
@@ -128,8 +130,9 @@ class JobEditController extends GetxController {
     compensation.value = j.compensation ?? '';
     final descriptionHtml = j.description ?? '';
     jobDescriptionHtml.value = descriptionHtml;
-    jobDescriptionQuillController.document =
-        QuillHtmlConverter.htmlToDocument(descriptionHtml);
+    jobDescriptionQuillController.document = QuillHtmlConverter.htmlToDocument(
+      descriptionHtml,
+    );
     companyWebsite.value = j.website_Url ?? '';
 
     // === LOCATION: Use LocationController as source of truth ===
@@ -199,6 +202,8 @@ class JobEditController extends GetxController {
         j.publishDate == null || j.publishDate!.isBefore(DateTime.now());
     selectedPublishDate.value = j.publishDate;
 
+    _scheduleChanged = false;
+
     // Requirements
     resumeVisible.value = false;
     visaVisible.value = false;
@@ -217,6 +222,7 @@ class JobEditController extends GetxController {
         .map((q) => q.question ?? '')
         .where((q) => q.isNotEmpty)
         .toList();
+    _initialEditValues = _buildEditRequest().toJson();
   }
 
   void _updateRolesForCategory(String categoryName) {
@@ -226,7 +232,11 @@ class JobEditController extends GetxController {
     roles.assignAll(cat?.role ?? []);
   }
 
-  void toggleEditMode() => isEditMode(!isEditMode.value);
+  void toggleEditMode() {
+    if (isSaving.value) return;
+    if (isEditMode.value) _populateFromJob();
+    isEditMode(!isEditMode.value);
+  }
 
   void removeRequirement(String key) {
     if (key == 'resume') {
@@ -238,13 +248,17 @@ class JobEditController extends GetxController {
 
   void togglePublishNow(bool value) {
     publishNow.value = value;
-    if (!value && selectedPublishDate.value == null) {
+    _scheduleChanged = true;
+    if (!value &&
+        (selectedPublishDate.value == null ||
+            selectedPublishDate.value!.isBefore(DateTime.now()))) {
       selectedPublishDate.value = DateTime.now().add(const Duration(days: 1));
     }
   }
 
   void updateSelectedPublishDate(DateTime date) {
     selectedPublishDate.value = date;
+    _scheduleChanged = true;
   }
 
   DateTime get safeInitialDate {
@@ -269,7 +283,7 @@ class JobEditController extends GetxController {
     final selected = recruiterController.category.firstWhereOrNull(
       (category) => category.name == selectedCategory.value,
     );
-    final resolvedId = selected?.id?.trim();
+    final resolvedId = selected?.id.trim();
     if (resolvedId != null && resolvedId.isNotEmpty) {
       return resolvedId;
     }
@@ -277,11 +291,18 @@ class JobEditController extends GetxController {
   }
 
   Future<void> saveJob() async {
-    if (job.value == null) return;
+    if (job.value == null || isSaving.value) return;
 
-    final descriptionError = JobDescriptionPolicy.validate(
-      jobDescriptionQuillController.document.toPlainText(),
-    );
+    final descriptionChanged =
+        QuillHtmlConverter.documentToHtml(
+          jobDescriptionQuillController.document,
+        ) !=
+        _initialEditValues['description'];
+    final descriptionError = descriptionChanged
+        ? JobDescriptionPolicy.validate(
+            jobDescriptionQuillController.document.toPlainText(),
+          )
+        : null;
     if (descriptionError != null) {
       Get.snackbar(
         'Validation Error',
@@ -307,10 +328,45 @@ class JobEditController extends GetxController {
       return;
     }
 
+    final changes = _buildEditRequest().toJson();
+    changes.removeWhere(
+      (key, value) =>
+          key != 'userId' &&
+          jsonEncode(value) == jsonEncode(_initialEditValues[key]),
+    );
+    if (changes.keys.every((key) => key == 'userId')) {
+      Get.snackbar('No changes', 'No changes to save.');
+      return;
+    }
+    if (_scheduleChanged &&
+        !publishNow.value &&
+        (selectedPublishDate.value == null ||
+            !selectedPublishDate.value!.isAfter(DateTime.now()))) {
+      Get.snackbar('Invalid date', 'Choose a future publication date.');
+      return;
+    }
+    isSaving.value = true;
+    try {
+      final saved = await recruiterController.updateSingleJob(
+        request: UpdateJobRequest.fromJson(changes),
+        jobId: job.value!.id!,
+        closeOnSuccess: false,
+      );
+      if (saved) {
+        isEditMode.value = false;
+        await fetchJob(job.value!.id!);
+        await recruiterController.getJob();
+      }
+    } finally {
+      isSaving.value = false;
+    }
+  }
+
+  UpdateJobRequest _buildEditRequest() {
     final loc = Get.find<LocationController>();
     final jobCategoryId = _resolveSelectedCategoryId();
 
-    final updatedJob = UpdateJobRequest(
+    return UpdateJobRequest(
       id: job.value!.id!,
       userId: job.value?.user?.id,
       title: jobTitle.value.trim(),
@@ -343,32 +399,49 @@ class JobEditController extends GetxController {
       jobCategoryId: jobCategoryId,
       name: selectedCategory.value,
       role: selectedRole.value,
-      publishDate: publishNow.value
-          ? (job.value!.publishDate?.toIso8601String() ??
-                DateTime.now().toUtc().toIso8601String())
-          : selectedPublishDate.value != null
-          ? DateFormat('yyyy-MM-dd').format(selectedPublishDate.value!)
-          : null,
+      publishDate: !_scheduleChanged
+          ? null
+          : publishNow.value
+          ? DateTime.now().toUtc().toIso8601String()
+          : selectedPublishDate.value?.toUtc().toIso8601String(),
       applicationRequirement: applicationRequirement,
       customQuestion: customQuestionsList,
-      createdAt: job.value!.createdAt?.toIso8601String(),
-      expiryDate: job.value!.expiryDate?.toIso8601String(),
-      deadline: job.value!.deadline?.toIso8601String(),
-      salaryRange: job.value!.salaryRange ?? '',
     );
+  }
 
-    await recruiterController.updateSingleJob(
-      request: updatedJob,
-      jobId: job.value!.id!,
-    );
-
-    isEditMode.value = false;
+  Future<void> extendExpiry(DateTime date) async {
+    final current = job.value;
+    if (current == null || isSaving.value) return;
+    final deadline = DateTime(date.year, date.month, date.day, 23, 59, 59, 999);
+    final previous = current.deadline ?? current.expiryDate;
+    if (!deadline.isAfter(DateTime.now()) ||
+        (previous != null && !deadline.isAfter(previous))) {
+      Get.snackbar(
+        'Invalid expiry',
+        'Choose a future date later than the current expiry.',
+      );
+      return;
+    }
+    isSaving.value = true;
+    try {
+      final saved = await recruiterController.updateSingleJob(
+        request: UpdateJobRequest(
+          userId: current.user?.id,
+          deadline: deadline.toUtc().toIso8601String(),
+          extendExpiry: true,
+        ),
+        jobId: current.id!,
+        closeOnSuccess: false,
+      );
+      if (saved) {
+        await fetchJob(current.id!);
+        await recruiterController.getJob();
+      }
+    } finally {
+      isSaving.value = false;
+    }
   }
 }
-
-
-
-
 
 // // features/recruiter_account/presentation/controller/job_edit_controller.dart
 // import 'package:get/get.dart';

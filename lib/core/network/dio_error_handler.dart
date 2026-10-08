@@ -9,6 +9,15 @@ String dioErrorToUserMessage(DioException error) {
     try {
       final responseData = error.response?.data;
       if (responseData is Map) {
+        final sources = responseData['errorSources'];
+        if (sources is List) {
+          final details = sources
+              .whereType<Map>()
+              .map((source) => source['message']?.toString() ?? '')
+              .where((message) => message.isNotEmpty)
+              .join('\n');
+          if (details.isNotEmpty) return details;
+        }
         if (responseData.containsKey('message')) {
           return responseData['message'] as String;
         }

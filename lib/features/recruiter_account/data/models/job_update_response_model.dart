@@ -63,7 +63,7 @@ class JobUpdateResponseModel {
           ? (json['customQuestion'] as List)
           .map((e) => CustomQuestion.fromJson(e))
           .toList()
-          : [], website_Url: json['website_Url'],
+          : [], website_Url: json['website_Url'] ?? '',
     );
   }
 }

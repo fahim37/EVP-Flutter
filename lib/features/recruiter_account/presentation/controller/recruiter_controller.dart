@@ -279,9 +279,10 @@ class RecruiterController extends BaseController {
     );
   }
 
-  Future<void> updateSingleJob({
+  Future<bool> updateSingleJob({
     required UpdateJobRequest request,
     required String jobId,
+    bool closeOnSuccess = true,
   }) async {
     setLoading(true);
     setError("");
@@ -291,11 +292,13 @@ class RecruiterController extends BaseController {
     print("FULL JSON BEING SENT → ${request.toJson()}");
     final result = await _recruiterRepo.singleJobUpdate(request, jobId);
 
-    result.fold(
+    return result.fold(
       (fail) {
         setError(fail.message);
         DPrint.log("Update job failed: ${fail.message}");
         setLoading(false);
+        Get.snackbar('Unable to save job', fail.message);
+        return false;
       },
       (success) {
         DPrint.log("Update job success: ${success.message}");
@@ -303,8 +306,13 @@ class RecruiterController extends BaseController {
         DPrint.log(success.data.website_Url);
         DPrint.log("FULL JSON BEING SENT → ${request.toJson()}");
 
-        Get.back();
+        if (closeOnSuccess) Get.back();
         setLoading(false);
+        Get.snackbar(
+          'Pending approval',
+          'Changes saved. Admin will review the job.',
+        );
+        return true;
       },
     );
   }

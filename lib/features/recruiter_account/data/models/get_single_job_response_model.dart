@@ -18,6 +18,7 @@ class GetSingleJobResponseModel {
   String? experience;
   DateTime? deadline;
   String? status;
+  String? displayStatus;
   String? jobCategoryId;
   String? name;
   String? role;
@@ -57,6 +58,7 @@ class GetSingleJobResponseModel {
     this.experience,
     this.deadline,
     this.status,
+    this.displayStatus,
     this.jobCategoryId,
     this.name,
     this.role,
@@ -98,6 +100,7 @@ class GetSingleJobResponseModel {
       experience: json['experience'],
       deadline: json['deadline'] != null ? DateTime.parse(json['deadline']) : null,
       status: json['status'],
+      displayStatus: json['displayStatus'],
       jobCategoryId: json['jobCategoryId'],
       name: json['name'],
       role: json['role'],

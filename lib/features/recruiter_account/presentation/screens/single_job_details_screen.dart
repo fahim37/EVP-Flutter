@@ -117,6 +117,54 @@ class _JobDetailEditScreenState extends State<JobDetailEditScreen> {
             children: [
               // ====== VIEW MODE ======
               if (!controller.isEditMode.value) ...[
+                title("Status"),
+                readonlyValue(
+                  job.displayStatus == 'pending'
+                      ? 'Pending approval'
+                      : job.displayStatus ?? job.status,
+                ),
+                title("Expiry Date"),
+                readonlyValue(
+                  (job.deadline ?? job.expiryDate) == null
+                      ? 'Not set'
+                      : DateFormat(
+                          'dd MMMM yyyy',
+                        ).format((job.deadline ?? job.expiryDate)!.toLocal()),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  child: ElevatedButton(
+                    onPressed: controller.isSaving.value
+                        ? null
+                        : () async {
+                            final now = DateTime.now();
+                            final today = DateTime(
+                              now.year,
+                              now.month,
+                              now.day,
+                            );
+                            final expiry = (job.deadline ?? job.expiryDate)
+                                ?.toLocal();
+                            final next = expiry != null && expiry.isAfter(today)
+                                ? expiry.add(const Duration(days: 1))
+                                : today.add(const Duration(days: 1));
+                            final date = await showDatePicker(
+                              context: context,
+                              initialDate: next,
+                              firstDate: today,
+                              lastDate: DateTime(next.year + 5, 12, 31),
+                            );
+                            if (date != null) {
+                              await controller.extendExpiry(date);
+                            }
+                          },
+                    child: Text(
+                      controller.isSaving.value
+                          ? 'Saving...'
+                          : 'Extend expiry for approval',
+                    ),
+                  ),
+                ),
                 title("Job Title"),
                 readonlyValue(job.title),
                 title("Category"),
@@ -370,7 +418,7 @@ class _JobDetailEditScreenState extends State<JobDetailEditScreen> {
                 // Job Description Editor
                 const Text(
                   "Job Description",
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 6),
                 JobDescriptionEditor(
@@ -561,9 +609,9 @@ class _JobDetailEditScreenState extends State<JobDetailEditScreen> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     ElevatedButton(
-                      onPressed: () {
-                        controller.isEditMode(false);
-                      },
+                      onPressed: controller.isSaving.value
+                          ? null
+                          : controller.toggleEditMode,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF2B7FD0),
                         minimumSize: const Size(160, 48),
@@ -582,7 +630,9 @@ class _JobDetailEditScreenState extends State<JobDetailEditScreen> {
                     ),
                     SizedBox(width: 30),
                     ElevatedButton(
-                      onPressed: controller.saveJob,
+                      onPressed: controller.isSaving.value
+                          ? null
+                          : controller.saveJob,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF2B7FD0),
                         minimumSize: const Size(160, 48),
