@@ -1,15 +1,15 @@
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
-import '../../../../core/network/network_result.dart';
 import '../../../../core/network/services/auth_storage_service.dart';
-import '../../data/models/job_listing_response_model.dart';
 import '../../data/models/job_model.dart';
 import '../../domain/usecases/get_jobs_usecase.dart';
 
 class AllJobsController extends GetxController {
   final GetJobsUseCase _getJobsUseCase;
+  final AuthStorageService _authStorageService;
 
-  AllJobsController(this._getJobsUseCase);
+  AllJobsController(this._getJobsUseCase, {AuthStorageService? authStorageService})
+    : _authStorageService = authStorageService ?? Get.find<AuthStorageService>();
 
   // State
   var isLoading = false.obs;
@@ -35,10 +35,16 @@ class AllJobsController extends GetxController {
   final searchController = TextEditingController();
   var searchText = ''.obs;
   Worker? _debounceWorker;
+  Worker? _sessionWorker;
+  int _roleRequest = 0;
 
   @override
   void onInit() {
     super.onInit();
+    _sessionWorker = ever(
+      _authStorageService.sessionRevision,
+      (_) => refreshRole(),
+    );
     _loadRole();
     // Debounce search input
     _debounceWorker = debounce(searchText, (callback) {
@@ -51,19 +57,29 @@ class AllJobsController extends GetxController {
   }
 
   Future<void> _loadRole() async {
-    role.value = (await AuthStorageService().getUserRole())
-        ?.trim()
-        .toLowerCase();
+    final request = ++_roleRequest;
+    final token = await _authStorageService.getAccessToken();
+    final storedRole = token == null || token.isEmpty
+        ? null
+        : await _authStorageService.getUserRole();
+    if (!isClosed && request == _roleRequest) {
+      role.value = storedRole?.trim().toLowerCase();
+    }
   }
+
+  Future<void> refreshRole() => _loadRole();
 
   @override
   void onClose() {
     _debounceWorker?.dispose();
+    _sessionWorker?.dispose();
+    _roleRequest++;
     searchController.dispose();
     super.onClose();
   }
 
   Future<void> fetchJobs({bool isRefresh = false}) async {
+    if (isRefresh) await refreshRole();
     if (isRefresh) {
       currentPage.value = 1;
       jobList.clear();

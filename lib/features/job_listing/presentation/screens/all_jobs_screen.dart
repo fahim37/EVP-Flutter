@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:giveandtake/core/network/api_client.dart';
-import 'package:giveandtake/core/theme/app_colors.dart';
 import 'package:giveandtake/features/company/presentation/screen/public_view_seach_screen.dart';
 
-import '../../../Home/presentation/screen/home_screen.dart';
 import '../../data/repo/job_listing_repository_impl.dart';
 import '../../domain/repo/job_listing_repository.dart';
 import '../../domain/usecases/get_jobs_usecase.dart';
@@ -249,6 +247,9 @@ class AllJobsScreen extends GetView<AllJobsController> {
                 }
 
                 final canApply = controller.canApply;
+                final isCandidate = controller.isCandidate;
+                final appliedJobIds = appliedJobStatus.appliedJobIds.toSet();
+                final isApplyStatusLoading = appliedJobStatus.isLoading.value;
                 return SliverList(
                   delegate: SliverChildBuilderDelegate((context, index) {
                     final job = controller.jobList[index];
@@ -256,11 +257,11 @@ class AllJobsScreen extends GetView<AllJobsController> {
                     return JobCard(
                       key: ValueKey(job.id),
                       jobId: job.id,
-                      showJobFit: controller.isCandidate,
+                      showJobFit: isCandidate,
                       canApply: canApply,
-                      isApplied: appliedJobStatus.isApplied(job.id),
+                      isApplied: isCandidate && appliedJobIds.contains(job.id),
                       isApplyStatusLoading:
-                          canApply && appliedJobStatus.isLoading.value,
+                          isCandidate && isApplyStatusLoading,
                       title: job.title,
                       company:
                           jobData['company']?.toString() ?? "Unknown Company",
@@ -292,7 +293,7 @@ class AllJobsScreen extends GetView<AllJobsController> {
                       onTap: () {
                         Get.to(() => JobDetailsScreen(jobData: jobData));
                       },
-                      onEasyApply: appliedJobStatus.isApplied(job.id)
+                      onEasyApply: isCandidate && appliedJobIds.contains(job.id)
                           ? null
                           : () {
                               // Initialize JobDetailsController

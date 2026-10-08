@@ -6,17 +6,30 @@ import 'package:giveandtake/core/network/services/auth_storage_service.dart';
 import 'package:giveandtake/features/elevator/presentation/screens/elevator_resume_screen.dart';
 import 'package:giveandtake/features/job_listing/presentation/screens/job_application_screen.dart';
 import 'package:flutter/material.dart';
+import '../../../auth/presentation/screens/login_screen.dart';
 
 class JobDetailsController extends GetxController {
   final AuthStorageService _authStorageService = Get.find<AuthStorageService>();
   final isLoading = false.obs;
 
   Future<void> checkResumeAndApply(Map<String, dynamic> jobData) async {
+    if (isLoading.value) return;
     isLoading.value = true;
     try {
       final token = await _authStorageService.getAccessToken();
       if (token == null || token.isEmpty) {
-        Get.snackbar('Error', 'You must be logged in to apply.');
+        Get.to(() => const LoginScreen());
+        return;
+      }
+
+      final role = (await _authStorageService.getUserRole())
+          ?.trim()
+          .toLowerCase();
+      if (role != 'candidate') {
+        Get.snackbar(
+          'Candidate account required',
+          'Please log in as a candidate to apply.',
+        );
         return;
       }
 

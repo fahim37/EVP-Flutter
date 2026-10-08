@@ -2,6 +2,7 @@
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutx_core/flutx_core.dart';
+import 'package:get/get.dart';
 
 import '../constants/key_constants.dart';
 
@@ -13,6 +14,9 @@ class AuthStorageService {
 
   bool _isAuthenticated = false;
   bool get isAuthenticated => _isAuthenticated;
+
+  // Notify consumers only after the stored session has been updated.
+  final sessionRevision = 0.obs;
 
   // Store all auth data (tokens + user ID + role)
   Future<void> storeAuthData({
@@ -28,6 +32,8 @@ class AuthStorageService {
       _secureStorage.write(key: KeyConstants.userId, value: userId),
       _secureStorage.write(key: KeyConstants.role, value: userRole),
     ]);
+    _isAuthenticated = accessToken.isNotEmpty;
+    sessionRevision.value++;
   }
 
   // Store just access token
@@ -48,6 +54,7 @@ class AuthStorageService {
   // Store just user role
   Future<void> storeUserRole(String userRole) async {
     await _secureStorage.write(key: KeyConstants.role, value: userRole);
+    sessionRevision.value++;
   }
 
   // Get access token
@@ -109,6 +116,7 @@ class AuthStorageService {
       _secureStorage.delete(key: KeyConstants.userData),
     ]);
     _isAuthenticated = false;
+    sessionRevision.value++;
   }
 
   // Check if user ID exists
