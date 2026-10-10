@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import 'job_fit_panel.dart';
+import 'job_availability_builder.dart';
+import '../../domain/job_availability.dart';
 
 class JobCard extends StatelessWidget {
   final String jobId;
@@ -21,6 +23,7 @@ class JobCard extends StatelessWidget {
   final bool isApplied;
   final bool isApplyStatusLoading;
   final bool showJobFit;
+  final Map<String, dynamic>? availabilityData;
 
   const JobCard({
     super.key,
@@ -39,10 +42,18 @@ class JobCard extends StatelessWidget {
     this.isApplied = false,
     this.isApplyStatusLoading = false,
     this.showJobFit = false,
+    this.availabilityData,
   });
 
   @override
   Widget build(BuildContext context) {
+    return JobAvailabilityBuilder(
+      job: availabilityData ?? const {},
+      builder: _buildCard,
+    );
+  }
+
+  Widget _buildCard(BuildContext context, JobAvailability availability) {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       padding: const EdgeInsets.all(16),
@@ -115,7 +126,10 @@ class JobCard extends StatelessWidget {
                 children: [
                   if (canApply) ...[
                     OutlinedButton(
-                      onPressed: isApplied || isApplyStatusLoading
+                      onPressed:
+                          isApplied ||
+                              isApplyStatusLoading ||
+                              !availability.canApply
                           ? null
                           : onEasyApply,
                       style: OutlinedButton.styleFrom(
@@ -143,6 +157,8 @@ class JobCard extends StatelessWidget {
                       child: Text(
                         isApplied
                             ? "Applied"
+                            : !availability.canApply
+                            ? availability.closedButtonLabel
                             : isApplyStatusLoading
                             ? "Checking..."
                             : "Apply",

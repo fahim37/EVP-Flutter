@@ -5,6 +5,7 @@ import 'package:giveandtake/features/job_listing/presentation/controller/job_app
 import 'package:giveandtake/features/job_listing/presentation/widgets/custom_question_field.dart';
 import 'package:giveandtake/features/job_listing/presentation/widgets/resume_upload_section.dart';
 import 'package:giveandtake/features/job_listing/presentation/widgets/user_profile_header.dart';
+import '../widgets/job_availability_builder.dart';
 
 class JobApplicationScreen extends StatelessWidget {
   final Map<String, dynamic> jobData;
@@ -22,27 +23,7 @@ class JobApplicationScreen extends StatelessWidget {
     );
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      print('========== JOB APPLICATION SCREEN DATA ==========');
-      print('JobData: $jobData');
-      print('JobData _id: ${jobData['_id']}');
-      print('JobData id: ${jobData['id']}');
-      print('================================================');
-
-      // Store jobData in controller for use after successful submission
-      controller.jobData.value = jobData;
-
-      // Always fetch fresh job details to get latest custom questions
-      final jobId =
-          jobData['_id']?.toString() ?? jobData['id']?.toString() ?? '';
-      if (jobId.isNotEmpty) {
-        controller.fetchJobDetails(jobId);
-      }
-
-      // Fallback to passed data if available immediately (optional, but good for UI responsiveness before API returns)
-      final questions = jobData['customQuestion'] as List<dynamic>? ?? [];
-      if (controller.customQuestions.isEmpty && questions.isNotEmpty) {
-        controller.initQuestions(questions);
-      }
+      controller.initializeJob(jobData);
     });
 
     return Scaffold(
@@ -61,6 +42,38 @@ class JobApplicationScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Obx(() {
+              final data = controller.jobData.value;
+              final loadError = controller.jobLoadError.value;
+              final loading = controller.isLoadingJob.value;
+              return JobAvailabilityBuilder(
+                job: data,
+                builder: (context, availability) {
+                  final message = loadError ?? availability.message;
+                  if (message == null) return const SizedBox.shrink();
+                  return Container(
+                    width: double.infinity,
+                    color: Colors.amber.shade50,
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      children: [
+                        Text(message),
+                        if (loadError != null)
+                          TextButton(
+                            onPressed: loading
+                                ? null
+                                : () => controller.fetchJobDetails(
+                                    (jobData['_id'] ?? jobData['id'] ?? '')
+                                        .toString(),
+                                  ),
+                            child: const Text('Try again'),
+                          ),
+                      ],
+                    ),
+                  );
+                },
+              );
+            }),
             // User Profile Header
             Obx(
               () => UserProfileHeader(
@@ -221,43 +234,66 @@ class JobApplicationScreen extends StatelessWidget {
             const SizedBox(height: 24),
 
             // Submit Button
-            Obx(
-              () => SizedBox(
-                width: double.infinity,
-                height: 50,
-                child: ElevatedButton(
-                  onPressed: controller.isSubmittingApplication.value
-                      ? null
-                      : () {
-                          final jobId =
-                              jobData['_id']?.toString() ??
-                              jobData['id']?.toString() ??
-                              '';
-                          final resumeId = jobData['resumeId']?.toString();
-                          controller.submitApplication(
-                            jobId,
-                            resumeId: resumeId,
-                          );
-                        },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primaryBlue,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
+            Obx(() {
+              // Read observables here so GetX tracks them outside the child builder.
+              final data = controller.jobData.value;
+              final submitting = controller.isSubmittingApplication.value;
+              final verified = controller.hasVerifiedJob.value;
+              final loadingJob = controller.isLoadingJob.value;
+              return JobAvailabilityBuilder(
+                job: data,
+                builder: (context, availability) => SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed:
+                        submitting ||
+                            loadingJob ||
+                            !verified ||
+                            !availability.canApply
+                        ? null
+                        : () {
+                            final jobId =
+                                jobData['_id']?.toString() ??
+                                jobData['id']?.toString() ??
+                                '';
+                            final resumeId = jobData['resumeId']?.toString();
+                            controller.submitApplication(
+                              jobId,
+                              resumeId: resumeId,
+                            );
+                          },
+                    style: ElevatedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(50),
+                      backgroundColor: AppColors.primaryBlue,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
                     ),
-                  ),
-                  child: controller.isSubmittingApplication.value
-                      ? const CircularProgressIndicator(color: Colors.white)
-                      : const Text(
-                          'Submit Application',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
+                    child: submitting
+                        ? const CircularProgressIndicator(color: Colors.white)
+                        : Text(
+                            loadingJob
+                                ? 'Checking job...'
+                                : !availability.canApply
+                                ? availability.closedButtonLabel
+                                : !verified
+                                ? 'Unable to check availability'
+                                : 'Submit Application',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              color:
+                                  loadingJob ||
+                                      !verified ||
+                                      !availability.canApply
+                                  ? Colors.black54
+                                  : Colors.white,
+                            ),
                           ),
-                        ),
+                  ),
                 ),
-              ),
-            ),
+              );
+            }),
           ],
         ),
       ),

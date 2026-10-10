@@ -16,6 +16,7 @@ import 'package:giveandtake/features/job_listing/domain/usecases/submit_job_appl
 import 'package:giveandtake/features/job_listing/presentation/controllers/applied_job_status_controller.dart';
 import 'package:giveandtake/features/profile_dasboard/presentation/screens/job_history.dart';
 import 'package:path_provider/path_provider.dart';
+import '../../domain/job_availability.dart';
 
 class JobApplicationController extends GetxController {
   final GetUserProfileUseCase _getUserProfileUseCase;
@@ -35,6 +36,10 @@ class JobApplicationController extends GetxController {
   final Rxn<UserProfileModel> userProfile = Rxn<UserProfileModel>();
   final RxBool isLoadingProfile = true.obs;
   final RxBool isSubmittingApplication = false.obs;
+  final isLoadingJob = false.obs;
+  final hasVerifiedJob = false.obs;
+  final jobLoadError = RxnString();
+  String? _initializedJobId;
   final Rxn<PlatformFile> selectedResume = Rxn<PlatformFile>();
   final RxBool isPickingResume = false.obs;
   final RxString visaOption = ''.obs;
@@ -96,12 +101,31 @@ class JobApplicationController extends GetxController {
     }
   }
 
-  Future<void> fetchJobDetails(String jobId) async {
+  void initializeJob(Map<String, dynamic> data) {
+    final id = (data['_id'] ?? data['id'] ?? data['raw']?['_id'] ?? '')
+        .toString();
+    if (_initializedJobId == id) return;
+    _initializedJobId = id;
+    jobData.value = data;
+    initQuestions(data['customQuestion'] as List<dynamic>? ?? []);
+    fetchJobDetails(id);
+  }
+
+  Future<bool> fetchJobDetails(
+    String jobId, {
+    bool refreshQuestions = true,
+  }) async {
+    isLoadingJob.value = true;
+    hasVerifiedJob.value = false;
+    jobLoadError.value = null;
     try {
       final result = await _getJobDetailsUseCase.call(jobId);
-      result.fold(
+      if (isClosed) return false;
+      return result.fold<bool>(
         (failure) {
-          //  print("Failed to fetch job details: ${failure.message}");
+          jobLoadError.value =
+              'Unable to check job availability. Please try again.';
+          return false;
         },
         (success) {
           final jobModel = success.data;
@@ -116,16 +140,24 @@ class JobApplicationController extends GetxController {
           };
 
           // jobModel.customQuestion is non-nullable List<CustomQuestionModel>
-          if (jobModel.customQuestion.isNotEmpty) {
+          if (refreshQuestions) {
             final questionMaps = jobModel.customQuestion
                 .map((e) => e.toJson())
                 .toList();
             initQuestions(questionMaps);
           }
+          hasVerifiedJob.value = true;
+          return true;
         },
       );
     } catch (e) {
-      print("Error fetching job details: $e");
+      if (!isClosed) {
+        jobLoadError.value =
+            'Unable to check job availability. Please try again.';
+      }
+      return false;
+    } finally {
+      if (!isClosed) isLoadingJob.value = false;
     }
   }
 
@@ -343,6 +375,7 @@ class JobApplicationController extends GetxController {
   }
 
   Future<void> submitApplication(String jobId, {String? resumeId}) async {
+    if (isSubmittingApplication.value) return;
     isSubmittingApplication.value = true;
 
     try {
@@ -358,6 +391,20 @@ class JobApplicationController extends GetxController {
           colorText: Colors.white,
         );
         isSubmittingApplication.value = false;
+        return;
+      }
+
+      // Recheck before uploading files or submitting an application from an old screen.
+      if (!await fetchJobDetails(jobId, refreshQuestions: false)) {
+        Get.snackbar(
+          'Unable to check job',
+          jobLoadError.value ?? 'Please try again.',
+        );
+        return;
+      }
+      final availability = JobAvailability.fromJob(jobData.value);
+      if (!availability.canApply) {
+        Get.snackbar('Applications closed', availability.message!);
         return;
       }
 

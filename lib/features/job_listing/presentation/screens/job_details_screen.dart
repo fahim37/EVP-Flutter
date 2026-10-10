@@ -12,11 +12,85 @@ import '../../../../core/network/services/auth_storage_service.dart';
 import '../controllers/bookmark_controller.dart';
 import '../controllers/applied_job_status_controller.dart';
 import '../controllers/job_details_controller.dart';
+import '../../domain/repo/job_listing_repository.dart';
+import '../widgets/job_availability_builder.dart';
+import '../../domain/job_availability.dart';
 
-class JobDetailsScreen extends StatelessWidget {
+class JobDetailsScreen extends StatefulWidget {
   final Map<String, dynamic> jobData;
 
   const JobDetailsScreen({super.key, required this.jobData});
+
+  @override
+  State<JobDetailsScreen> createState() => _JobDetailsScreenState();
+}
+
+class _JobDetailsScreenState extends State<JobDetailsScreen>
+    with WidgetsBindingObserver {
+  late Map<String, dynamic> jobData;
+  late Future<String?> _role;
+  bool _refreshing = true;
+  String? _loadError;
+
+  @override
+  void initState() {
+    super.initState();
+    jobData = widget.jobData;
+    _role = Get.find<AuthStorageService>().getUserRole();
+    WidgetsBinding.instance.addObserver(this);
+    _refreshDetails();
+  }
+
+  Future<void> _refreshDetails() async {
+    if (!mounted) return;
+    setState(() {
+      _refreshing = true;
+      _loadError = null;
+    });
+    try {
+      final raw = jobData['raw'] ?? jobData;
+      final id = (raw['_id'] ?? jobData['_id'] ?? jobData['id'] ?? '')
+          .toString();
+      final result = await Get.find<JobListingRepository>().getJobDetails(id);
+      if (!mounted) return;
+      result.fold(
+        (_) => setState(() {
+          _loadError =
+              'Could not check whether this job is still open. Tap refresh to retry.';
+        }),
+        (success) => setState(() {
+          jobData = {...jobData, ...success.data.toDisplayMap()};
+        }),
+      );
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _loadError =
+              'Could not check whether this job is still open. Tap refresh to retry.';
+        });
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _refreshing = false;
+        });
+      }
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && !_refreshing) {
+      _role = Get.find<AuthStorageService>().getUserRole();
+      _refreshDetails();
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
 
   Future<void> _shareJob({
     required Map<String, dynamic> raw,
@@ -42,6 +116,13 @@ class JobDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return JobAvailabilityBuilder(
+      job: Map<String, dynamic>.from(jobData['raw'] ?? jobData),
+      builder: _buildDetails,
+    );
+  }
+
+  Widget _buildDetails(BuildContext context, JobAvailability availability) {
     final raw = jobData['raw'] ?? {};
     final jobId = (raw['_id'] ?? jobData['_id'] ?? jobData['id'] ?? '')
         .toString();
@@ -75,7 +156,10 @@ class JobDetailsScreen extends StatelessWidget {
         raw['location'] as String? ?? jobData['location'] as String?;
     final String? title =
         raw['title'] as String? ?? jobData['title'] as String?;
-    final String? posted = jobData['timePosted'] as String?;
+    final String? posted = (raw['publishDate'] ?? raw['createdAt'])
+        ?.toString()
+        .split('T')
+        .first;
     final String? description = raw['description'] as String?;
     final String? experience = raw['experience'] as String?;
     final String? employmentType = raw['employement_Type'] as String?;
@@ -84,14 +168,23 @@ class JobDetailsScreen extends StatelessWidget {
         (raw['compensation'] as String?) ??
         (raw['salaryRange'] as String?) ??
         jobData['salary'] as String?;
-    final String? deadline = raw['deadline']?.toString().split('T').first;
-    final String? status = raw['status'] as String?;
+    final String? deadline = (raw['deadline'] ?? raw['expiryDate'])
+        ?.toString()
+        .split('T')
+        .first;
     final List<dynamic> applicationRequirements =
         (raw['applicationRequirement'] as List<dynamic>?) ?? [];
 
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
+        actions: [
+          IconButton(
+            onPressed: _refreshing ? null : _refreshDetails,
+            tooltip: 'Refresh job',
+            icon: const Icon(Icons.refresh),
+          ),
+        ],
         title: const Text(
           'Back to Job',
           style: TextStyle(
@@ -102,11 +195,23 @@ class JobDetailsScreen extends StatelessWidget {
         ),
       ),
       body: SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
         child: Column(
           children: [
+            if (_refreshing) const LinearProgressIndicator(),
+            if (!availability.canApply || _loadError != null)
+              Container(
+                width: double.infinity,
+                color: Colors.amber.shade50,
+                padding: const EdgeInsets.all(16),
+                child: Text(
+                  availability.message ?? _loadError!,
+                  style: TextStyle(color: Colors.brown.shade800),
+                ),
+              ),
             // ================== TOP BANNER ==================
             Container(
-              height: 160,
+              constraints: const BoxConstraints(minHeight: 160),
               width: double.infinity,
               decoration: const BoxDecoration(
                 image: DecorationImage(
@@ -121,6 +226,7 @@ class JobDetailsScreen extends StatelessWidget {
                   vertical: 20,
                 ),
                 child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -376,7 +482,7 @@ class JobDetailsScreen extends StatelessWidget {
                   // Save Job / Apply Now — candidates & guests only.
                   // Recruiters and companies can't apply, so hide the actions.
                   FutureBuilder<String?>(
-                    future: AuthStorageService().getUserRole(),
+                    future: _role,
                     builder: (context, roleSnap) {
                       final role = roleSnap.data?.trim().toLowerCase();
                       if (role == 'recruiter' || role == 'company') {
@@ -456,7 +562,12 @@ class JobDetailsScreen extends StatelessWidget {
                                 width: double.infinity,
                                 height: 48,
                                 child: ElevatedButton(
-                                  onPressed: hasApplied || statusLoading
+                                  onPressed:
+                                      hasApplied ||
+                                          statusLoading ||
+                                          !availability.canApply ||
+                                          _refreshing ||
+                                          _loadError != null
                                       ? null
                                       : () {
                                           final controller = Get.put(
@@ -505,13 +616,20 @@ class JobDetailsScreen extends StatelessWidget {
                                   child: Text(
                                     hasApplied
                                         ? 'Applied'
-                                        : statusLoading
+                                        : !availability.canApply
+                                        ? availability.closedButtonLabel
+                                        : _loadError != null
+                                        ? 'Unable to check availability'
+                                        : statusLoading || _refreshing
                                         ? 'Checking...'
                                         : 'Apply Now',
                                     style: TextStyle(
                                       color: hasApplied
                                           ? Colors.green.shade700
-                                          : statusLoading
+                                          : statusLoading ||
+                                                !availability.canApply ||
+                                                _refreshing ||
+                                                _loadError != null
                                           ? Colors.black54
                                           : Colors.white,
                                       fontWeight: FontWeight.w600,
@@ -552,11 +670,17 @@ class JobDetailsScreen extends StatelessWidget {
                         _buildOverviewRow('Experience', experience),
                         _buildOverviewRow('Positions', positions),
                         _buildOverviewRow('Application Published', posted),
+                        if (deadline != null)
+                          _buildOverviewRow('Application Deadline', deadline),
                         _buildOverviewRow(
                           'Location Type',
                           raw['location_Type'] as String?,
                         ), // Assuming field exists or generic
-                        _buildOverviewRow('Status', status, isStatus: true),
+                        _buildOverviewRow(
+                          'Status',
+                          availability.label,
+                          isStatus: true,
+                        ),
                       ],
                     ),
                   ),
@@ -644,37 +768,48 @@ class JobDetailsScreen extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 14,
-              color: Colors.grey.shade600,
-              fontWeight: FontWeight.w500,
+          Expanded(
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 14,
+                color: Colors.grey.shade600,
+                fontWeight: FontWeight.w500,
+              ),
             ),
           ),
+          const SizedBox(width: 12),
           if (isStatus)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-              decoration: BoxDecoration(
-                color: const Color(0xFF2563EB),
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Text(
-                displayValue,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
+            Flexible(
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF2563EB),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  displayValue,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             )
           else
-            Text(
-              displayValue,
-              style: const TextStyle(
-                fontSize: 14,
-                color: Colors.black,
-                fontWeight: FontWeight.w600,
+            Flexible(
+              child: Text(
+                displayValue,
+                textAlign: TextAlign.end,
+                style: const TextStyle(
+                  fontSize: 14,
+                  color: Colors.black,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
         ],

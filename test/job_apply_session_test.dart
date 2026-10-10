@@ -35,6 +35,8 @@ class _Jobs implements JobListingRepository {
             '_id': 'job-1',
             'title': 'Test role',
             'location': 'London',
+            'adminApprove': true,
+            'jobApprove': 'approved',
           }),
         ],
       ),

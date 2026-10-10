@@ -17,6 +17,10 @@ class JobModel {
   final int vacancy;
   final String experience;
   final DateTime? deadline;
+  final DateTime? expiryDate;
+  final String? displayStatus;
+  final bool? canApply;
+  final String? applicationClosedReason;
   final String status;
   final String jobCategoryId;
   final String name;
@@ -48,6 +52,10 @@ class JobModel {
     required this.vacancy,
     required this.experience,
     this.deadline,
+    this.expiryDate,
+    this.displayStatus,
+    this.canApply,
+    this.applicationClosedReason,
     required this.status,
     required this.jobCategoryId,
     required this.name,
@@ -90,6 +98,10 @@ class JobModel {
           ? DateTime.tryParse(json['deadline'])
           : null,
       status: json['status'] ?? '',
+      expiryDate: DateTime.tryParse((json['expiryDate'] ?? '').toString()),
+      displayStatus: json['displayStatus'],
+      canApply: json['canApply'],
+      applicationClosedReason: json['applicationClosedReason'],
       jobCategoryId: json['jobCategoryId'] ?? '',
       name: json['name'] ?? '',
       role: json['role'] ?? '',
@@ -144,6 +156,10 @@ class JobModel {
       'experience': experience,
       'deadline': deadline?.toIso8601String(),
       'status': status,
+      'expiryDate': expiryDate?.toIso8601String(),
+      'displayStatus': displayStatus,
+      'canApply': canApply,
+      'applicationClosedReason': applicationClosedReason,
       'jobCategoryId': jobCategoryId,
       'name': name,
       'role': role,

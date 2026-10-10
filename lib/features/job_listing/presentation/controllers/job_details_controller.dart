@@ -7,6 +7,8 @@ import 'package:giveandtake/features/elevator/presentation/screens/elevator_resu
 import 'package:giveandtake/features/job_listing/presentation/screens/job_application_screen.dart';
 import 'package:flutter/material.dart';
 import '../../../auth/presentation/screens/login_screen.dart';
+import '../../domain/job_availability.dart';
+import '../../domain/repo/job_listing_repository.dart';
 
 class JobDetailsController extends GetxController {
   final AuthStorageService _authStorageService = Get.find<AuthStorageService>();
@@ -16,6 +18,11 @@ class JobDetailsController extends GetxController {
     if (isLoading.value) return;
     isLoading.value = true;
     try {
+      final knownAvailability = JobAvailability.fromJob(jobData);
+      if (!knownAvailability.canApply) {
+        Get.snackbar('Applications closed', knownAvailability.message!);
+        return;
+      }
       final token = await _authStorageService.getAccessToken();
       if (token == null || token.isEmpty) {
         Get.to(() => const LoginScreen());
@@ -32,6 +39,22 @@ class JobDetailsController extends GetxController {
         );
         return;
       }
+
+      final id =
+          (jobData['_id'] ?? jobData['id'] ?? jobData['raw']?['_id'] ?? '')
+              .toString();
+      final details = await Get.find<JobListingRepository>().getJobDetails(id);
+      final latest = details.fold((failure) {
+        Get.snackbar('Unable to check job', failure.message);
+        return null;
+      }, (success) => success.data);
+      if (latest == null) return;
+      final availability = JobAvailability.fromJob(latest.toJson());
+      if (!availability.canApply) {
+        Get.snackbar('Applications closed', availability.message!);
+        return;
+      }
+      jobData = {...jobData, ...latest.toJson(), 'raw': latest.toJson()};
 
       final uri = Uri.parse(ApiConstants.resume.getResume);
 

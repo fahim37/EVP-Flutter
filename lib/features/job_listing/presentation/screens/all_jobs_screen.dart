@@ -259,6 +259,7 @@ class AllJobsScreen extends GetView<AllJobsController> {
                       jobId: job.id,
                       showJobFit: isCandidate,
                       canApply: canApply,
+                      availabilityData: job.toJson(),
                       isApplied: isCandidate && appliedJobIds.contains(job.id),
                       isApplyStatusLoading:
                           isCandidate && isApplyStatusLoading,
