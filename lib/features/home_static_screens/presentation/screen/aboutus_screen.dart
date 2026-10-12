@@ -78,10 +78,10 @@ class AboutUs extends StatelessWidget {
                     },
                   ),
                   const SizedBox(height: 30),
-                  Text(
-                    "Last updated: ${about.updatedAt?.toLocal() ?? ''}",
-                    style: const TextStyle(fontSize: 10, color: Colors.grey),
-                  ),
+                  // Text(
+                  //   "Last updated: ${about.updatedAt?.toLocal() ?? ''}",
+                  //   style: const TextStyle(fontSize: 10, color: Colors.grey),
+                  // ),
                 ],
               ),
             ),
