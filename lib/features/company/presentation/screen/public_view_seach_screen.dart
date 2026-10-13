@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
-import 'package:share_plus/share_plus.dart';
+import 'package:giveandtake/features/public_view/services/public_profile_share_service.dart';
+import 'package:giveandtake/features/public_view/widgets/public_profile_header.dart';
 
 import 'package:url_launcher/url_launcher.dart';
 
@@ -37,7 +38,7 @@ class _PublicViewSeachScreenState extends State<PublicViewSeachScreen> {
       PublicProfileFollowService();
 
   bool _isFollowing = false;
-  bool _isFollowBusy = false;
+  bool _isFollowBusy = true;
   bool _isOwnProfile = false;
   int _followerCount = 0;
 
@@ -45,15 +46,18 @@ class _PublicViewSeachScreenState extends State<PublicViewSeachScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
       await controller.getpublicView(widget.slug);
 
+      if (!mounted) return;
       // fetch company jobs after getting company info
       if (controller.publicView.value != null &&
           controller.publicView.value!.companies.isNotEmpty) {
         final company = controller.publicView.value!.companies.first;
         final companyId = company.id;
-        await controller.fetchPublicJobs(companyId);
         await _loadCompanyFollowStatus(company);
+        if (!mounted) return;
+        await controller.fetchPublicJobs(companyId);
       }
     });
   }
@@ -92,82 +96,65 @@ class _PublicViewSeachScreenState extends State<PublicViewSeachScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // ---------------- COVER IMAGE ----------------
-                Stack(
-                  clipBehavior: Clip.none,
-                  alignment: Alignment.bottomLeft,
-                  children: [
-                    SizedBox(
-                      width: double.infinity,
-                      height: 200,
+                PublicProfileHeader(
+                  banner: SizedBox(
+                    width: double.infinity,
+                    height: 200,
+                    child: Image.network(
+                      company.banner,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => Container(
+                        color: _mediaPlaceholderBg,
+                        alignment: Alignment.center,
+                        child: const Icon(
+                          Icons.image_not_supported,
+                          color: _mediaPlaceholderText,
+                          size: 40,
+                        ),
+                      ),
+                    ),
+                  ),
+                  avatar: Container(
+                    width: 96,
+                    height: 96,
+                    padding: const EdgeInsets.all(3),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(8),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(.15),
+                          blurRadius: 6,
+                        ),
+                      ],
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(6),
                       child: Image.network(
-                        company.banner,
+                        company.clogo,
                         fit: BoxFit.cover,
                         errorBuilder: (_, __, ___) => Container(
                           color: _mediaPlaceholderBg,
                           alignment: Alignment.center,
                           child: const Icon(
-                            Icons.image_not_supported,
+                            Icons.business,
                             color: _mediaPlaceholderText,
-                            size: 40,
+                            size: 32,
                           ),
                         ),
                       ),
                     ),
-                    Positioned(
-                      bottom: -48,
-                      left: 16,
-                      child: Container(
-                        width: 96,
-                        height: 96,
-                        padding: const EdgeInsets.all(3),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(8),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(.15),
-                              blurRadius: 6,
-                            ),
-                          ],
-                        ),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(6),
-                          child: Image.network(
-                            company.clogo,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => Container(
-                              color: _mediaPlaceholderBg,
-                              alignment: Alignment.center,
-                              child: const Icon(
-                                Icons.business,
-                                color: _mediaPlaceholderText,
-                                size: 32,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    Positioned(
-                      bottom: -45,
-                      left: 128,
-                      right: 16,
-                      child: Align(
-                        alignment: Alignment.centerRight,
-                        child: PublicProfileActionRow(
-                          isFollowing: _isFollowing,
-                          isBusy: _isFollowBusy,
-                          showFollow: !_isOwnProfile,
-                          followerCount: _followerCount,
-                          onFollow: () => _handleCompanyFollow(company),
-                          onShare: () => _shareProfile(company),
-                        ),
-                      ),
-                    ),
-                  ],
+                  ),
+                  actions: PublicProfileActionRow(
+                    showShare: true,
+                    isFollowing: _isFollowing,
+                    isBusy: _isFollowBusy,
+                    showFollow: !_isOwnProfile,
+                    followerCount: _followerCount,
+                    onFollow: () => _handleCompanyFollow(company),
+                    onShare: () => _shareProfile(company),
+                  ),
                 ),
-
-                const SizedBox(height: 58),
 
                 // ---------------- COMPANY INFO ----------------
                 Padding(
@@ -398,8 +385,6 @@ class _PublicViewSeachScreenState extends State<PublicViewSeachScreen> {
   }
 
   Future<void> _loadCompanyFollowStatus(Company company) async {
-    if (company.userId.isEmpty) return;
-
     final results = await Future.wait([
       _followService.isOwnProfile(company.userId),
       _followService.isFollowing(company.userId),
@@ -411,6 +396,7 @@ class _PublicViewSeachScreenState extends State<PublicViewSeachScreen> {
         _isOwnProfile = results[0] as bool;
         _isFollowing = results[1] as bool;
         _followerCount = results[2] as int;
+        _isFollowBusy = false;
       });
     }
   }
@@ -451,10 +437,11 @@ class _PublicViewSeachScreenState extends State<PublicViewSeachScreen> {
   }
 
   Future<void> _shareProfile(Company company) async {
-    final url = "${ApiConstants.webBaseUrl}/cmp/${widget.slug}";
-    await Share.share(
-      "Check out ${company.cname} on EVPitch:\n$url",
-      subject: 'EVPitch profile',
+    await PublicProfileShareService.share(
+      context: context,
+      path: 'cmp',
+      slug: widget.slug,
+      name: company.cname,
     );
   }
 }

@@ -112,7 +112,9 @@ class PublicProfileFollowService {
       );
     }
     if (targetUserId.isEmpty) {
-      throw const PublicProfileFollowException('This profile cannot be followed.');
+      throw const PublicProfileFollowException(
+        'This profile cannot be followed.',
+      );
     }
     if (targetUserId == userId) {
       throw const PublicProfileFollowException(
@@ -120,10 +122,7 @@ class PublicProfileFollowService {
       );
     }
 
-    final requestPayload = {
-      'userId': userId,
-      ...payload,
-    };
+    final requestPayload = {'userId': userId, ...payload};
     final endpoint = currentlyFollowing
         ? '${ApiConstants.baseUrl}/following/unfollow'
         : '${ApiConstants.baseUrl}/following/follow';
@@ -133,24 +132,25 @@ class PublicProfileFollowService {
             endpoint,
             data: requestPayload,
             fromJsonT: (json) =>
-                (json as Map?)?.cast<String, dynamic>() ??
-                <String, dynamic>{},
+                (json as Map?)?.cast<String, dynamic>() ?? <String, dynamic>{},
           )
         : await _apiClient.post<Map<String, dynamic>>(
             endpoint,
             data: requestPayload,
             fromJsonT: (json) =>
-                (json as Map?)?.cast<String, dynamic>() ??
-                <String, dynamic>{},
+                (json as Map?)?.cast<String, dynamic>() ?? <String, dynamic>{},
           );
 
     return result.fold((fail) {
       final message = fail.message;
-      if (!currentlyFollowing && message.contains('Already following')) {
+      if (!currentlyFollowing &&
+          fail.statusCode == 409 &&
+          message.contains('Already following')) {
         return true;
       }
       if (currentlyFollowing &&
-          (message.contains('not found') || message.contains('Not following'))) {
+          fail.statusCode == 404 &&
+          message.contains('Follow entry not found')) {
         return false;
       }
       throw PublicProfileFollowException(message);

@@ -8,6 +8,7 @@ class PublicProfileActionRow extends StatelessWidget {
     this.isFollowing = false,
     this.isBusy = false,
     this.showFollow = true,
+    this.showShare = false,
     this.followerCount,
   });
 
@@ -16,6 +17,7 @@ class PublicProfileActionRow extends StatelessWidget {
   final bool isFollowing;
   final bool isBusy;
   final bool showFollow;
+  final bool showShare;
 
   /// When non-null and greater than 0, a small follower badge is shown to the
   /// left of the buttons (mirrors the web's "N followers" label).
@@ -27,8 +29,10 @@ class PublicProfileActionRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final count = followerCount ?? 0;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
+    return Wrap(
+      alignment: WrapAlignment.end,
+      spacing: 10,
+      runSpacing: 8,
       children: [
         if (count > 0) ...[
           Container(
@@ -39,7 +43,6 @@ class PublicProfileActionRow extends StatelessWidget {
               borderRadius: BorderRadius.circular(9),
               border: Border.all(color: const Color(0xFF8ABAF0)),
             ),
-            alignment: Alignment.center,
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -56,7 +59,6 @@ class PublicProfileActionRow extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: 10),
         ],
         if (showFollow) ...[
           Material(
@@ -113,31 +115,34 @@ class PublicProfileActionRow extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: 10),
         ],
-        // Material(
-        //   color: Colors.transparent,
-        //   child: InkWell(
-        //     onTap: onShare,
-        //     borderRadius: BorderRadius.circular(9),
-        //     child: Ink(
-        //       height: 34,
-        //       width: 36,
-        //       decoration: BoxDecoration(
-        //         color: _lightBlue,
-        //         borderRadius: BorderRadius.circular(9),
-        //         boxShadow: [
-        //           BoxShadow(
-        //             color: _blue.withOpacity(0.12),
-        //             blurRadius: 8,
-        //             offset: const Offset(0, 3),
-        //           ),
-        //         ],
-        //       ),
-        //       child: const Icon(Icons.share, color: _blue, size: 18),
-        //     ),
-        //   ),
-        // ),
+        if (showShare)
+          Tooltip(
+            message: 'Share profile',
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: onShare,
+                borderRadius: BorderRadius.circular(9),
+                child: Ink(
+                  height: 34,
+                  width: 36,
+                  decoration: BoxDecoration(
+                    color: _lightBlue,
+                    borderRadius: BorderRadius.circular(9),
+                    boxShadow: [
+                      BoxShadow(
+                        color: _blue.withOpacity(0.12),
+                        blurRadius: 8,
+                        offset: const Offset(0, 3),
+                      ),
+                    ],
+                  ),
+                  child: const Icon(Icons.share, color: _blue, size: 18),
+                ),
+              ),
+            ),
+          ),
       ],
     );
   }

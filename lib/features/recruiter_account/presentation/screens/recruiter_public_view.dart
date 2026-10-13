@@ -7,7 +7,8 @@ import 'package:giveandtake/core/network/services/auth_storage_service.dart';
 import 'package:giveandtake/features/public_view/services/public_profile_follow_service.dart';
 import 'package:giveandtake/features/public_view/widgets/public_profile_action_row.dart';
 import 'package:giveandtake/features/recruiter_account/presentation/controller/recruiter_controller.dart';
-import 'package:share_plus/share_plus.dart';
+import 'package:giveandtake/features/public_view/services/public_profile_share_service.dart';
+import 'package:giveandtake/features/public_view/widgets/public_profile_header.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../widgets/elevator_pitch.dart';
@@ -34,7 +35,7 @@ class _RecruiterPublicViewScreenState extends State<RecruiterPublicViewScreen> {
 
   String? _accessToken;
   bool _isFollowing = false;
-  bool _isFollowBusy = false;
+  bool _isFollowBusy = true;
   bool _isOwnProfile = false;
   int _followerCount = 0;
 
@@ -48,11 +49,12 @@ class _RecruiterPublicViewScreenState extends State<RecruiterPublicViewScreen> {
     final name = user != null
         ? "${user.firstName} ${user.sureName}".trim()
         : '';
-    final url = "${ApiConstants.webBaseUrl}/rp/${widget.slug}";
-    final text = name.isNotEmpty
-        ? "Check out $name on EVPitch:\n$url"
-        : "Check out this profile on EVPitch:\n$url";
-    await Share.share(text, subject: 'EVPitch profile');
+    await PublicProfileShareService.share(
+      context: context,
+      path: 'rp',
+      slug: widget.slug,
+      name: name,
+    );
   }
 
   Future<void> _openSocialLink(String value) async {
@@ -105,7 +107,6 @@ class _RecruiterPublicViewScreenState extends State<RecruiterPublicViewScreen> {
   Future<void> _loadFollowStatus() async {
     final targetRecruiterId =
         recruiterController.publicView.value?.userId ?? '';
-    if (targetRecruiterId.isEmpty) return;
 
     final results = await Future.wait([
       _followService.isOwnProfile(targetRecruiterId),
@@ -118,6 +119,7 @@ class _RecruiterPublicViewScreenState extends State<RecruiterPublicViewScreen> {
         _isOwnProfile = results[0] as bool;
         _isFollowing = results[1] as bool;
         _followerCount = results[2] as int;
+        _isFollowBusy = false;
       });
     }
   }
@@ -126,7 +128,9 @@ class _RecruiterPublicViewScreenState extends State<RecruiterPublicViewScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
       await recruiterController.recruiterPublicView(widget.slug);
+      if (!mounted) return;
       await _loadFollowStatus();
       final token = await Get.find<AuthStorageService>().getAccessToken();
       if (mounted) {
@@ -173,28 +177,15 @@ class _RecruiterPublicViewScreenState extends State<RecruiterPublicViewScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Stack(
-                  clipBehavior: Clip.none,
-                  alignment: Alignment.bottomLeft,
-                  children: [
-                    SizedBox(
-                      width: double.infinity,
-                      height: 200,
-                      child: user.banner.isNotEmpty
-                          ? Image.network(
-                              user.banner,
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) => Container(
-                                color: _mediaPlaceholderBg,
-                                alignment: Alignment.center,
-                                child: const Icon(
-                                  Icons.image_not_supported,
-                                  color: _mediaPlaceholderText,
-                                  size: 40,
-                                ),
-                              ),
-                            )
-                          : Container(
+                PublicProfileHeader(
+                  banner: SizedBox(
+                    width: double.infinity,
+                    height: 200,
+                    child: user.banner.isNotEmpty
+                        ? Image.network(
+                            user.banner,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) => Container(
                               color: _mediaPlaceholderBg,
                               alignment: Alignment.center,
                               child: const Icon(
@@ -203,71 +194,69 @@ class _RecruiterPublicViewScreenState extends State<RecruiterPublicViewScreen> {
                                 size: 40,
                               ),
                             ),
-                    ),
-                    Positioned(
-                      bottom: -48,
-                      left: 16,
-                      child: Container(
-                        width: 96,
-                        height: 96,
-                        padding: const EdgeInsets.all(3),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(8),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(.15),
-                              blurRadius: 6,
+                          )
+                        : Container(
+                            color: _mediaPlaceholderBg,
+                            alignment: Alignment.center,
+                            child: const Icon(
+                              Icons.image_not_supported,
+                              color: _mediaPlaceholderText,
+                              size: 40,
                             ),
-                          ],
+                          ),
+                  ),
+                  avatar: Container(
+                    width: 96,
+                    height: 96,
+                    padding: const EdgeInsets.all(3),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(8),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(.15),
+                          blurRadius: 6,
                         ),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(6),
-                          child: user.photo.isNotEmpty
-                              ? Image.network(
-                                  user.photo,
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (_, __, ___) => Container(
-                                    color: _mediaPlaceholderBg,
-                                    alignment: Alignment.center,
-                                    child: const Icon(
-                                      Icons.person,
-                                      color: _mediaPlaceholderText,
-                                      size: 32,
-                                    ),
-                                  ),
-                                )
-                              : Container(
-                                  color: _mediaPlaceholderBg,
-                                  alignment: Alignment.center,
-                                  child: const Icon(
-                                    Icons.person,
-                                    color: _mediaPlaceholderText,
-                                    size: 32,
-                                  ),
+                      ],
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(6),
+                      child: user.photo.isNotEmpty
+                          ? Image.network(
+                              user.photo,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) => Container(
+                                color: _mediaPlaceholderBg,
+                                alignment: Alignment.center,
+                                child: const Icon(
+                                  Icons.person,
+                                  color: _mediaPlaceholderText,
+                                  size: 32,
                                 ),
-                        ),
-                      ),
+                              ),
+                            )
+                          : Container(
+                              color: _mediaPlaceholderBg,
+                              alignment: Alignment.center,
+                              child: const Icon(
+                                Icons.person,
+                                color: _mediaPlaceholderText,
+                                size: 32,
+                              ),
+                            ),
                     ),
-                    Positioned(
-                      bottom: -45,
-                      left: 128,
-                      right: 16,
-                      child: Align(
-                        alignment: Alignment.centerRight,
-                        child: PublicProfileActionRow(
-                          onFollow: _handleFollow,
-                          onShare: _shareProfile,
-                          isFollowing: _isFollowing,
-                          isBusy: _isFollowBusy,
-                          showFollow: !_isOwnProfile,
-                          followerCount: _followerCount,
-                        ),
-                      ),
-                    ),
-                  ],
+                  ),
+                  actions: PublicProfileActionRow(
+                    showShare: true,
+                    onFollow: _handleFollow,
+                    onShare: _shareProfile,
+                    isFollowing: _isFollowing,
+                    isBusy: _isFollowBusy,
+                    showFollow: !_isOwnProfile,
+                    followerCount: _followerCount,
+                  ),
                 ),
-                const SizedBox(height: 58),
+
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   child: Column(
