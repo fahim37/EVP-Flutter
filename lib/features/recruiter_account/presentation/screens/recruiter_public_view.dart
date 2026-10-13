@@ -45,7 +45,9 @@ class _RecruiterPublicViewScreenState extends State<RecruiterPublicViewScreen> {
 
   Future<void> _shareProfile() async {
     final user = recruiterController.publicView.value;
-    final name = user != null ? "${user.firstName} ${user.sureName}".trim() : '';
+    final name = user != null
+        ? "${user.firstName} ${user.sureName}".trim()
+        : '';
     final url = "${ApiConstants.webBaseUrl}/rp/${widget.slug}";
     final text = name.isNotEmpty
         ? "Check out $name on EVPitch:\n$url"
@@ -63,7 +65,8 @@ class _RecruiterPublicViewScreenState extends State<RecruiterPublicViewScreen> {
   }
 
   Future<void> _handleFollow() async {
-    final targetRecruiterId = recruiterController.publicView.value?.userId ?? '';
+    final targetRecruiterId =
+        recruiterController.publicView.value?.userId ?? '';
     if (_isFollowBusy) {
       return;
     }
@@ -79,8 +82,10 @@ class _RecruiterPublicViewScreenState extends State<RecruiterPublicViewScreen> {
       setState(() {
         _isFollowing = nextState;
         // Keep the visible follower count in sync with the action just taken.
-        _followerCount = (_followerCount + (nextState ? 1 : -1))
-            .clamp(0, 1 << 31);
+        _followerCount = (_followerCount + (nextState ? 1 : -1)).clamp(
+          0,
+          1 << 31,
+        );
       });
       Get.snackbar(
         nextState ? 'Followed' : 'Unfollowed',
@@ -98,7 +103,8 @@ class _RecruiterPublicViewScreenState extends State<RecruiterPublicViewScreen> {
   }
 
   Future<void> _loadFollowStatus() async {
-    final targetRecruiterId = recruiterController.publicView.value?.userId ?? '';
+    final targetRecruiterId =
+        recruiterController.publicView.value?.userId ?? '';
     if (targetRecruiterId.isEmpty) return;
 
     final results = await Future.wait([
@@ -139,22 +145,21 @@ class _RecruiterPublicViewScreenState extends State<RecruiterPublicViewScreen> {
           icon: const Icon(Icons.arrow_back, color: Colors.white),
           onPressed: () => Get.back(),
         ),
-        title: const Text(
-          'Public view',
-          style: TextStyle(color: Colors.white),
-        ),
+        title: const Text('Public view', style: TextStyle(color: Colors.white)),
         backgroundColor: const Color(0xFF2B7FD0),
         elevation: 0,
         iconTheme: const IconThemeData(color: Colors.white),
       ),
       body: SafeArea(
         child: Obx(() {
-          if (recruiterController.isLoading.value) {
+          if (recruiterController.isPublicViewLoading.value) {
             return const Center(child: CircularProgressIndicator());
           }
 
-          if (recruiterController.errorMessage.value.isNotEmpty) {
-            return Center(child: Text(recruiterController.errorMessage.value));
+          if (recruiterController.publicViewError.value.isNotEmpty) {
+            return Center(
+              child: Text(recruiterController.publicViewError.value),
+            );
           }
 
           if (recruiterController.publicView.value == null) {
@@ -275,7 +280,7 @@ class _RecruiterPublicViewScreenState extends State<RecruiterPublicViewScreen> {
                         children: user.sLink
                             .map(
                               (link) => GestureDetector(
-                                onTap: () => _openSocialLink(link.url ?? ''),
+                                onTap: () => _openSocialLink(link.url),
                                 child: SocialMedia(
                                   image: _getSocialIcon(link.label),
                                 ),

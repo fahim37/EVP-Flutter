@@ -63,21 +63,15 @@ class AuthRepositoryImpl implements AuthRepository {
   NetworkResult<OtpVerificationResponseModel> otpVerify(
     OtpVerificationRequestModel request,
   ) {
-    final requestData = request.toJson();
-    print('=== OTP VERIFY API CALL ===');
-    print('Endpoint: ${ApiConstants.auth.otpVerifyResetPassword}');
-    print('Request Data: $requestData');
     return _apiClient.post(
       ApiConstants.auth.otpVerifyResetPassword,
-      data: requestData,
+      data: request.toJson(),
       fromJsonT: (json) => OtpVerificationResponseModel.fromJson(json),
     );
   }
 
   @override
-  NetworkResult<void> otpVerifyRegister(
-      OtpVerifyRequestModel request,
-      ) {
+  NetworkResult<void> otpVerifyRegister(OtpVerifyRequestModel request) {
     return _apiClient.post(
       ApiConstants.auth.otpVerifyRegister,
       data: request.toJson(),

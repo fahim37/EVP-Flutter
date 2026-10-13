@@ -102,12 +102,6 @@ class AuthController extends BaseController {
     setLoading(true);
     setError("");
 
-    // Debug logging for login
-    DPrint.log("=== LOGIN DEBUG ===");
-    DPrint.log("Email: $email");
-    DPrint.log("Password: $password");
-    DPrint.log("Password Length: ${password.length}");
-
     final request = LoginRequestModel(email: email, password: password);
 
     final result = await _authRepository.login(request);
@@ -528,13 +522,6 @@ class AuthController extends BaseController {
     setError("");
 
     try {
-      //* <--- Debug logging to see what we're sending --->
-      DPrint.log("=== NEW PASSWORD DEBUG ===");
-      DPrint.log("Email: $email");
-      DPrint.log("OTP: $otp");
-      DPrint.log("New Password: $newPassword");
-      DPrint.log("Password Length: ${newPassword.length}");
-
       //* <--- For reset password flow, we use the OTP verification endpoint with the new password --->
       final request = OtpVerificationRequestModel(
         email: email,
@@ -542,7 +529,6 @@ class AuthController extends BaseController {
         newPassword: newPassword,
       );
 
-      DPrint.log("Request JSON: ${request.toJson()}");
       final result = await _authRepository.otpVerify(request);
 
       result.fold(
@@ -597,7 +583,6 @@ class AuthController extends BaseController {
     setLoading(true);
 
     final refreshToken = await _authStorageService.getRefreshToken();
-    DPrint.log("Got refresh token: $refreshToken");
     final request = RefreshTokenRequestModel(refreshToken: refreshToken);
 
     final result = await _authRepository.refreshToken(request);

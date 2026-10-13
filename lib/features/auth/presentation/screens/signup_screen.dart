@@ -69,8 +69,15 @@ class _SignupScreenState extends State<SignupScreen> {
   void initState() {
     super.initState();
 
-    _authController.setLoading(false);
-    _authController.setError('');
+    // The login route can still be building while this route is mounted. Updating
+    // the shared reactive state synchronously here would notify LoginScreen's Obx
+    // during that build and trigger "setState() or markNeedsBuild() called during
+    // build". Reset it once the current frame has completed instead.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _authController.setLoading(false);
+      _authController.clearError();
+    });
 
     //* <--- Show an error dialog ONLY when this screen is mounted --->
     _errorWorker = ever<String>(_authController.errorMessage, (msg) {
@@ -113,7 +120,7 @@ class _SignupScreenState extends State<SignupScreen> {
 
     _signInRecognizer = TapGestureRecognizer()
       ..onTap = () {
-        Get.to(LoginScreen());
+        Get.to(() => const LoginScreen());
       };
   }
 
@@ -431,7 +438,6 @@ class _SignupScreenState extends State<SignupScreen> {
                         //   autofillHints: const [AutofillHints.email],
                         // ),
 
-
                         //*<-------------Date of Birth--------------->*//
                         // Text(
                         //   'Date of Birth',
@@ -504,7 +510,6 @@ class _SignupScreenState extends State<SignupScreen> {
                         //   },
                         // ),
 
-
                         //* <-----------------Password----------------->*//
                         Text(
                           'Password',
@@ -522,7 +527,9 @@ class _SignupScreenState extends State<SignupScreen> {
                               controller: _passwordTEController,
                               focusNode: _passwordFocus,
                               inputFormatters: [
-                                LengthLimitingTextInputFormatter(PasswordPolicy.maxLength),
+                                LengthLimitingTextInputFormatter(
+                                  PasswordPolicy.maxLength,
+                                ),
                               ],
                               obscureText: obscure,
                               textInputAction: TextInputAction.next,
@@ -573,7 +580,9 @@ class _SignupScreenState extends State<SignupScreen> {
                               controller: _confirmPasswordTEController,
                               focusNode: _confirmPasswordFocus,
                               inputFormatters: [
-                                LengthLimitingTextInputFormatter(PasswordPolicy.maxLength),
+                                LengthLimitingTextInputFormatter(
+                                  PasswordPolicy.maxLength,
+                                ),
                               ],
                               obscureText: obscure,
                               textInputAction: TextInputAction.done,

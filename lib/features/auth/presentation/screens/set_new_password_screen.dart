@@ -11,7 +11,8 @@ import 'package:giveandtake/core/utils/password_policy.dart';
 import '../../../../core/common/widgets/app_scaffold.dart';
 import '../../../../core/theme/app_colors.dart';
 
-const passwordRequirements = '''Passwords should be:\n
+const passwordRequirements =
+    '''Passwords should be:\n
 Between ${PasswordPolicy.minLength} and ${PasswordPolicy.maxLength} characters
 A minimum of 1 number
 A minimum of 1 special character
@@ -61,13 +62,6 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
 
     // Trim whitespace from password to avoid issues
     final cleanPassword = _passwordTEController.text.trim();
-
-    print('=== PASSWORD RESET SCREEN ===');
-    print('Email: ${widget.email}');
-    print('OTP: ${widget.otp}');
-    print('Original Password: "${_passwordTEController.text}"');
-    print('Cleaned Password: "$cleanPassword"');
-    print('Password Length: ${cleanPassword.length}');
 
     _authController.setNewPass(
       widget.email.trim(),
@@ -134,7 +128,9 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
                             controller: _passwordTEController,
                             focusNode: _passwordFocus,
                             inputFormatters: [
-                              LengthLimitingTextInputFormatter(PasswordPolicy.maxLength),
+                              LengthLimitingTextInputFormatter(
+                                PasswordPolicy.maxLength,
+                              ),
                             ],
                             obscureText: obscure,
                             textInputAction: TextInputAction.next,
@@ -169,7 +165,9 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
                             controller: _confirmPasswordTEController,
                             focusNode: _confirmPasswordFocus,
                             inputFormatters: [
-                              LengthLimitingTextInputFormatter(PasswordPolicy.maxLength),
+                              LengthLimitingTextInputFormatter(
+                                PasswordPolicy.maxLength,
+                              ),
                             ],
                             obscureText: obscure,
                             textInputAction: TextInputAction.done,

@@ -56,6 +56,8 @@ class RecruiterController extends BaseController {
   final companies = <GetCompanyResponseModel>[].obs;
 
   final publicView = Rx<RecruiterPublicViewResponseModel?>(null);
+  final isPublicViewLoading = false.obs;
+  final publicViewError = ''.obs;
 
   // In RecruiterController
   final JobFormController jobFormController = Get.put(JobFormController());
@@ -138,6 +140,11 @@ class RecruiterController extends BaseController {
   }
 
   Future<void> _fetchProfileIfLoggedIn() async {
+    final role = (await _authStorageService.getUserRole())
+        ?.trim()
+        .toLowerCase();
+    if (role != 'recruiter') return;
+
     final userId = await _authStorageService.getUserId();
     if (userId != null && userId.isNotEmpty) {
       await fetchProfile();
@@ -997,24 +1004,23 @@ class RecruiterController extends BaseController {
   }
 
   Future<void> recruiterPublicView(String slug) async {
-    setLoading(true);
-    setError("");
+    isPublicViewLoading.value = true;
+    publicViewError.value = '';
+    publicView.value = null;
 
     final result = await _recruiterRepo.recruiterPublicView(slug);
 
     result.fold(
       (fail) {
-        setError(fail.message);
+        publicViewError.value = fail.message;
         DPrint.log('data fetch failed: ${fail.message}');
-        setLoading(false);
       },
       (success) {
         DPrint.log('data fetch successfully: ${success.message}');
         publicView.value = success.data;
-        publicView.refresh();
-        setLoading(false);
       },
     );
+    isPublicViewLoading.value = false;
   }
 
   void viewJobDetails(String id) {

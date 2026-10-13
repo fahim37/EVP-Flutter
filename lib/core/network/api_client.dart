@@ -211,7 +211,8 @@ class ApiClient {
           "🛜 Api Endpoint -> $endpoint ${options.contentType} $method",
         );
         DPrint.log(
-          "🛜 Request payload -> FormData: ${fromData != null}, Data: $data",
+          "🛜 Request payload -> FormData: ${fromData != null}, "
+          "Data type: ${data?.runtimeType}",
         );
       }
 
@@ -227,7 +228,9 @@ class ApiClient {
         onReceiveProgress: onReceiveProgress,
       );
 
-      if (kDebugMode) DPrint.log("☁️  BASE Response -> ${response.data}");
+      if (kDebugMode) {
+        DPrint.log("☁️  BASE Response -> status: ${response.statusCode}");
+      }
 
       final baseResponse = BaseResponse<T>.fromJson(response.data, fromJsonT);
       if (!baseResponse.success) {

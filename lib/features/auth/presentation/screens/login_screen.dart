@@ -45,13 +45,17 @@ class _LoginScreenState extends State<LoginScreen>
   void initState() {
     super.initState();
 
-    // Reset loading state when entering the screen
-    _authController.setLoading(false);
-    _authController.setError('');
+    // Signup can still be building while this route is mounted, so reset the
+    // shared reactive state after this frame instead of notifying its Obx here.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _authController.setLoading(false);
+      _authController.clearError();
+    });
 
     _signUpRecognizer = TapGestureRecognizer()
       ..onTap = () {
-        Get.to(SignupScreen());
+        Get.to(() => const SignupScreen());
       };
   }
 
@@ -166,7 +170,9 @@ class _LoginScreenState extends State<LoginScreen>
                               controller: _passwordController,
                               focusNode: _passwordFocus,
                               inputFormatters: [
-                                LengthLimitingTextInputFormatter(PasswordPolicy.maxLength),
+                                LengthLimitingTextInputFormatter(
+                                  PasswordPolicy.maxLength,
+                                ),
                               ],
                               obscureText: obscure,
                               textInputAction: TextInputAction.done,
