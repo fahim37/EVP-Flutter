@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:get/get.dart';
 import 'package:giveandtake/core/theme/app_colors.dart';
@@ -31,6 +32,7 @@ class _JobDetailsScreenState extends State<JobDetailsScreen>
   late Future<String?> _role;
   bool _refreshing = true;
   String? _loadError;
+  bool _sharing = false;
 
   @override
   void initState() {
@@ -93,17 +95,22 @@ class _JobDetailsScreenState extends State<JobDetailsScreen>
   }
 
   Future<void> _shareJob({
+    required BuildContext shareContext,
     required Map<String, dynamic> raw,
     required String? title,
     required String? company,
   }) async {
-    final jobId = raw['_id'] ?? jobData['_id'] ?? jobData['id'] ?? '';
-    if (jobId.toString().isEmpty) {
+    if (_sharing) return;
+    final jobId = (raw['_id'] ?? jobData['_id'] ?? jobData['id'] ?? '')
+        .toString()
+        .trim();
+    if (jobId.isEmpty) {
       Get.snackbar('Share unavailable', 'This job link is not available.');
       return;
     }
 
-    final url = '${ApiConstants.webBaseUrl}/alljobs/$jobId';
+    final url =
+        '${ApiConstants.webBaseUrl}/alljobs/${Uri.encodeComponent(jobId)}';
     final text = [
       'Check out this job on EVPitch:',
       if ((title ?? '').trim().isNotEmpty) title!.trim(),
@@ -111,7 +118,80 @@ class _JobDetailsScreenState extends State<JobDetailsScreen>
       url,
     ].join('\n');
 
-    await Share.share(text, subject: 'EVPitch job');
+    final box = shareContext.findRenderObject();
+    if (box is! RenderBox || !box.hasSize || box.size.isEmpty) {
+      await _showShareFallback(url);
+      return;
+    }
+    final origin = (box.localToGlobal(Offset.zero) & box.size).intersect(
+      Offset.zero & MediaQuery.sizeOf(shareContext),
+    );
+    if (origin.isEmpty) {
+      await _showShareFallback(url);
+      return;
+    }
+
+    setState(() => _sharing = true);
+    try {
+      // iOS 26 can require a popover origin on iPhones as well as iPads.
+      await Share.share(
+        text,
+        subject: 'EVPitch job',
+        sharePositionOrigin: origin,
+      );
+    } catch (error) {
+      debugPrint('Could not open job share sheet: $error');
+      if (mounted) await _showShareFallback(url);
+    } finally {
+      if (mounted) setState(() => _sharing = false);
+    }
+  }
+
+  Future<void> _showShareFallback(String url) async {
+    if (!mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Share unavailable'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'The share sheet could not be opened. You can copy the job link instead.',
+            ),
+            const SizedBox(height: 12),
+            SelectableText(url),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () async {
+              try {
+                await Clipboard.setData(ClipboardData(text: url));
+                if (!mounted || !dialogContext.mounted) return;
+                Navigator.of(dialogContext).pop();
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Job link copied.')),
+                );
+              } catch (_) {
+                if (!mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Unable to copy the link. Please try again.'),
+                  ),
+                );
+              }
+            },
+            child: const Text('Copy link'),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -461,16 +541,24 @@ class _JobDetailsScreenState extends State<JobDetailsScreen>
                   SizedBox(
                     width: double.infinity,
                     height: 48,
-                    child: OutlinedButton.icon(
-                      onPressed: () =>
-                          _shareJob(raw: raw, title: title, company: company),
-                      icon: const Icon(Icons.share_outlined),
-                      label: const Text('Share job'),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFF2563EB),
-                        side: BorderSide(color: Colors.grey.shade300),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
+                    child: Builder(
+                      builder: (shareContext) => OutlinedButton.icon(
+                        onPressed: _sharing
+                            ? null
+                            : () => _shareJob(
+                                shareContext: shareContext,
+                                raw: raw,
+                                title: title,
+                                company: company,
+                              ),
+                        icon: const Icon(Icons.share_outlined),
+                        label: const Text('Share job'),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: const Color(0xFF2563EB),
+                          side: BorderSide(color: Colors.grey.shade300),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
                         ),
                       ),
                     ),

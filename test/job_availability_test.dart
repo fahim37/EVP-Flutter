@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
@@ -454,6 +456,152 @@ void main() {
       Get.closeAllSnackbars();
       await tester.pumpAndSettle();
       await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  testWidgets(
+    'job sharing supplies valid coordinates and public text',
+    (tester) async {
+      const channel = MethodChannel('dev.fluttercommunity.plus/share');
+      final calls = <MethodCall>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
+        call,
+      ) async {
+        calls.add(call);
+        return 'com.apple.UIKit.activity.CopyToPasteboard';
+      });
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          channel,
+          null,
+        ),
+      );
+      Get.put<JobListingRepository>(_Jobs(liveJob()));
+      await mount(
+        tester,
+        JobDetailsScreen(jobData: JobModel.fromJson(liveJob()).toDisplayMap()),
+      );
+      final share = find.widgetWithText(OutlinedButton, 'Share job');
+      await tester.ensureVisible(share);
+      await tester.pumpAndSettle();
+      await tester.tap(share);
+      await tester.pumpAndSettle();
+      expect(calls, hasLength(1));
+      expect(calls.single.method, 'share');
+      final args = calls.single.arguments as Map;
+      expect(args['text'], contains('OSP Supervisor'));
+      expect(args['text'], contains('https://evpitch.com/alljobs/job-1'));
+      expect(args['subject'], 'EVPitch job');
+      expect(args.containsKey('paths'), isFalse);
+      expect(args['originX'], greaterThanOrEqualTo(0));
+      expect(args['originY'], greaterThanOrEqualTo(0));
+      expect(args['originWidth'], greaterThan(0));
+      expect(args['originHeight'], greaterThan(0));
+      expect(args['originX'] + args['originWidth'], lessThanOrEqualTo(390));
+      expect(args['originY'] + args['originHeight'], lessThanOrEqualTo(844));
+      expect(tester.widget<OutlinedButton>(share).onPressed, isNotNull);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+    variant: TargetPlatformVariant({
+      TargetPlatform.iOS,
+      TargetPlatform.android,
+    }),
+  );
+
+  testWidgets(
+    'native share errors offer Copy link without an unhandled exception',
+    (tester) async {
+      const channel = MethodChannel('dev.fluttercommunity.plus/share');
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
+        call,
+      ) async {
+        throw PlatformException(
+          code: 'error',
+          message: 'Native iOS presentation failed',
+        );
+      });
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          channel,
+          null,
+        ),
+      );
+      String? copied;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            copied = call.arguments['text'] as String;
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+      Get.put<JobListingRepository>(_Jobs(liveJob()));
+      await mount(
+        tester,
+        JobDetailsScreen(jobData: JobModel.fromJson(liveJob()).toDisplayMap()),
+      );
+      final share = find.widgetWithText(OutlinedButton, 'Share job');
+      await tester.ensureVisible(share);
+      await tester.pumpAndSettle();
+      await tester.tap(share);
+      await tester.pumpAndSettle();
+      expect(find.text('Share unavailable'), findsOneWidget);
+      expect(find.text('Copy link'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.text('Copy link'));
+      await tester.pumpAndSettle();
+      expect(copied, 'https://evpitch.com/alljobs/job-1');
+      expect(find.text('Share unavailable'), findsNothing);
+      expect(find.text('Job link copied.'), findsOneWidget);
+      expect(tester.widget<OutlinedButton>(share).onPressed, isNotNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  testWidgets(
+    'a pending share prevents duplicate requests and survives closing details',
+    (tester) async {
+      const channel = MethodChannel('dev.fluttercommunity.plus/share');
+      final pending = Completer<String>();
+      var calls = 0;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
+        call,
+      ) {
+        calls++;
+        return pending.future;
+      });
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          channel,
+          null,
+        ),
+      );
+      Get.put<JobListingRepository>(_Jobs(liveJob()));
+      await mount(
+        tester,
+        JobDetailsScreen(jobData: JobModel.fromJson(liveJob()).toDisplayMap()),
+      );
+      final share = find.widgetWithText(OutlinedButton, 'Share job');
+      await tester.ensureVisible(share);
+      await tester.pumpAndSettle();
+      final callback = tester.widget<OutlinedButton>(share).onPressed!;
+      callback();
+      callback();
+      await tester.pump();
+      expect(calls, 1);
+      expect(tester.widget<OutlinedButton>(share).onPressed, isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+      pending.complete('');
+      await tester.pump();
+      expect(tester.takeException(), isNull);
     },
   );
 }

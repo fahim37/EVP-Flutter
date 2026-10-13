@@ -132,9 +132,11 @@ class JobModel {
       createdAt: json['createdAt'] != null
           ? DateTime.parse(json['createdAt'])
           : DateTime.now(),
-      updatedAt: json['updatedAt'] != null
-          ? DateTime.parse(json['updatedAt'])
-          : DateTime.now(),
+      updatedAt:
+          DateTime.tryParse((json['updatedAt'] ?? '').toString()) ??
+          DateTime.tryParse((json['publishDate'] ?? '').toString()) ??
+          DateTime.tryParse((json['createdAt'] ?? '').toString()) ??
+          DateTime.now(),
     );
   }
 
@@ -199,7 +201,7 @@ class JobModel {
       'salary': salaryRange,
       'timePosted': _calculateTimePosted(),
       'type': employementType,
-      'datePosted': publishDate ?? createdAt,
+      'datePosted': updatedAt,
       'logoUrl': logoUrl,
       'raw': toJson(),
     };
@@ -208,7 +210,8 @@ class JobModel {
   String get timePostedFormatted => _calculateTimePosted();
 
   String _calculateTimePosted() {
-    final date = publishDate ?? createdAt;
+    // Website job cards display updatedAt, including renewed/reapproved jobs.
+    final date = updatedAt;
     final now = DateTime.now();
     final difference = now.difference(date);
 
