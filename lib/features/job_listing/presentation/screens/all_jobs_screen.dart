@@ -157,6 +157,9 @@ class AllJobsScreen extends GetView<AllJobsController> {
                         TextField(
                           controller: controller.searchController,
                           onChanged: (val) => controller.searchText.value = val,
+                          onSubmitted: (_) =>
+                              controller.fetchJobs(isRefresh: true),
+                          textInputAction: TextInputAction.search,
                           decoration: InputDecoration(
                             hintText: "Title, Skill, Category, Location...",
                             prefixIcon: const Icon(Icons.search),

@@ -92,10 +92,11 @@ class AllJobsController extends GetxController {
       isMoreLoading.value = true;
     }
 
+    final query = searchText.value.trim();
     final result = await _getJobsUseCase(
       page: currentPage.value,
       limit: itemsPerPage,
-      search: searchText.value.isEmpty ? null : searchText.value,
+      search: query.isEmpty ? null : query,
     );
 
     result.fold(
