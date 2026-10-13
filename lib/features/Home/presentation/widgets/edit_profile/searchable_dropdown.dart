@@ -22,14 +22,13 @@ class SearchableDropdown extends StatefulWidget {
 class _SearchableDropdownState extends State<SearchableDropdown> {
   late TextEditingController _searchController;
   bool _showDropdown = false;
+  String _filterQuery = '';
   final FocusNode _focusNode = FocusNode();
-  String? _previousValue;
 
   @override
   void initState() {
     super.initState();
     _searchController = TextEditingController(text: widget.value ?? '');
-    _previousValue = widget.value;
     _focusNode.addListener(() {
       if (!_focusNode.hasFocus) {
         setState(() => _showDropdown = false);
@@ -62,7 +61,7 @@ class _SearchableDropdownState extends State<SearchableDropdown> {
     }
 
     final filtered = widget.items
-        .where((item) => item.toLowerCase().contains(_searchController.text.toLowerCase()))
+        .where((item) => item.toLowerCase().contains(_filterQuery.toLowerCase()))
         .take(5)
         .toList();
 
@@ -72,6 +71,7 @@ class _SearchableDropdownState extends State<SearchableDropdown> {
         TextField(
           controller: _searchController,
           focusNode: _focusNode,
+          onTapAlwaysCalled: true,
           decoration: InputDecoration(
             hintText: _searchController.text.isEmpty ? widget.hint : null,
             prefixIcon: const Icon(Icons.search),
@@ -81,7 +81,11 @@ class _SearchableDropdownState extends State<SearchableDropdown> {
                     onPressed: () {
                       _searchController.clear();
                       widget.onChanged(null);
-                      setState(() {});
+                      _focusNode.requestFocus();
+                      setState(() {
+                        _filterQuery = '';
+                        _showDropdown = true;
+                      });
                     },
                   )
                 : null,
@@ -92,11 +96,13 @@ class _SearchableDropdownState extends State<SearchableDropdown> {
           ),
           onChanged: (query) {
             setState(() {
-              _showDropdown = query.isNotEmpty;
+              _filterQuery = query;
+              _showDropdown = true;
             });
           },
           onTap: () {
             setState(() {
+              _filterQuery = '';
               _showDropdown = true;
             });
           },

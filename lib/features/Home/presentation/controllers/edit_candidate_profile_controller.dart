@@ -71,7 +71,7 @@ class EditCandidateProfileController extends GetxController {
   final RxList<String> cities = <String>[].obs;
   final Map<String, List<String>> countryCityMap = {};
   final RxList<String> universities = <String>[].obs;
-  final Map<String, List<String>> universitiesByCountry = {};
+  final universitiesByCountry = <String, List<String>>{}.obs;
   final RxList<String> availableSkills = <String>[].obs;
   final RxList<String> availableLanguages = <String>[].obs;
   final MediaCropService _mediaCropService = Get.find<MediaCropService>();
@@ -328,19 +328,21 @@ class EditCandidateProfileController extends GetxController {
         
         print('📦 Universities data: ${data.length} items');
 
-        universitiesByCountry.clear();
+        final loadedUniversities = <String, List<String>>{};
 
         for (var university in data) {
           final country = university['country'] as String?;
           final name = university['name'] as String?;
 
           if (country != null && name != null) {
-            if (!universitiesByCountry.containsKey(country)) {
-              universitiesByCountry[country] = [];
+            if (!loadedUniversities.containsKey(country)) {
+              loadedUniversities[country] = [];
             }
-            universitiesByCountry[country]!.add(name);
+            loadedUniversities[country]!.add(name);
           }
         }
+
+        universitiesByCountry.assignAll(loadedUniversities);
 
         print('✅ Universities loaded for ${universitiesByCountry.length} countries');
         print('   Total universities: ${data.length}');

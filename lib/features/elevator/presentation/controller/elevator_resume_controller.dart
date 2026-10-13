@@ -97,7 +97,7 @@ class ElevatorResumeController extends GetxController {
 
   // Dynamic universities from API
   var universities = <String>[].obs;
-  Map<String, List<String>> universitiesByCountry = {};
+  final universitiesByCountry = <String, List<String>>{}.obs;
 
   final List<String> jobTitles = [
     'Software Engineer',
@@ -771,19 +771,21 @@ class ElevatorResumeController extends GetxController {
         
         print("📦 Universities data: ${data.length} items");
 
-        universitiesByCountry.clear();
+        final loadedUniversities = <String, List<String>>{};
 
         for (var university in data) {
           final country = university['country'] as String?;
           final name = university['name'] as String?;
 
           if (country != null && name != null) {
-            if (!universitiesByCountry.containsKey(country)) {
-              universitiesByCountry[country] = [];
+            if (!loadedUniversities.containsKey(country)) {
+              loadedUniversities[country] = [];
             }
-            universitiesByCountry[country]!.add(name);
+            loadedUniversities[country]!.add(name);
           }
         }
+
+        universitiesByCountry.assignAll(loadedUniversities);
 
         print("✅ Universities loaded for ${universitiesByCountry.length} countries");
         print("   Total universities: ${data.length}");
