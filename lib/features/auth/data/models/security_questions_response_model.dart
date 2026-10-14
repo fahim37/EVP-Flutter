@@ -31,7 +31,7 @@ class SecurityQuestionsResponseModel {
     return SecurityQuestionsResponseModel(
       success: json['success'] ?? false,
       message: json['message'] ?? '',
-      token: json['token'],
+      token: json['resetToken'] ?? json['token'],
     );
   }
 }

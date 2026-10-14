@@ -64,7 +64,9 @@ class AuthRepositoryImpl implements AuthRepository {
     OtpVerificationRequestModel request,
   ) {
     return _apiClient.post(
-      ApiConstants.auth.otpVerifyResetPassword,
+      request.newPassword == null
+          ? ApiConstants.auth.otpVerifyResetPassword
+          : ApiConstants.auth.resetPassword,
       data: request.toJson(),
       fromJsonT: (json) => OtpVerificationResponseModel.fromJson(json),
     );

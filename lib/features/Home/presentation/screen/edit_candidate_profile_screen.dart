@@ -1,3 +1,5 @@
+import 'package:giveandtake/features/create_job/presentation/widgets/searchable_widgets.dart' as location;
+import 'package:giveandtake/core/common/widgets/country_load_status.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -358,15 +360,19 @@ class EditCandidateProfileScreen extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         _buildTextField('Email', controller.emailController),
+        Obx(() => CountryLoadStatus(
+          loading: controller.isLoadingCountries.value,
+          error: controller.countryLoadError.value,
+          onRetry: controller.loadCountriesAndCities,
+        )),
         const SizedBox(height: 16),
-        Obx(
-          () => SearchableDropdown(
-            hint: 'Select Country',
-            items: controller.countries.toList(),
-            value: controller.selectedCountry.value,
-            onChanged: controller.onCountryChanged,
-          ),
-        ),
+        Obx(() => location.SearchableDropdownField(
+          label: 'Country', hintText: 'Select Country',
+          items: controller.countries.toList(),
+          value: controller.selectedCountry.value,
+          enabled: !controller.isLoadingCountries.value,
+          onChanged: controller.onCountryChanged,
+        )),
         const SizedBox(height: 16),
         Obx(
           () => SearchableDropdown(

@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/common/widgets/country_load_status.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -384,6 +385,11 @@ class _SignupScreenState extends State<SignupScreen> {
                         Gap.h16,
 
                         //* <-----------------Country----------------->*//
+        Obx(() => CountryLoadStatus(
+          loading: jobController.isLoadingCountries.value,
+          error: jobController.countryLoadError.value,
+          onRetry: jobController.fetchCountriesAndCities,
+        )),
                         Obx(
                           () => SearchableDropdownField(
                             label: "Country",

@@ -1,3 +1,5 @@
+import 'package:giveandtake/features/create_job/presentation/widgets/searchable_widgets.dart' as location;
+import 'package:giveandtake/core/common/widgets/country_load_status.dart';
 import 'dart:io';
 
 import 'package:dotted_border/dotted_border.dart';
@@ -533,20 +535,18 @@ class ElevatorResumeScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
 
-                  // Country
-                  const Text('Country*'),
-                  const SizedBox(height: 6),
-                  Obx(
-                    () => SearchableDropdown(
-                      hint: 'Select Country',
-                      items: controller.countries.toList(),
-                      value: controller.selectedCountry.value,
-                      onChanged: (value) {
-                        controller.selectedCountry.value = value;
-                        controller.onCountryChanged(value);
-                      },
-                    ),
-                  ),
+                  Obx(() => CountryLoadStatus(
+                    loading: controller.isLoadingCountries.value,
+                    error: controller.countryLoadError.value,
+                    onRetry: controller.fetchCountriesWithCities,
+                  )),
+                  Obx(() => location.SearchableDropdownField(
+                    label: 'Country', hintText: 'Select Country', isRequired: true,
+                    items: controller.countries.toList(),
+                    value: controller.selectedCountry.value,
+                    enabled: !controller.isLoadingCountries.value,
+                    onChanged: controller.onCountryChanged,
+                  )),
                   const SizedBox(height: 12),
 
                   // City

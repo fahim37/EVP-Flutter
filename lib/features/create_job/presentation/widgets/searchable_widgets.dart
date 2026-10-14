@@ -45,6 +45,11 @@ class _SearchableDropdownFieldState extends State<SearchableDropdownField> {
   void _openDropdownSheet() {
     if (!widget.enabled) return;
 
+    // Options arrive asynchronously after this widget is first built.
+    // Start each opening from the latest list, without a previous search filter.
+    _searchController.clear();
+    filteredItems = List.of(widget.items);
+
     showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,

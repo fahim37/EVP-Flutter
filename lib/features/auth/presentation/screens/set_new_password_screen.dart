@@ -53,25 +53,32 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
     if (_passwordTEController.text.isEmpty ||
         _confirmPasswordTEController.text.isEmpty ||
         _passwordTEController.text != _confirmPasswordTEController.text ||
-        !PasswordPolicy.isValid(_passwordTEController.text.trim())) {
+        !PasswordPolicy.isValid(_passwordTEController.text)) {
       _showValidationError.value = true;
       return;
     }
 
     _showValidationError.value = false;
 
-    // Trim whitespace from password to avoid issues
-    final cleanPassword = _passwordTEController.text.trim();
-
-    _authController.setNewPass(
-      widget.email.trim(),
-      widget.otp.trim(),
-      cleanPassword,
-    );
+    final password = _passwordTEController.text;
+    if (widget.otp.isEmpty && _authController.securityToken != null) {
+      _authController.resetPasswordWithToken(
+        token: _authController.securityToken!,
+        newPassword: password,
+      );
+    } else {
+      _authController.setNewPass(
+        widget.email.trim().toLowerCase(),
+        widget.otp.trim(),
+        password,
+      );
+    }
   }
 
   @override
   void dispose() {
+    _passwordFocus.dispose();
+    _confirmPasswordFocus.dispose();
     _passwordTEController.dispose();
     _confirmPasswordTEController.dispose();
     _obscurePassword.dispose();

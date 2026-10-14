@@ -10,7 +10,7 @@ class OtpVerifyRequestModel {
   // Convert Model to JSON (for API request)
   Map<String, dynamic> toJson() {
     return {
-      "email": email,
+      "email": email.trim().toLowerCase(),
       "otp": otp,
     };
   }

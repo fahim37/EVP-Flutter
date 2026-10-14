@@ -9,7 +9,7 @@ class SecurityQuestionsRequestModel {
 
   Map<String, dynamic> toJson() {
     return {
-      'email': email,
+      'email': email.trim().toLowerCase(),
       'securityQuestions': securityQuestions.map((q) => q.toJson()).toList(),
     };
   }

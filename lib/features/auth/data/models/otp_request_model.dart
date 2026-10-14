@@ -10,12 +10,10 @@ class OtpVerificationRequestModel {
   });
 
   Map<String, dynamic> toJson() {
-    final map = {'email': email, 'otp': otp};
+    final map = {'email': email.trim().toLowerCase(), 'otp': otp.trim()};
     if (newPassword != null) {
       map['password'] = newPassword!;
     }
-    // keep debug print for visibility
-    print('OtpVerificationRequestModel.toJson() => $map');
     return map;
   }
 }

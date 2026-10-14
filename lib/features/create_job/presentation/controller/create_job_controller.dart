@@ -1,3 +1,5 @@
+import 'package:giveandtake/core/network/constants/api_constants.dart';
+import 'package:giveandtake/core/utils/country_catalog.dart';
 import 'dart:convert';
 
 // import 'package:dio/dio.dart';
@@ -30,6 +32,7 @@ class CreateJobPostingController extends GetxController {
   var searchCityText = ''.obs;
 
   var isLoadingCountries = false.obs;
+  final countryLoadError = ''.obs;
 
   var selectedCategory = ''.obs;
   var selectedRole = ''.obs;
@@ -51,7 +54,7 @@ class CreateJobPostingController extends GetxController {
   //   CategoryController(CategoryRepoImpl(apiClient: ApiClient())),
   // );
 
-  final String apiUrl = "https://api.evpitch.com/api/v1/countries";
+  final String apiUrl = '${ApiConstants.baseUrl}/countries';
   // final String categoryApiUrl =
   //     "https://api.evpitch.com/api/v1/category/job-category";
 
@@ -64,34 +67,26 @@ class CreateJobPostingController extends GetxController {
 
   /// Fetch all countries and cities
   Future<void> fetchCountriesAndCities() async {
+    if (isLoadingCountries.value) return;
+    isLoadingCountries.value = true;
+    countryLoadError.value = '';
     try {
-      isLoadingCountries.value = true;
-      final response = await http.get(Uri.parse(apiUrl));
-
-      if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
-        final List<dynamic> countryData = data["data"];
-
-        allCountriesData.assignAll(
-          countryData.map(
-            (e) => {
-              "country": e["country"],
-              "cities": List<String>.from(e["cities"]),
-            },
-          ),
-        );
-
-        countriesList.assignAll(
-          allCountriesData.map((e) => e["country"] as String),
-        );
-      } else {
-        Get.snackbar(
-          "Error",
-          "Failed to load countries (${response.statusCode})",
-        );
-      }
-    } catch (e) {
-      Get.snackbar("Error", "Error fetching countries: $e");
+      final response = await http
+          .get(Uri.parse(apiUrl))
+          .timeout(const Duration(seconds: 30));
+      if (response.statusCode != 200) throw Exception('Country request failed');
+      final catalog = parseCountryCatalog(jsonDecode(response.body));
+      allCountriesData.assignAll(
+        catalog.entries.map(
+          (entry) => <String, dynamic>{
+            'country': entry.key,
+            'cities': entry.value,
+          },
+        ),
+      );
+      countriesList.assignAll(catalog.keys.toList()..sort());
+    } catch (_) {
+      countryLoadError.value = 'Unable to load countries. Please try again.';
     } finally {
       isLoadingCountries.value = false;
     }
@@ -128,6 +123,4 @@ class CreateJobPostingController extends GetxController {
         )
         .toList();
   }
-
-  
 }

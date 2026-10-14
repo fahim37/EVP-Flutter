@@ -6,7 +6,7 @@ class ResetPasswordRequestModel{
   /// Convert class to JSON for API request
   Map<String, dynamic> toJson() {
     return {
-      "email": email,
+      "email": email.trim().toLowerCase(),
     };
   }
 }

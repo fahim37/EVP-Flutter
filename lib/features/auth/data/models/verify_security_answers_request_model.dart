@@ -8,6 +8,6 @@ class VerifySecurityAnswersRequestModel {
   });
 
   Map<String, dynamic> toJson() {
-    return {'email': email, 'answers': answers};
+    return {'email': email.trim().toLowerCase(), 'answers': answers};
   }
 }

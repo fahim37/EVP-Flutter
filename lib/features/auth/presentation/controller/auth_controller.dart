@@ -522,7 +522,7 @@ class AuthController extends BaseController {
     setError("");
 
     try {
-      //* <--- For reset password flow, we use the OTP verification endpoint with the new password --->
+      // The repository sends requests containing a password to /reset-password.
       final request = OtpVerificationRequestModel(
         email: email,
         otp: otp,

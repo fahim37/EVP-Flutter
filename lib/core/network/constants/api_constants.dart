@@ -165,6 +165,7 @@ class AuthEndpoints {
   final String resetPass = '$_base/forget'; // Send OTP for forgot password
   final String otpVerifyResetPassword =
       '$_base/verify-reset-otp'; // OTP verification for password reset
+  final String resetPassword = '$_base/reset-password';
   final String otpVerifyRegister =
       '$_base/verify'; // OTP verification (register flow)
   final String changePassword =

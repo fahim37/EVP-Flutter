@@ -11,7 +11,6 @@ class AppInitializer {
 
     setupServiceLocator();
 
-    // StripeInitializer.intiStripe();
 
     // NOTE: the socket is intentionally NOT initialized here. At first launch
     // there is no access token yet, so an early socket would connect

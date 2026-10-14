@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/utils/country_catalog.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -123,7 +124,7 @@ class EditCandidateProfileController extends GetxController {
 
   Future<void> _initializeFormData() async {
     await Future.wait([
-      _loadCountriesAndCities(),
+      loadCountriesAndCities(),
       _loadLanguageOptions(),
       _loadSkillOptions(),
       _loadUniversities(),
@@ -219,38 +220,30 @@ class EditCandidateProfileController extends GetxController {
     networkBannerUrl.value = resume.banner;
   }
 
-  Future<void> _loadCountriesAndCities() async {
+  final isLoadingCountries = false.obs;
+  final countryLoadError = ''.obs;
+
+  Future<void> loadCountriesAndCities() async {
+    if (isLoadingCountries.value) return;
+    isLoadingCountries.value = true;
+    countryLoadError.value = '';
     try {
-      final token = await Get.find<AuthStorageService>().getAccessToken();
       final response = await http.get(
         Uri.parse('${ApiConstants.baseUrl}/countries'),
-        headers: {'Authorization': 'Bearer $token'},
-      );
-
-      if (response.statusCode != 200) return;
-
-      final decoded = jsonDecode(response.body);
-      final data = decoded['data'] as List<dynamic>? ?? [];
-
-      countryCityMap.clear();
-      for (final item in data) {
-        final country = (item['country'] ?? '').toString().trim();
-        final rawCities = item['cities'] as List<dynamic>? ?? const [];
-        final cityNames = rawCities
-            .map((city) => city.toString().trim())
-            .where((city) => city.isNotEmpty)
-            .toSet()
-            .toList()
-          ..sort();
-
-        if (country.isNotEmpty) {
-          countryCityMap[country] = cityNames;
-        }
-      }
-
-      countries.assignAll(countryCityMap.keys.toList()..sort());
+        headers: const {'Accept': 'application/json'},
+      ).timeout(const Duration(seconds: 30));
+      if (response.statusCode != 200) throw Exception('Country request failed');
+      final catalog = parseCountryCatalog(jsonDecode(response.body));
+      countryCityMap
+        ..clear()
+        ..addAll(catalog);
+      countries.assignAll(catalog.keys.toList()..sort());
       _syncCitiesForSelectedCountry(resetSelectedCity: false);
-    } catch (_) {}
+    } catch (_) {
+      countryLoadError.value = 'Unable to load countries. Please try again.';
+    } finally {
+      isLoadingCountries.value = false;
+    }
   }
 
   Future<void> _loadLanguageOptions() async {

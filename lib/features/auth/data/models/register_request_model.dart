@@ -21,7 +21,7 @@ class RegisterRequestModel {
   Map<String, dynamic> toJson() {
     return {
       'name': name,
-      'email': email,
+      'email': email.trim().toLowerCase(),
       'password': password,
       'phoneNum': phoneNum,
       'address': address,

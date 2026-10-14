@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/utils/country_catalog.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -673,40 +674,30 @@ class ElevatorResumeController extends GetxController {
   }
 
   /// ================== API CALLS ==================
+  final isLoadingCountries = false.obs;
+  final countryLoadError = ''.obs;
+
   Future<void> fetchCountriesWithCities() async {
+    if (isLoadingCountries.value) return;
+    isLoadingCountries.value = true;
+    countryLoadError.value = '';
     try {
-      print("🌍 Fetching countries from API...");
-      final url = '${ApiConstants.baseUrl}/countries';
-      print("🔗 URL: $url");
-
-      final token = await Get.find<AuthStorageService>().getAccessToken();
       final response = await http.get(
-        Uri.parse(url),
-        headers: {'Authorization': 'Bearer $token'},
-      );
-
-      print("📡 Response status: ${response.statusCode}");
-
-      if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
-        print("📦 Response data keys: ${data.keys}");
-
-        for (var country in data['data']) {
-          if (country['cities'] != null &&
-              (country['cities'] as List).isNotEmpty) {
-            countryCityMap[country['country']] = List<String>.from(
-              country['cities'],
-            );
-          }
-        }
-
-        countries.value = countryCityMap.keys.toList();
-        print("✅ Countries loaded: ${countries.length}");
-      } else {
-        print("❌ Failed to load countries - Status: ${response.statusCode}");
-      }
-    } catch (e) {
-      print("❌ Error fetching countries: $e");
+        Uri.parse('${ApiConstants.baseUrl}/countries'),
+        headers: const {'Accept': 'application/json'},
+      ).timeout(const Duration(seconds: 30));
+      if (response.statusCode != 200) throw Exception('Country request failed');
+      final catalog = parseCountryCatalog(jsonDecode(response.body));
+      countryCityMap
+        ..clear()
+        ..addAll(catalog);
+      countries.assignAll(catalog.keys.toList()..sort());
+      final selected = selectedCountry.value;
+      if (selected != null) cities.assignAll(countryCityMap[selected] ?? <String>[]);
+    } catch (_) {
+      countryLoadError.value = 'Unable to load countries. Please try again.';
+    } finally {
+      isLoadingCountries.value = false;
     }
   }
 

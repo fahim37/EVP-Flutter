@@ -130,7 +130,7 @@ class _AppDrawerState extends State<AppDrawer> {
     final pages = await _contentPagesRepository.fetchPublishedPages();
     if (!mounted) return;
     setState(() {
-      _customPages = pages.where(isCustomPage).toList(growable: false);
+      _customPages = pages.where(isMobileSidebarPage).toList(growable: false);
     });
   }
 
