@@ -167,9 +167,13 @@ class _ManageJobPostScreenState extends State<ManageJobPostScreen> {
                             children: [
                               IconButton(
                                 icon: const Icon(Icons.remove_red_eye_outlined),
-                                onPressed: () => Get.to(
-                                  () => JobDetailEditScreen(jobId: job.id),
-                                ),
+                                onPressed: () async {
+                                  await Get.to(
+                                    () => JobDetailEditScreen(jobId: job.id),
+                                  );
+                                  if (!mounted) return;
+                                  await _onRefresh();
+                                },
                               ),
                               const SizedBox(width: 8),
                               Expanded(

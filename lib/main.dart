@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_quill/flutter_quill.dart'
     show FlutterQuillLocalizations;
@@ -35,8 +36,15 @@ class MyApp extends StatelessWidget {
         FlutterQuillLocalizations.delegate,
       ],
       supportedLocales: const [Locale('en')],
-      builder: (context, child) =>
-          ChatbotOverlay(child: child ?? const SizedBox.shrink()),
+      builder: (context, child) => Shortcuts(
+        shortcuts: const <ShortcutActivator, Intent>{
+          SingleActivator(LogicalKeyboardKey.keyV, meta: true):
+              PasteTextIntent(SelectionChangedCause.keyboard),
+          SingleActivator(LogicalKeyboardKey.keyV, control: true):
+              PasteTextIntent(SelectionChangedCause.keyboard),
+        },
+        child: ChatbotOverlay(child: child ?? const SizedBox.shrink()),
+      ),
       getPages: [
         GetPage(
           name: '/pages/:slug',

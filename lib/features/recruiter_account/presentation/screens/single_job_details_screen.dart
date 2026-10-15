@@ -284,6 +284,7 @@ class _JobDetailEditScreenState extends State<JobDetailEditScreen> {
                 const Text("Category *"),
                 SizedBox(height: 5),
                 DropdownButtonFormField<String>(
+                  isExpanded: true,
                   value: controller.selectedCategory.value.isEmpty
                       ? null
                       : controller.selectedCategory.value,
@@ -313,7 +314,11 @@ class _JobDetailEditScreenState extends State<JobDetailEditScreen> {
                       .map(
                         (c) => DropdownMenuItem(
                           value: c.name,
-                          child: Text(c.name),
+                          child: Text(
+                            c.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                       )
                       .toList(),
@@ -328,6 +333,7 @@ class _JobDetailEditScreenState extends State<JobDetailEditScreen> {
 
                 const Text("Role *"),
                 DropdownButtonFormField<String>(
+                  isExpanded: true,
                   value: controller.selectedRole.value.isEmpty
                       ? null
                       : controller.selectedRole.value,
@@ -354,7 +360,16 @@ class _JobDetailEditScreenState extends State<JobDetailEditScreen> {
                     ),
                   ),
                   items: controller.roles
-                      .map((r) => DropdownMenuItem(value: r, child: Text(r)))
+                      .map(
+                        (r) => DropdownMenuItem(
+                          value: r,
+                          child: Text(
+                            r,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      )
                       .toList(),
                   onChanged: (v) {
                     controller.selectedRole.value = v ?? '';
