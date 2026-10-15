@@ -548,7 +548,7 @@ class _PublicViewCandidateScreenState extends State<PublicViewCandidateScreen> {
       backgroundColor: Colors.white,
       appBar: AppBar(
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
+          icon: const Icon(Icons.arrow_back_ios_sharp, color: Colors.white),
           onPressed: () => Get.back(),
         ),
         title: const Text(
