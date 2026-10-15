@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
+import '../../../../core/network/interceptor/session_recovery_interceptor.dart';
 import 'package:giveandtake/core/contracts/web/job_application_contract.dart';
 
 import '../../../../core/network/constants/api_constants.dart';
@@ -22,12 +23,15 @@ class JobApplicationRepositoryImpl implements JobApplicationRepository {
 
   Future<Dio> _authorizedDio({bool isMultipart = false}) async {
     final dio = Dio();
+    dio.interceptors.add(SessionRecoveryInterceptor(dio));
     dio.options.headers.addAll({
       'Accept': 'application/json',
       'Content-Type': isMultipart ? 'multipart/form-data' : 'application/json',
     });
 
-    final token = await _secureStoreServices.retrieveData(KeyConstants.accessToken);
+    final token = await _secureStoreServices.retrieveData(
+      KeyConstants.accessToken,
+    );
     if (token != null && token.isNotEmpty) {
       dio.options.headers['Authorization'] = 'Bearer $token';
     }
@@ -42,10 +46,7 @@ class JobApplicationRepositoryImpl implements JobApplicationRepository {
     try {
       final dio = await _authorizedDio(isMultipart: true);
       final payload = JobApplicationPayloadBuilder.buildResumeUpload(
-        ResumeUploadInput(
-          userId: userId,
-          file: file,
-        ),
+        ResumeUploadInput(userId: userId, file: file),
       );
 
       final response = await dio.post(
@@ -69,7 +70,8 @@ class JobApplicationRepositoryImpl implements JobApplicationRepository {
           NetworkSuccess(
             data: resumeId,
             message:
-                responseData is Map<String, dynamic> && responseData['message'] != null
+                responseData is Map<String, dynamic> &&
+                    responseData['message'] != null
                 ? responseData['message'].toString()
                 : 'Resume uploaded successfully',
             statusCode: response.statusCode ?? 200,
@@ -98,10 +100,7 @@ class JobApplicationRepositoryImpl implements JobApplicationRepository {
       );
     } catch (e) {
       return Left(
-        NetworkFailure(
-          message: 'Failed to upload resume: $e',
-          statusCode: 500,
-        ),
+        NetworkFailure(message: 'Failed to upload resume: $e', statusCode: 500),
       );
     }
   }
@@ -120,7 +119,8 @@ class JobApplicationRepositoryImpl implements JobApplicationRepository {
       final responseData = response.data;
       if (responseData is Map<String, dynamic>) {
         final statusCode = response.statusCode ?? 200;
-        final message = responseData['message']?.toString() ??
+        final message =
+            responseData['message']?.toString() ??
             'Application submitted successfully';
         final data = responseData['data'] is Map<String, dynamic>
             ? responseData['data'] as Map<String, dynamic>
@@ -136,12 +136,7 @@ class JobApplicationRepositoryImpl implements JobApplicationRepository {
           );
         }
 
-        return Left(
-          NetworkFailure(
-            message: message,
-            statusCode: statusCode,
-          ),
-        );
+        return Left(NetworkFailure(message: message, statusCode: statusCode));
       }
 
       return Left(

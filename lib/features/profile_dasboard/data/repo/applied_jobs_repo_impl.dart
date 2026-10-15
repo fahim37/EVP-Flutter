@@ -1,5 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
+import '../../../../core/network/interceptor/session_recovery_interceptor.dart';
 
 import '../../../../core/network/constants/api_constants.dart';
 import '../../../../core/network/constants/key_constants.dart';
@@ -26,6 +27,7 @@ class AppliedJobsRepoImpl implements AppliedJobsRepo {
 
       // Create Dio instance
       final dio = Dio();
+      dio.interceptors.add(SessionRecoveryInterceptor(dio));
 
       // Get auth token
       final token = await _secureStoreServices.retrieveData(

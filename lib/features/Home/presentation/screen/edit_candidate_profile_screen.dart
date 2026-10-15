@@ -1,4 +1,5 @@
-import 'package:giveandtake/features/create_job/presentation/widgets/searchable_widgets.dart' as location;
+import 'package:giveandtake/features/create_job/presentation/widgets/searchable_widgets.dart'
+    as location;
 import 'package:giveandtake/core/common/widgets/country_load_status.dart';
 import 'dart:io';
 
@@ -129,7 +130,9 @@ class EditCandidateProfileScreen extends StatelessWidget {
               height: 50,
               child: Obx(
                 () => ElevatedButton(
-                  onPressed: controller.isUpdating.value
+                  onPressed:
+                      controller.isUpdating.value ||
+                          controller.isDeletingImage.value
                       ? null
                       : controller.updateProfile,
                   style: ElevatedButton.styleFrom(
@@ -220,16 +223,21 @@ class EditCandidateProfileScreen extends StatelessWidget {
                                 ),
                               ),
                               const SizedBox(width: 8),
-                              Container(
-                                padding: const EdgeInsets.all(6),
-                                decoration: const BoxDecoration(
-                                  color: Colors.white,
-                                  shape: BoxShape.circle,
-                                ),
-                                child: const Icon(
-                                  Icons.delete,
-                                  size: 20,
-                                  color: Colors.black54,
+                              GestureDetector(
+                                onTap: controller.isDeletingImage.value
+                                    ? null
+                                    : controller.deleteBanner,
+                                child: Container(
+                                  padding: const EdgeInsets.all(6),
+                                  decoration: const BoxDecoration(
+                                    color: Colors.white,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: const Icon(
+                                    Icons.delete,
+                                    size: 20,
+                                    color: Colors.black54,
+                                  ),
                                 ),
                               ),
                             ],
@@ -295,19 +303,26 @@ class EditCandidateProfileScreen extends StatelessWidget {
                               color: Colors.black54,
                             ),
                           ),
-                          const SizedBox(width: 4),
-                          Container(
-                            padding: const EdgeInsets.all(6),
-                            decoration: const BoxDecoration(
-                              color: Colors.white,
-                              shape: BoxShape.circle,
+                          if (image != null) ...[
+                            const SizedBox(width: 4),
+                            GestureDetector(
+                              onTap: controller.isDeletingImage.value
+                                  ? null
+                                  : controller.deletePhoto,
+                              child: Container(
+                                padding: const EdgeInsets.all(6),
+                                decoration: const BoxDecoration(
+                                  color: Colors.white,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(
+                                  Icons.delete,
+                                  size: 16,
+                                  color: Colors.black54,
+                                ),
+                              ),
                             ),
-                            child: const Icon(
-                              Icons.delete,
-                              size: 16,
-                              color: Colors.black54,
-                            ),
-                          ),
+                          ],
                         ],
                       ),
                     ),
@@ -360,19 +375,24 @@ class EditCandidateProfileScreen extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         _buildTextField('Email', controller.emailController),
-        Obx(() => CountryLoadStatus(
-          loading: controller.isLoadingCountries.value,
-          error: controller.countryLoadError.value,
-          onRetry: controller.loadCountriesAndCities,
-        )),
+        Obx(
+          () => CountryLoadStatus(
+            loading: controller.isLoadingCountries.value,
+            error: controller.countryLoadError.value,
+            onRetry: controller.loadCountriesAndCities,
+          ),
+        ),
         const SizedBox(height: 16),
-        Obx(() => location.SearchableDropdownField(
-          label: 'Country', hintText: 'Select Country',
-          items: controller.countries.toList(),
-          value: controller.selectedCountry.value,
-          enabled: !controller.isLoadingCountries.value,
-          onChanged: controller.onCountryChanged,
-        )),
+        Obx(
+          () => location.SearchableDropdownField(
+            label: 'Country',
+            hintText: 'Select Country',
+            items: controller.countries.toList(),
+            value: controller.selectedCountry.value,
+            enabled: !controller.isLoadingCountries.value,
+            onChanged: controller.onCountryChanged,
+          ),
+        ),
         const SizedBox(height: 16),
         Obx(
           () => SearchableDropdown(

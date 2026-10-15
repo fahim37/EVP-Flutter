@@ -17,6 +17,7 @@ import '../../../../core/common/widgets/form_error_message.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../controller/auth_controller.dart';
+import '../../../../core/network/services/secure_store_services.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -44,6 +45,7 @@ class _LoginScreenState extends State<LoginScreen>
   @override
   void initState() {
     super.initState();
+    _loadRememberedEmail();
 
     // Signup can still be building while this route is mounted, so reset the
     // shared reactive state after this frame instead of notifying its Obx here.
@@ -61,6 +63,8 @@ class _LoginScreenState extends State<LoginScreen>
 
   @override
   void dispose() {
+    _emailController.dispose();
+    _emailFocus.dispose();
     _obscurePassword.dispose();
 
     _passwordController.dispose();
@@ -69,6 +73,16 @@ class _LoginScreenState extends State<LoginScreen>
 
     // _authController.dispose();
     super.dispose();
+  }
+
+  Future<void> _loadRememberedEmail() async {
+    final storage = SecureStoreServices();
+    final email = await storage.retrieveData('email');
+    final remembered = await storage.retrieveData('rememberMe');
+    await storage.deleteData('password');
+    if (!mounted) return;
+    if (_emailController.text.isEmpty) _emailController.text = email ?? '';
+    rememberMeController.rememberMe.value = remembered == 'true';
   }
 
   /// [Submit the form]
@@ -269,6 +283,13 @@ class _LoginScreenState extends State<LoginScreen>
                               ),
                             ),
                           ],
+                        ),
+                        const Text(
+                          'Stay signed in for 12 hours, or 30 days with Remember Me.',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColors.textGrey,
+                          ),
                         ),
                         Gap.h16,
 

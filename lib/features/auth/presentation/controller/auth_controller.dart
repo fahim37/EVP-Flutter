@@ -36,6 +36,7 @@ import '../../../../core/network/services/secure_store_services.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../Home/presentation/screen/home_screen.dart';
 import 'remember_me_controller.dart';
+import '../../../../core/network/services/session_recovery_service.dart';
 
 class AuthController extends BaseController {
   final AuthRepository _authRepository;
@@ -102,7 +103,12 @@ class AuthController extends BaseController {
     setLoading(true);
     setError("");
 
-    final request = LoginRequestModel(email: email, password: password);
+    final rememberMe = rememberMeController?.rememberMe.value ?? false;
+    final request = LoginRequestModel(
+      email: email,
+      password: password,
+      rememberMe: rememberMe,
+    );
 
     final result = await _authRepository.login(request);
 
@@ -115,6 +121,26 @@ class AuthController extends BaseController {
       },
       (success) async {
         final user = success.data.user;
+        final secureStore = SecureStoreServices();
+        await secureStore.deleteData('password');
+        if (rememberMe) {
+          await secureStore.storeData('email', email.trim().toLowerCase());
+          await secureStore.storeData('rememberMe', 'true');
+        } else {
+          await secureStore.deleteData('email');
+          await secureStore.deleteData('rememberMe');
+        }
+        if (SessionRecoveryService.pending) {
+          await _authStorageService.storeAuthData(
+            accessToken: success.data.accessToken,
+            refreshToken: success.data.refreshToken,
+            userId: user.id,
+            userRole: user.role,
+          );
+          isLoggedIn.value = true;
+          setLoading(false);
+          if (SessionRecoveryService.resumeFor(user.id)) return;
+        }
         if (user.role == 'candidate') {
           await _authStorageService.storeAuthData(
             accessToken: success.data.accessToken,
@@ -130,11 +156,6 @@ class AuthController extends BaseController {
             Get.find<GetUserProfileService>().setUserInfo(user);
           } catch (_) {
             // If service not found, ignore silently (DI should normally register it)
-          }
-          if (rememberMeController!.rememberMe.value) {
-            final secureStore = SecureStoreServices();
-            secureStore.storeData('email', email);
-            secureStore.storeData('password', password);
           }
           isLoggedIn.value = true;
           setLoading(false);
@@ -199,11 +220,6 @@ class AuthController extends BaseController {
             Get.find<GetUserProfileService>().setUserInfo(user);
           } catch (_) {}
 
-          if (rememberMeController!.rememberMe.value) {
-            final secureStore = SecureStoreServices();
-            secureStore.storeData('email', email);
-            secureStore.storeData('password', password);
-          }
           isLoggedIn.value = true;
           setLoading(false);
 
@@ -243,11 +259,6 @@ class AuthController extends BaseController {
             Get.find<GetUserProfileService>().setUserInfo(user);
           } catch (_) {}
 
-          if (rememberMeController!.rememberMe.value) {
-            final secureStore = SecureStoreServices();
-            secureStore.storeData('email', email);
-            secureStore.storeData('password', password);
-          }
           isLoggedIn.value = true;
           setLoading(false);
 
@@ -332,8 +343,8 @@ class AuthController extends BaseController {
       (success) {
         DPrint.log("reset pass success: ${success.data.message}");
         Get.snackbar(
-          'OTP Sent',
-          'We have sent an OTP to $email. Please check your email.',
+          'Check your email',
+          'If an account exists for this email, you will receive a password reset code.',
           backgroundColor: const Color(0xFF10B287),
           colorText: Colors.white,
           snackPosition: SnackPosition.BOTTOM,
@@ -361,7 +372,10 @@ class AuthController extends BaseController {
       },
       (success) {
         DPrint.log("reset pass success result : ${success.data.message}");
-        Get.snackbar("OTP Sent", "We have resent the OTP to $email");
+        Get.snackbar(
+          'Check your email',
+          'If an account exists for this email, you will receive a password reset code.',
+        );
         resetOtpTimer();
         setLoading(false);
       },

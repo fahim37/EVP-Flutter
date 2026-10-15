@@ -1,5 +1,10 @@
 import 'dart:async';
 import 'dart:io';
+import '../../../../core/network/api_client.dart';
+import '../../../../core/network/constants/api_constants.dart';
+import '../../../Home/presentation/screen/candidate_dashboard_screen.dart';
+import '../../../elevator/presentation/screens/elevator_resume_screen.dart';
+import '../../../recruiter_account/presentation/screens/video_upload_screen.dart';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -405,6 +410,56 @@ class JobApplicationController extends GetxController {
       final availability = JobAvailability.fromJob(jobData.value);
       if (!availability.canApply) {
         Get.snackbar('Applications closed', availability.message!);
+        return;
+      }
+      final requirementsResult = await ApiClient().get(
+        '${ApiConstants.baseUrl}/applied-jobs/me/requirements',
+        fromJsonT: (json) => json as Map<String, dynamic>,
+      );
+      final requirements = requirementsResult.fold<Map<String, dynamic>?>((
+        failure,
+      ) {
+        Get.snackbar('Unable to check profile', failure.message);
+        return null;
+      }, (success) => success.data);
+      if (requirements == null) return;
+      if (requirements['profileComplete'] != true ||
+          requirements['pitchReady'] != true) {
+        final completeProfile = requirements['profileComplete'] != true;
+        final proceed = await Get.dialog<bool>(
+          AlertDialog(
+            title: Text(
+              completeProfile
+                  ? 'Complete your profile'
+                  : 'Upload your video pitch',
+            ),
+            content: const Text(
+              'Complete your profile and a processed video pitch before applying. Your application answers will stay on this screen.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Get.back(result: false),
+                child: const Text('Stay here'),
+              ),
+              TextButton(
+                onPressed: () => Get.back(result: true),
+                child: const Text('Continue'),
+              ),
+            ],
+          ),
+        );
+        if (proceed == true) {
+          if (!completeProfile) {
+            await Get.to(() => const VideoUploadScreen());
+          } else if (requirements['profileExists'] == true) {
+            await Get.to(() => const CandidateDashboardScreen());
+          } else {
+            await Get.to(
+              () => const ElevatorResumeScreen(returnToApplication: true),
+            );
+          }
+          await fetchUserProfile();
+        }
         return;
       }
 

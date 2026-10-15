@@ -1,4 +1,5 @@
-import 'package:giveandtake/features/create_job/presentation/widgets/searchable_widgets.dart' as location;
+import 'package:giveandtake/features/create_job/presentation/widgets/searchable_widgets.dart'
+    as location;
 import 'package:giveandtake/core/common/widgets/country_load_status.dart';
 import 'dart:io';
 
@@ -16,14 +17,28 @@ import '../widgets/experience_form_section.dart';
 import '../widgets/photo_bio_section.dart';
 import '../widgets/skills_section.dart';
 
-class ElevatorResumeScreen extends StatelessWidget {
-  const ElevatorResumeScreen({super.key});
+class ElevatorResumeScreen extends StatefulWidget {
+  const ElevatorResumeScreen({super.key, this.returnToApplication = false});
+  final bool returnToApplication;
+
+  @override
+  State<ElevatorResumeScreen> createState() => _ElevatorResumeScreenState();
+}
+
+class _ElevatorResumeScreenState extends State<ElevatorResumeScreen> {
+  late final ElevatorResumeController controller;
+  bool get returnToApplication => widget.returnToApplication;
+
+  @override
+  void initState() {
+    super.initState();
+    Get.delete<ElevatorResumeController>(force: true);
+    controller = Get.put(ElevatorResumeController());
+    controller.returnToApplication = returnToApplication;
+  }
 
   @override
   Widget build(BuildContext context) {
-    // Delete previous instance and create fresh controller each time
-    Get.delete<ElevatorResumeController>(force: true);
-    final controller = Get.put(ElevatorResumeController());
     final theme = Theme.of(context);
 
     return AppScaffold(
@@ -31,13 +46,16 @@ class ElevatorResumeScreen extends StatelessWidget {
       appBar: AppBar(
         elevation: 0,
         leading: IconButton(
-         
           icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white),
           onPressed: () {
+            if (returnToApplication) {
+              Get.back();
+              return;
+            }
             Get.offAll(() => const HomeScreen());
           },
         ),
-         backgroundColor: Color(0xFF2B7FD0),
+        backgroundColor: Color(0xFF2B7FD0),
         title: const Text(
           'Create Your Profile',
           style: TextStyle(color: Colors.white),
@@ -535,18 +553,24 @@ class ElevatorResumeScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
 
-                  Obx(() => CountryLoadStatus(
-                    loading: controller.isLoadingCountries.value,
-                    error: controller.countryLoadError.value,
-                    onRetry: controller.fetchCountriesWithCities,
-                  )),
-                  Obx(() => location.SearchableDropdownField(
-                    label: 'Country', hintText: 'Select Country', isRequired: true,
-                    items: controller.countries.toList(),
-                    value: controller.selectedCountry.value,
-                    enabled: !controller.isLoadingCountries.value,
-                    onChanged: controller.onCountryChanged,
-                  )),
+                  Obx(
+                    () => CountryLoadStatus(
+                      loading: controller.isLoadingCountries.value,
+                      error: controller.countryLoadError.value,
+                      onRetry: controller.fetchCountriesWithCities,
+                    ),
+                  ),
+                  Obx(
+                    () => location.SearchableDropdownField(
+                      label: 'Country',
+                      hintText: 'Select Country',
+                      isRequired: true,
+                      items: controller.countries.toList(),
+                      value: controller.selectedCountry.value,
+                      enabled: !controller.isLoadingCountries.value,
+                      onChanged: controller.onCountryChanged,
+                    ),
+                  ),
                   const SizedBox(height: 12),
 
                   // City
@@ -1019,7 +1043,9 @@ class ElevatorResumeScreen extends StatelessWidget {
                             : controller.onUploadElevatorPitchFirst,
                         style: ElevatedButton.styleFrom(
                           minimumSize: const Size(double.infinity, 52),
-                          backgroundColor: (isUploading || !hasVideo) ? Colors.grey : null,
+                          backgroundColor: (isUploading || !hasVideo)
+                              ? Colors.grey
+                              : null,
                         ),
                         child: isUploading
                             ? Row(
@@ -1039,7 +1065,11 @@ class ElevatorResumeScreen extends StatelessWidget {
                                   Text('Creating profile...'),
                                 ],
                               )
-                            : Text(hasVideo ? 'Create Profile' : 'Upload Elevator Pitch First'),
+                            : Text(
+                                hasVideo
+                                    ? 'Create Profile'
+                                    : 'Upload Elevator Pitch First',
+                              ),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -1217,7 +1247,9 @@ class _SearchableDropdownState extends State<SearchableDropdown> {
   @override
   Widget build(BuildContext context) {
     final filtered = widget.items
-        .where((item) => item.toLowerCase().contains(_filterQuery.toLowerCase()))
+        .where(
+          (item) => item.toLowerCase().contains(_filterQuery.toLowerCase()),
+        )
         .take(5)
         .toList();
 
@@ -1245,10 +1277,11 @@ class _SearchableDropdownState extends State<SearchableDropdown> {
                     },
                   )
                 : null,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 12,
             ),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
           ),
           onChanged: (query) {
             setState(() {
@@ -1296,7 +1329,10 @@ class _SearchableDropdownState extends State<SearchableDropdown> {
                       _focusNode.unfocus();
                     },
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
                       child: Text(
                         filtered[index],
                         style: const TextStyle(fontSize: 14),

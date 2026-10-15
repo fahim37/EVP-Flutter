@@ -1,10 +1,12 @@
 class LoginRequestModel {
   final String email;
   final String password;
+  final bool rememberMe;
 
   LoginRequestModel({
     required this.email,
     required this.password,
+    this.rememberMe = false,
   });
 
   // factory LoginRequestModel.fromJson(Map<String, dynamic> json) {
@@ -18,6 +20,7 @@ class LoginRequestModel {
     return {
       'email': email.trim().toLowerCase(),
       'password': password,
+      'rememberMe': rememberMe,
     };
   }
 }

@@ -274,6 +274,7 @@ class CompanyDetailsController extends BaseController {
     required String applicantId,
     required String status,
   }) async {
+    if (isLoading.value) return;
     setLoading(true);
     setError("");
 
@@ -289,6 +290,9 @@ class CompanyDetailsController extends BaseController {
       "userId": userId,
       "applicantId": applicantId,
       "status": status,
+      "expectedVersion":
+          venue.firstWhereOrNull((item) => item.id == applicantId)?.version ??
+          0,
     };
 
     final result = await _companyRepo.status(applicantId, data);
@@ -296,6 +300,7 @@ class CompanyDetailsController extends BaseController {
     result.fold(
       (fail) {
         setError(fail.message);
+        if (fail.statusCode == 409) fetchApplicantList();
         Get.snackbar(
           "Error",
           fail.message,
@@ -384,7 +389,6 @@ class CompanyDetailsController extends BaseController {
 
         // Refresh the lists
         fetchEmployee(); // This will now show the correct recruiter
-       
       },
     );
 
@@ -564,7 +568,6 @@ class CompanyDetailsController extends BaseController {
     //   snackPosition: SnackPosition.BOTTOM,
     // );
   }
-
 
   Future<void> getCandidatePublicView(String slug) async {
     setLoading(true);

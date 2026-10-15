@@ -15,6 +15,7 @@ import 'models/base_response.dart';
 import 'models/network_failure.dart';
 import 'services/connectivity_service.dart';
 import 'services/secure_store_services.dart';
+import 'services/session_recovery_service.dart';
 
 import '/core/network/models/network_success.dart';
 
@@ -24,8 +25,17 @@ class ApiClient {
   CustomCacheInterceptor? _cacheInterceptor; // <- nullable & optional
   late final ConnectivityService _connectivityService;
 
-  bool _isRefreshing = false;
-  final List<Completer<void>> _pendingRequests = [];
+  Future<bool>? _refreshInFlight;
+  bool refreshSessionRejected = false;
+
+  Future<bool> refreshSession() async {
+    final refresh = _refreshInFlight ??= _refreshToken();
+    try {
+      return await refresh;
+    } finally {
+      if (identical(_refreshInFlight, refresh)) _refreshInFlight = null;
+    }
+  }
 
   // Singleton instance
   static final ApiClient _instance = ApiClient._internal();
@@ -94,12 +104,14 @@ class ApiClient {
 
   /// Refresh token method
   Future<bool> _refreshToken() async {
+    refreshSessionRejected = false;
     try {
       final refreshToken = await _secureStoreServices.retrieveData(
         KeyConstants.refreshToken,
       );
 
       if (refreshToken == null) {
+        refreshSessionRejected = true;
         return false;
       }
 
@@ -107,6 +119,7 @@ class ApiClient {
         ApiConstants.auth.refreshToken,
         data: {'refreshToken': refreshToken},
       );
+      refreshSessionRejected = [400, 401, 403].contains(response.statusCode);
 
       final baseResponse = BaseResponse<Map<String, dynamic>>.fromJson(
         response.data,
@@ -151,6 +164,7 @@ class ApiClient {
     ProgressCallback? onSendProgress,
     ProgressCallback? onReceiveProgress,
     bool isFormData = false,
+    bool hasRetried = false,
   }) async {
     final connectivityCheck = await _checkConnectivity();
     if (connectivityCheck.isLeft()) {
@@ -188,11 +202,7 @@ class ApiClient {
     }
 
     try {
-      if (_isRefreshing) {
-        final completer = Completer<void>();
-        _pendingRequests.add(completer);
-        await completer.future;
-      }
+      if (_refreshInFlight != null) await _refreshInFlight;
 
       options = await _addAuthHeader(options, endpoint);
 
@@ -228,6 +238,46 @@ class ApiClient {
         onReceiveProgress: onReceiveProgress,
       );
 
+      // validateStatus accepts 4xx responses, so handle expiry here, before
+      // parsing BaseResponse (the old exception-only path never ran on 401).
+      if (response.statusCode == 401 &&
+          (options.headers?['Authorization'] != null || SessionRecoveryService.ownerId != null) &&
+          endpoint != ApiConstants.auth.refreshToken) {
+        if (!hasRetried) {
+          final refreshed = await refreshSession();
+          if (refreshed) {
+            return await _request<T>(
+              method: method,
+              endpoint: endpoint,
+              fromJsonT: fromJsonT,
+              data: data is FormData ? data.clone() : data,
+              fromData: fromData?.clone(),
+              queryParameters: queryParameters,
+              options: options,
+              cancelToken: cancelToken,
+              onSendProgress: onSendProgress,
+              onReceiveProgress: onReceiveProgress,
+              isFormData: isFormData,
+              hasRetried: true,
+            );
+          }
+        }
+        if (!hasRetried && !refreshSessionRejected) {
+          return const Left(
+            ServerFailure(
+              message: 'Unable to renew your session. Please try again.',
+              statusCode: 503,
+            ),
+          );
+        }
+        unawaited(SessionRecoveryService.requireLogin());
+        return const Left(
+          UnauthorizedFailure(
+            message: 'Your session has expired. Please sign in again.',
+          ),
+        );
+      }
+
       if (kDebugMode) {
         DPrint.log("☁️  BASE Response -> status: ${response.statusCode}");
       }
@@ -256,29 +306,26 @@ class ApiClient {
         ),
       );
     } on DioException catch (error) {
-      if (error.response?.statusCode == 401 && !_isRefreshing) {
-        _isRefreshing = true;
-        try {
-          if (await _refreshToken()) {
-            return _request<T>(
-              method: method,
-              endpoint: endpoint,
-              fromJsonT: fromJsonT,
-              data: data,
-              queryParameters: queryParameters,
-              options: options,
-              cancelToken: cancelToken,
-              onSendProgress: onSendProgress,
-              onReceiveProgress: onReceiveProgress,
-              isFormData: isFormData,
-            );
-          }
-        } finally {
-          _isRefreshing = false;
-          for (var completer in _pendingRequests) {
-            completer.complete();
-          }
-          _pendingRequests.clear();
+      if (error.response?.statusCode == 401 &&
+          options?.headers?['Authorization'] != null) {
+        if (!hasRetried && await refreshSession()) {
+          return await _request<T>(
+            method: method,
+            endpoint: endpoint,
+            fromJsonT: fromJsonT,
+            data: data is FormData ? data.clone() : data,
+            fromData: fromData?.clone(),
+            queryParameters: queryParameters,
+            options: options,
+            cancelToken: cancelToken,
+            onSendProgress: onSendProgress,
+            onReceiveProgress: onReceiveProgress,
+            isFormData: isFormData,
+            hasRetried: true,
+          );
+        }
+        if (hasRetried || refreshSessionRejected) {
+          unawaited(SessionRecoveryService.requireLogin());
         }
       }
       return Left(_handleDioError(error));
@@ -437,7 +484,7 @@ class ApiClient {
 
       if (refreshToken != null &&
           refreshToken.trim().isNotEmpty &&
-          await _refreshToken()) {
+          await refreshSession()) {
         final refreshedAccessToken = await _secureStoreServices.retrieveData(
           KeyConstants.accessToken,
         );

@@ -7,6 +7,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:get/get.dart';
 import 'package:giveandtake/core/contracts/web/resume_contract.dart';
+import 'package:giveandtake/core/network/api_client.dart';
+import 'package:giveandtake/core/network/authenticated_http.dart';
 import 'package:giveandtake/core/network/constants/api_constants.dart';
 import 'package:giveandtake/core/network/constants/key_constants.dart';
 import 'package:giveandtake/core/network/services/auth_storage_service.dart';
@@ -20,12 +22,15 @@ import '../../../company/data/model/candidate_resume_response_model.dart';
 class EditCandidateProfileController extends GetxController {
   final isLoading = false.obs;
   final isUpdating = false.obs;
+  final isDeletingImage = false.obs;
+  bool _hasSavedPhoto = false;
+  bool _hasSavedBanner = false;
 
   // Form Controllers
   final firstNameController = TextEditingController();
   final surnameController = TextEditingController();
   final emailController = TextEditingController();
-  
+
   final linkedinController = TextEditingController();
   final twitterController = TextEditingController();
   final facebookController = TextEditingController();
@@ -63,7 +68,7 @@ class EditCandidateProfileController extends GetxController {
   // Media
   final Rx<String?> photoPath = Rx<String?>(null); // For new local file
   final Rx<String?> networkPhotoUrl = Rx<String?>(null); // For existing URL
-  
+
   final Rx<String?> bannerPath = Rx<String?>(null); // For new local file
   final Rx<String?> networkBannerUrl = Rx<String?>(null); // For existing URL
 
@@ -103,7 +108,7 @@ class EditCandidateProfileController extends GetxController {
   void onInit() {
     super.onInit();
     aboutMeQuillController = QuillController.basic();
-    
+
     // Add listener for word count on aboutMeController
     aboutMeController.addListener(() {
       final text = aboutMeController.text;
@@ -113,7 +118,8 @@ class EditCandidateProfileController extends GetxController {
 
     // Defer all reactive state updates to after the first frame to avoid setState during build
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (Get.arguments != null && Get.arguments is CandidateResumeResponseModel) {
+      if (Get.arguments != null &&
+          Get.arguments is CandidateResumeResponseModel) {
         populateData(Get.arguments as CandidateResumeResponseModel);
       }
 
@@ -139,7 +145,7 @@ class EditCandidateProfileController extends GetxController {
     firstNameController.text = resume.firstName ?? '';
     surnameController.text = resume.lastName ?? '';
     emailController.text = resume.email ?? '';
-    
+
     selectedCountry.value = resume.country;
     selectedCity.value = resume.city;
     _syncCitiesForSelectedCountry(resetSelectedCity: false);
@@ -159,9 +165,7 @@ class EditCandidateProfileController extends GetxController {
     existingSocialLinksByLabel
       ..clear()
       ..addEntries(
-        resume.sLink.map(
-          (link) => MapEntry(link.label.toLowerCase(), link),
-        ),
+        resume.sLink.map((link) => MapEntry(link.label.toLowerCase(), link)),
       );
 
     linkedinController.text = _linkUrl('linkedin');
@@ -179,45 +183,65 @@ class EditCandidateProfileController extends GetxController {
     certifications.assignAll(resume.certifications);
 
     // Experience - from parent model
-    experienceList.assignAll(data.experiences.map((e) => {
-      '_id': e.id,
-      'jobTitle': e.position,
-      'companyName': e.company,
-      'country': e.country,
-      'city': e.city,
-      'zip': e.zip,
-      'jobCategory': e.jobCategory,
-      'startDate': _toIsoDateFormat(e.startDate),
-      'endDate': _toIsoDateFormat(e.endDate),
-      'presentlyWorkHere': e.endDate == null,
-      'description': e.jobDescription,
-    }).toList());
+    experienceList.assignAll(
+      data.experiences
+          .map(
+            (e) => {
+              '_id': e.id,
+              'jobTitle': e.position,
+              'companyName': e.company,
+              'country': e.country,
+              'city': e.city,
+              'zip': e.zip,
+              'jobCategory': e.jobCategory,
+              'startDate': _toIsoDateFormat(e.startDate),
+              'endDate': _toIsoDateFormat(e.endDate),
+              'presentlyWorkHere': e.endDate == null,
+              'description': e.jobDescription,
+            },
+          )
+          .toList(),
+    );
 
     // Education - from parent model
-    educationList.assignAll(data.education.map((e) => {
-      '_id': e.id,
-      'institution': e.instituteName.toString(),
-      'degree': e.degree,
-      'fieldOfStudy': e.fieldOfStudy,
-      'country': e.country,
-      'city': e.city,
-      'startDate': _toIsoDateFormat(e.startDate),
-      'graduationDate': _toIsoDateFormat(e.graduationDate),
-      'presentlyAttendHere': e.graduationDate == null,
-    }).toList());
+    educationList.assignAll(
+      data.education
+          .map(
+            (e) => {
+              '_id': e.id,
+              'institution': e.instituteName.toString(),
+              'degree': e.degree,
+              'fieldOfStudy': e.fieldOfStudy,
+              'country': e.country,
+              'city': e.city,
+              'startDate': _toIsoDateFormat(e.startDate),
+              'graduationDate': _toIsoDateFormat(e.graduationDate),
+              'presentlyAttendHere': e.graduationDate == null,
+            },
+          )
+          .toList(),
+    );
 
     // Awards - from parent model
-    awardsList.assignAll(data.awardsAndHonors.map((a) => {
-      '_id': a.id,
-      'title': a.title,
-      'issuer': a.programeName,
-      'year': a.programeDate?.toIso8601String().split('T').first ?? '',
-      'description': a.description,
-    }).toList());
+    awardsList.assignAll(
+      data.awardsAndHonors
+          .map(
+            (a) => {
+              '_id': a.id,
+              'title': a.title,
+              'issuer': a.programeName,
+              'year': a.programeDate?.toIso8601String().split('T').first ?? '',
+              'description': a.description,
+            },
+          )
+          .toList(),
+    );
 
     // Images
     networkPhotoUrl.value = resume.photo;
     networkBannerUrl.value = resume.banner;
+    _hasSavedPhoto = resume.photo?.isNotEmpty == true;
+    _hasSavedBanner = resume.banner?.isNotEmpty == true;
   }
 
   final isLoadingCountries = false.obs;
@@ -228,10 +252,12 @@ class EditCandidateProfileController extends GetxController {
     isLoadingCountries.value = true;
     countryLoadError.value = '';
     try {
-      final response = await http.get(
-        Uri.parse('${ApiConstants.baseUrl}/countries'),
-        headers: const {'Accept': 'application/json'},
-      ).timeout(const Duration(seconds: 30));
+      final response = await http
+          .get(
+            Uri.parse('${ApiConstants.baseUrl}/countries'),
+            headers: const {'Accept': 'application/json'},
+          )
+          .timeout(const Duration(seconds: 30));
       if (response.statusCode != 200) throw Exception('Country request failed');
       final catalog = parseCountryCatalog(jsonDecode(response.body));
       countryCityMap
@@ -259,12 +285,13 @@ class EditCandidateProfileController extends GetxController {
       final decoded = jsonDecode(response.body);
       final data = decoded['data'] as List<dynamic>? ?? [];
 
-      final options = data
-          .map((item) => (item['name'] ?? '').toString().trim())
-          .where((name) => name.isNotEmpty)
-          .toSet()
-          .toList()
-        ..sort();
+      final options =
+          data
+              .map((item) => (item['name'] ?? '').toString().trim())
+              .where((name) => name.isNotEmpty)
+              .toSet()
+              .toList()
+            ..sort();
 
       availableLanguages.assignAll(options);
     } catch (_) {}
@@ -283,12 +310,13 @@ class EditCandidateProfileController extends GetxController {
       final decoded = jsonDecode(response.body);
       final data = decoded['data'] as List<dynamic>? ?? [];
 
-      final options = data
-          .map((item) => (item['name'] ?? '').toString().trim())
-          .where((name) => name.isNotEmpty)
-          .toSet()
-          .toList()
-        ..sort();
+      final options =
+          data
+              .map((item) => (item['name'] ?? '').toString().trim())
+              .where((name) => name.isNotEmpty)
+              .toSet()
+              .toList()
+            ..sort();
 
       availableSkills.assignAll(options);
     } catch (_) {}
@@ -310,7 +338,7 @@ class EditCandidateProfileController extends GetxController {
 
       if (response.statusCode == 200) {
         final responseBody = jsonDecode(response.body);
-        
+
         // Handle both direct array and wrapped object responses
         List<dynamic> data = [];
         if (responseBody is List) {
@@ -318,7 +346,7 @@ class EditCandidateProfileController extends GetxController {
         } else if (responseBody is Map && responseBody['data'] != null) {
           data = responseBody['data'] as List<dynamic>;
         }
-        
+
         print('📦 Universities data: ${data.length} items');
 
         final loadedUniversities = <String, List<String>>{};
@@ -337,7 +365,9 @@ class EditCandidateProfileController extends GetxController {
 
         universitiesByCountry.assignAll(loadedUniversities);
 
-        print('✅ Universities loaded for ${universitiesByCountry.length} countries');
+        print(
+          '✅ Universities loaded for ${universitiesByCountry.length} countries',
+        );
         print('   Total universities: ${data.length}');
       } else {
         print('❌ Failed to load universities - Status: ${response.statusCode}');
@@ -368,6 +398,7 @@ class EditCandidateProfileController extends GetxController {
   }
 
   Future<void> pickPhoto() async {
+    if (isDeletingImage.value || isUpdating.value) return;
     final image = await _mediaCropService.pickAndCropImage(
       source: ImageSource.gallery,
       preset: MediaCropPreset.avatar,
@@ -379,6 +410,7 @@ class EditCandidateProfileController extends GetxController {
   }
 
   Future<void> pickBanner() async {
+    if (isDeletingImage.value || isUpdating.value) return;
     final image = await _mediaCropService.pickAndCropImage(
       source: ImageSource.gallery,
       preset: MediaCropPreset.banner,
@@ -389,8 +421,41 @@ class EditCandidateProfileController extends GetxController {
     }
   }
 
+  Future<void> deletePhoto() => _deleteImage(isPhoto: true);
+
+  Future<void> deleteBanner() => _deleteImage(isPhoto: false);
+
+  Future<void> _deleteImage({required bool isPhoto}) async {
+    if (isDeletingImage.value || isUpdating.value) return;
+    isDeletingImage.value = true;
+    try {
+      if (isPhoto ? _hasSavedPhoto : _hasSavedBanner) {
+        final result = await ApiClient().delete(
+          '${ApiConstants.baseUrl}/create-resume/resume/image/${isPhoto ? 'photo' : 'banner'}',
+          fromJsonT: (_) => true,
+        );
+        final deleted = result.fold((failure) {
+          Get.snackbar('Error', failure.message);
+          return false;
+        }, (_) => true);
+        if (!deleted) return;
+      }
+      if (isPhoto) {
+        photoPath.value = null;
+        networkPhotoUrl.value = null;
+        _hasSavedPhoto = false;
+      } else {
+        bannerPath.value = null;
+        networkBannerUrl.value = null;
+        _hasSavedBanner = false;
+      }
+    } finally {
+      isDeletingImage.value = false;
+    }
+  }
+
   // --- Dynamic List Helpers ---
-  
+
   void addExperience() {
     experienceList.add({
       'jobTitle': '',
@@ -448,11 +513,7 @@ class EditCandidateProfileController extends GetxController {
   }
 
   void addAward() {
-    awardsList.add({
-      'title': '',
-      'year': '',
-      'description': '',
-    });
+    awardsList.add({'title': '', 'year': '', 'description': ''});
   }
 
   void removeAward(int index) {
@@ -475,7 +536,7 @@ class EditCandidateProfileController extends GetxController {
   }
 
   void addLanguage(String lang) {
-     if (lang.isNotEmpty && !languages.contains(lang)) {
+    if (lang.isNotEmpty && !languages.contains(lang)) {
       languages.add(lang);
     }
   }
@@ -494,17 +555,16 @@ class EditCandidateProfileController extends GetxController {
     certifications.remove(cert);
   }
 
-
   // --- Update Profile ---
 
   Future<void> updateProfile() async {
-    if (isUpdating.value) return;
+    if (isUpdating.value || isDeletingImage.value) return;
     isUpdating.value = true;
 
     try {
       final secureStore = SecureStoreServices();
       final token = await secureStore.retrieveData(KeyConstants.accessToken);
-      
+
       if (token == null) {
         Get.snackbar('Error', 'Authentication error. Please log in again.');
         return;
@@ -619,47 +679,60 @@ class EditCandidateProfileController extends GetxController {
         ),
       );
 
-
       // Use MultipartRequest for PATCH
       // API Constraint: "PATCH https://api.evpitch.com/api/v1/create-resume/resume/update"
       final uri = Uri.parse(ApiConstants.resume.updateResume);
       final request = http.MultipartRequest('PATCH', uri);
-      
+
       request.headers['Authorization'] = 'Bearer $token';
       request.fields.addAll(payload.fields);
 
       for (final entry in payload.files.entries) {
         for (final file in entry.value) {
-          request.files.add(await http.MultipartFile.fromPath(entry.key, file.path));
+          request.files.add(
+            await http.MultipartFile.fromPath(entry.key, file.path),
+          );
         }
       }
 
-      final streamedResponse = await request.send();
+      final streamedResponse = await sendAuthenticated(request);
       final response = await http.Response.fromStream(streamedResponse);
 
       if (response.statusCode == 200 || response.statusCode == 201) {
         Get.back(); // Close Screen
-        Get.snackbar('Success', 'Profile updated successfully!', backgroundColor: Colors.green, colorText: Colors.white);
-        
+        Get.snackbar(
+          'Success',
+          'Profile updated successfully!',
+          backgroundColor: Colors.green,
+          colorText: Colors.white,
+        );
+
         // Refresh Dashboard Data
         // The dashboard will automatically refresh when we navigate back
         // since it uses Obx to watch resumeData
-
       } else {
-         final data = jsonDecode(response.body);
-         final msg = data['message'] ?? 'Update failed';
-         Get.snackbar('Error', msg, backgroundColor: Colors.red, colorText: Colors.white);
+        final data = jsonDecode(response.body);
+        final msg = data['message'] ?? 'Update failed';
+        Get.snackbar(
+          'Error',
+          msg,
+          backgroundColor: Colors.red,
+          colorText: Colors.white,
+        );
       }
-
     } catch (e) {
-      Get.snackbar('Error', 'An error occurred: $e', backgroundColor: Colors.red, colorText: Colors.white);
+      Get.snackbar(
+        'Error',
+        'An error occurred: $e',
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
       print(e);
     } finally {
       isUpdating.value = false;
     }
   }
 
-  @override
   @override
   void onClose() {
     firstNameController.dispose();

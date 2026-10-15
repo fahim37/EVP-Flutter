@@ -1,6 +1,7 @@
 // lib/core/network/services/auth_storage_service.dart
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'dart:convert';
 import 'package:flutx_core/flutx_core.dart';
 import 'package:get/get.dart';
 
@@ -59,6 +60,26 @@ class AuthStorageService {
 
   // Get access token
   Future<String?> getAccessToken() async {
+    final refresh = await getRefreshToken();
+    if (refresh != null) {
+      try {
+        final claims = jsonDecode(
+          utf8.decode(
+            base64Url.decode(base64Url.normalize(refresh.split('.')[1])),
+          ),
+        );
+        final expiry = (claims['sessionExpiresAt'] ?? claims['exp']) as num?;
+        if (expiry != null &&
+            DateTime.now().millisecondsSinceEpoch >= expiry * 1000) {
+          // Retain the owner until reauthentication so an in-progress screen
+          // can only be resumed by the same account.
+          _isAuthenticated = false;
+          return null;
+        }
+      } catch (_) {
+        /* The server validates legacy or malformed tokens. */
+      }
+    }
     final accessToken = await _secureStorage.read(
       key: KeyConstants.accessToken,
     );

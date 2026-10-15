@@ -12,6 +12,7 @@ import 'package:video_player/video_player.dart';
 
 import '../../../../core/contracts/web/resume_contract.dart';
 import '../../../../core/network/api_client.dart';
+import '../../../../core/network/authenticated_http.dart';
 import '../../../../core/network/constants/api_constants.dart';
 import '../../../../core/network/constants/key_constants.dart';
 import '../../../../core/network/services/auth_storage_service.dart';
@@ -26,6 +27,7 @@ import '../../data/models/upload_video_request_model.dart';
 import '../../data/models/upload_video_response_model.dart';
 
 class ElevatorResumeController extends GetxController {
+  bool returnToApplication = false;
   final ImagePicker _picker = ImagePicker();
   final MediaCropService _mediaCropService = Get.find<MediaCropService>();
 
@@ -462,7 +464,7 @@ class ElevatorResumeController extends GetxController {
     // Get user ID
     final authStorageService = Get.find<AuthStorageService>();
     final userId = await authStorageService.getUserId();
-    
+
     if (userId == null || userId.isEmpty) {
       Get.snackbar('Error', 'User ID not found. Please log in again.');
       return;
@@ -481,7 +483,8 @@ class ElevatorResumeController extends GetxController {
       // Step 1: Get file info
       final fileName = file.path.split('/').last;
       final fileSize = await file.length();
-      final fileType = 'video/mp4'; // You can determine this from file extension if needed
+      final fileType =
+          'video/mp4'; // You can determine this from file extension if needed
 
       print('📹 Preparing to upload video...');
       print('File name: $fileName');
@@ -538,24 +541,26 @@ class ElevatorResumeController extends GetxController {
         ),
       );
 
-      if (uploadToStorageResponse.statusCode == 200 || 
+      if (uploadToStorageResponse.statusCode == 200 ||
           uploadToStorageResponse.statusCode == 201 ||
           uploadToStorageResponse.statusCode == 204) {
         print('✅ Video uploaded successfully to storage');
-        
+
         // Step 4: Confirm video upload completion
         print('🔄 Confirming video upload with server...');
-        
-        final completeUrl = ApiConstants.elevatorPitchVideo.completeVideoUpload(userId);
+
+        final completeUrl = ApiConstants.elevatorPitchVideo.completeVideoUpload(
+          userId,
+        );
         final completeData = {
           'fileKey': uploadResponse!.key,
           'fileName': fileName,
           'fileSize': fileSize,
         };
-        
+
         print('Sending completion request to: $completeUrl');
         print('Completion data: $completeData');
-        
+
         final completeResult = await apiClient.post(
           completeUrl,
           data: completeData,
@@ -564,12 +569,14 @@ class ElevatorResumeController extends GetxController {
             return json as Map<String, dynamic>;
           },
         );
-        
+
         bool completeSuccess = false;
         String completeError = '';
         completeResult.fold(
           (fail) {
-            print('⚠️ Warning: Failed to confirm video completion: ${fail.message}');
+            print(
+              '⚠️ Warning: Failed to confirm video completion: ${fail.message}',
+            );
             completeError = fail.message;
           },
           (success) {
@@ -582,14 +589,14 @@ class ElevatorResumeController extends GetxController {
         if (!completeSuccess) {
           throw Exception(completeError);
         }
-        
+
         // Close loading
         if (Get.isDialogOpen ?? false) {
           Get.back();
         }
-        
+
         isVideoUploaded.value = true;
-        
+
         Get.snackbar(
           'Success',
           'Elevator pitch uploaded successfully. We\'re processing your video. Feel free to submit your resume while it finalizes.',
@@ -600,7 +607,9 @@ class ElevatorResumeController extends GetxController {
           margin: const EdgeInsets.all(16),
         );
       } else {
-        throw Exception('Failed to upload video to storage. Status: ${uploadToStorageResponse.statusCode}');
+        throw Exception(
+          'Failed to upload video to storage. Status: ${uploadToStorageResponse.statusCode}',
+        );
       }
     } catch (e) {
       print('❌ Error uploading video: $e');
@@ -682,10 +691,12 @@ class ElevatorResumeController extends GetxController {
     isLoadingCountries.value = true;
     countryLoadError.value = '';
     try {
-      final response = await http.get(
-        Uri.parse('${ApiConstants.baseUrl}/countries'),
-        headers: const {'Accept': 'application/json'},
-      ).timeout(const Duration(seconds: 30));
+      final response = await http
+          .get(
+            Uri.parse('${ApiConstants.baseUrl}/countries'),
+            headers: const {'Accept': 'application/json'},
+          )
+          .timeout(const Duration(seconds: 30));
       if (response.statusCode != 200) throw Exception('Country request failed');
       final catalog = parseCountryCatalog(jsonDecode(response.body));
       countryCityMap
@@ -693,7 +704,8 @@ class ElevatorResumeController extends GetxController {
         ..addAll(catalog);
       countries.assignAll(catalog.keys.toList()..sort());
       final selected = selectedCountry.value;
-      if (selected != null) cities.assignAll(countryCityMap[selected] ?? <String>[]);
+      if (selected != null)
+        cities.assignAll(countryCityMap[selected] ?? <String>[]);
     } catch (_) {
       countryLoadError.value = 'Unable to load countries. Please try again.';
     } finally {
@@ -751,7 +763,7 @@ class ElevatorResumeController extends GetxController {
 
       if (response.statusCode == 200) {
         final responseBody = jsonDecode(response.body);
-        
+
         // Handle both direct array and wrapped object responses
         List<dynamic> data = [];
         if (responseBody is List) {
@@ -759,7 +771,7 @@ class ElevatorResumeController extends GetxController {
         } else if (responseBody is Map && responseBody['data'] != null) {
           data = responseBody['data'] as List<dynamic>;
         }
-        
+
         print("📦 Universities data: ${data.length} items");
 
         final loadedUniversities = <String, List<String>>{};
@@ -778,7 +790,9 @@ class ElevatorResumeController extends GetxController {
 
         universitiesByCountry.assignAll(loadedUniversities);
 
-        print("✅ Universities loaded for ${universitiesByCountry.length} countries");
+        print(
+          "✅ Universities loaded for ${universitiesByCountry.length} countries",
+        );
         print("   Total universities: ${data.length}");
       } else {
         print("❌ Failed to load universities - Status: ${response.statusCode}");
@@ -953,10 +967,10 @@ class ElevatorResumeController extends GetxController {
 
       print('User ID: ${user.id}, Email: ${user.email}');
 
-        final authStorageService = Get.isRegistered<AuthStorageService>()
+      final authStorageService = Get.isRegistered<AuthStorageService>()
           ? Get.find<AuthStorageService>()
           : AuthStorageService();
-        final userRole = (await authStorageService.getUserRole() ?? 'candidate')
+      final userRole = (await authStorageService.getUserRole() ?? 'candidate')
           .trim()
           .toLowerCase();
 
@@ -1051,8 +1065,8 @@ class ElevatorResumeController extends GetxController {
                 (award) => CandidateAwardInput(
                   title: (award['title'] ?? '').toString(),
                   programeName: (award['issuer'] ?? '').toString(),
-                  programeDate:
-                      (award['date'] ?? award['year'] ?? '').toString(),
+                  programeDate: (award['date'] ?? award['year'] ?? '')
+                      .toString(),
                   description: (award['description'] ?? '').toString(),
                 ),
               )
@@ -1083,7 +1097,9 @@ class ElevatorResumeController extends GetxController {
 
       for (final entry in payload.files.entries) {
         for (final file in entry.value) {
-          request.files.add(await http.MultipartFile.fromPath(entry.key, file.path));
+          request.files.add(
+            await http.MultipartFile.fromPath(entry.key, file.path),
+          );
         }
       }
 
@@ -1104,7 +1120,7 @@ class ElevatorResumeController extends GetxController {
       print('Request fields: ${request.fields.keys.toList()}');
       print('Request files: ${request.files.map((f) => f.field).toList()}');
 
-      final streamedResponse = await request.send().timeout(
+      final streamedResponse = await sendAuthenticated(request).timeout(
         const Duration(seconds: 30),
         onTimeout: () {
           throw TimeoutException('Resume upload request timed out');
@@ -1227,6 +1243,11 @@ class ElevatorResumeController extends GetxController {
   }
 
   Future<void> _navigateToDashboardByRole() async {
+    if (isClosed) return;
+    if (returnToApplication) {
+      Get.back();
+      return;
+    }
     final authStorageService = Get.isRegistered<AuthStorageService>()
         ? Get.find<AuthStorageService>()
         : AuthStorageService();
