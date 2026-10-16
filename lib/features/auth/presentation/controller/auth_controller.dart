@@ -114,21 +114,19 @@ class AuthController extends BaseController {
 
     DPrint.log("Login Response ${result.isRight()}");
 
-    result.fold(
+    await result.fold<Future<void>>(
       (fail) {
         setError(fail.message);
         setLoading(false);
+        return Future.value();
       },
       (success) async {
         final user = success.data.user;
         final secureStore = SecureStoreServices();
-        await secureStore.deleteData('password');
-        if (rememberMe) {
-          await secureStore.storeData('email', email.trim().toLowerCase());
-          await secureStore.storeData('rememberMe', 'true');
-        } else {
-          await secureStore.deleteData('email');
-          await secureStore.deleteData('rememberMe');
+        try {
+          await secureStore.saveRememberedEmail(email, rememberMe: rememberMe);
+        } catch (_) {
+          // As on the web, unavailable preference storage must not block login.
         }
         if (SessionRecoveryService.pending) {
           await _authStorageService.storeAuthData(
@@ -784,9 +782,9 @@ class AuthController extends BaseController {
         // If service not found, ignore silently
       }
 
-      // Clear all secure storage data (includes remember me credentials and other cached data)
+      // Sign out while keeping the email explicitly saved with Remember Me.
       final secureStore = SecureStoreServices();
-      await secureStore.deleteAllData();
+      await secureStore.deleteAllData(preserveRememberedEmail: true);
 
       isLoggedIn.value = false;
       setError('');

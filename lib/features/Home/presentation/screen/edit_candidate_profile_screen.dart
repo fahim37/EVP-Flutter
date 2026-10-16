@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/common/widgets/about_word_counter.dart';
 import 'package:giveandtake/core/utils/form_validation.dart';
 import 'package:giveandtake/features/create_job/presentation/widgets/searchable_widgets.dart'
     as location;
@@ -444,6 +445,8 @@ class EditCandidateProfileScreen extends StatelessWidget {
           autovalidateMode: AutovalidateMode.onUserInteraction,
           inputFormatters: [AboutWordLimitFormatter()],
         ),
+        const SizedBox(height: 4),
+        AboutWordCounter(controller: controller.aboutMeController),
       ],
     );
   }

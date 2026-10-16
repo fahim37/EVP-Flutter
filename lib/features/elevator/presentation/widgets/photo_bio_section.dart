@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/common/widgets/about_word_counter.dart';
 import 'package:giveandtake/core/utils/form_validation.dart';
 import 'dart:io';
 
@@ -87,7 +88,7 @@ class PhotoBioSection extends StatelessWidget {
                 border: InputBorder.none,
                 hintText: 'Write a short bio about yourself...',
               ),
-              validator: (value) => FormValidation.about(value, required: true),
+              validator: (value) => FormValidation.about(value),
               autovalidateMode: AutovalidateMode.onUserInteraction,
               inputFormatters: [AboutWordLimitFormatter()],
             ),
@@ -96,14 +97,7 @@ class PhotoBioSection extends StatelessWidget {
 
         const SizedBox(height: 4),
 
-        Obx(
-              () => Text(
-            'Word count: ${controller.aboutMeWordCount.value}/200',
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: Colors.grey.shade600,
-            ),
-          ),
-        ),
+        AboutWordCounter(controller: controller.aboutMeController),
       ],
     );
   }

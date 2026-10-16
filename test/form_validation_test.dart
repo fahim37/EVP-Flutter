@@ -84,8 +84,9 @@ void main() {
         FormValidation.about(words(201)),
         FormValidation.aboutLimitMessage,
       );
-      expect(FormValidation.about('', required: true), isNotNull);
-      expect(FormValidation.about(''), isNull);
+      expect(FormValidation.about('   '), isNotNull);
+      expect(FormValidation.about(''), isNotNull);
+      expect(FormValidation.about('one'), isNull);
     });
 
     test(
@@ -174,9 +175,10 @@ void main() {
         isNotNull,
       );
       expect(candidate(about: words(201)), FormValidation.aboutLimitMessage);
+      expect(candidate(creating: false, about: ''), 'About section is required');
       expect(candidate(urls: ['invalid']), 'Please enter a valid URL');
       expect(
-        candidate(creating: false, firstName: 'a' * 51, about: '', skills: []),
+        candidate(creating: false, firstName: 'a' * 51, about: 'One', skills: []),
         isNull,
       );
       expect(
@@ -266,7 +268,7 @@ void main() {
   });
 
   test(
-    'recruiter About is optional while title, country and URLs are checked',
+    'recruiter About requires one to 200 words while other fields are checked',
     () {
       expect(
         FormValidation.recruiter(
@@ -276,7 +278,7 @@ void main() {
           bio: '',
           socialUrls: [],
         ),
-        isNull,
+        'About section is required',
       );
       expect(
         FormValidation.recruiter(

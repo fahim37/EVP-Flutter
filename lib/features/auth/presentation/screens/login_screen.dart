@@ -39,7 +39,9 @@ class _LoginScreenState extends State<LoginScreen>
 
   /// [Controller]
   final _authController = Get.find<AuthController>();
-  final rememberMeController = Get.put(RememberMeController());
+  final rememberMeController = RememberMeController();
+  bool _rememberMeChanged = false;
+  bool _emailEdited = false;
   late TapGestureRecognizer _signUpRecognizer;
 
   @override
@@ -76,13 +78,27 @@ class _LoginScreenState extends State<LoginScreen>
   }
 
   Future<void> _loadRememberedEmail() async {
-    final storage = SecureStoreServices();
-    final email = await storage.retrieveData('email');
-    final remembered = await storage.retrieveData('rememberMe');
-    await storage.deleteData('password');
-    if (!mounted) return;
-    if (_emailController.text.isEmpty) _emailController.text = email ?? '';
-    rememberMeController.rememberMe.value = remembered == 'true';
+    try {
+      final email = await SecureStoreServices().loadRememberedEmail();
+      if (!mounted || _rememberMeChanged) return;
+      if (!_emailEdited && _emailController.text.isEmpty) {
+        _emailController.text = email ?? '';
+      }
+      rememberMeController.rememberMe.value = email?.isNotEmpty ?? false;
+    } catch (_) {
+      // Manual sign-in remains available if saved preferences cannot be read.
+    }
+  }
+
+  void _toggleRememberMe() {
+    _rememberMeChanged = true;
+    rememberMeController.toggleRememberMe();
+  }
+
+  Future<void> _clearRememberedEmail() async {
+    _rememberMeChanged = true;
+    rememberMeController.rememberMe.value = false;
+    await SecureStoreServices().clearRememberedEmail();
   }
 
   /// [Submit the form]
@@ -168,6 +184,7 @@ class _LoginScreenState extends State<LoginScreen>
                             ),
                           ),
                           validator: Validators.email,
+                          onChanged: (_) => _emailEdited = true,
                           onFieldSubmitted: (_) => FocusScope.of(
                             context,
                           ).requestFocus(_passwordFocus),
@@ -251,13 +268,12 @@ class _LoginScreenState extends State<LoginScreen>
                                         width: 1,
                                       );
                                     }),
-                                    onChanged: (_) =>
-                                        rememberMeController.toggleRememberMe(),
+                                    onChanged: (_) => _toggleRememberMe(),
                                   ),
                                 ),
 
                                 GestureDetector(
-                                  onTap: rememberMeController.toggleRememberMe,
+                                  onTap: _toggleRememberMe,
                                   // tap text also toggles
                                   child: const Text(
                                     "Remember Me",
@@ -291,6 +307,34 @@ class _LoginScreenState extends State<LoginScreen>
                             color: AppColors.textGrey,
                           ),
                         ),
+                        Obx(() {
+                          final remembered =
+                              rememberMeController.rememberMe.value;
+                          return ValueListenableBuilder<TextEditingValue>(
+                            valueListenable: _emailController,
+                            builder: (context, value, _) {
+                              if (!remembered || value.text.isEmpty) {
+                                return const SizedBox.shrink();
+                              }
+                              return Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text(
+                                    'You will stay signed in for 30 days. Your email is remembered.',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: AppColors.textGrey,
+                                    ),
+                                  ),
+                                  TextButton(
+                                    onPressed: _clearRememberedEmail,
+                                    child: const Text('Clear saved credentials'),
+                                  ),
+                                ],
+                              );
+                            },
+                          );
+                        }),
                         Gap.h16,
 
                         Obx(

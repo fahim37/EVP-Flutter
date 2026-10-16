@@ -1110,7 +1110,6 @@ class RecruiterController extends BaseController {
     try {
       await _authStorageService.clearAuthData();
       final secureStore = SecureStoreServices();
-      await secureStore.deleteData('email');
       await secureStore.deleteData('password');
 
       Get.offAll(() => LoginScreen());

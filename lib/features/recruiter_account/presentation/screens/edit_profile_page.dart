@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/common/widgets/about_word_counter.dart';
 import 'package:giveandtake/core/utils/form_validation.dart';
 import 'dart:io';
 
@@ -377,7 +378,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'About Us*',
+                              'About Me',
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w500,
@@ -404,7 +405,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                               decoration: InputDecoration(
                                 filled: true,
                                 fillColor: const Color(0xFFFAFAFA),
-                                hintText: "Write your company description...",
+                                hintText: "Write about yourself...",
                                 hintStyle: const TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w400,
@@ -438,18 +439,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                                   AutovalidateMode.onUserInteraction,
                             ),
                             const SizedBox(height: 6),
-                            Obx(
-                              () => Text(
-                                '${descriptionController.wordCount.value} / ${descriptionController.maxWords} words',
-                                style: TextStyle(
-                                  color:
-                                      descriptionController.wordCount.value >
-                                          descriptionController.maxWords
-                                      ? Colors.red
-                                      : Colors.grey,
-                                ),
-                              ),
-                            ),
+                            AboutWordCounter(controller: _biocontroller),
                           ],
                         ),
                       ),

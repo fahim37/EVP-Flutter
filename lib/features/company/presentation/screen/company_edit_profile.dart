@@ -347,7 +347,7 @@ class _CompanyEditAccountPageState extends State<CompanyEditAccountPage> {
 
                   Expanded(
                     child: Bio(
-                      isRequired: true,
+                      label: 'About Us',
                       descriptionTController: _descriptionTController,
                       descriptionController: descriptionController,
                     ),

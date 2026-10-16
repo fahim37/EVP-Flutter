@@ -32,7 +32,47 @@ class SecureStoreServices {
   }
 
   /// [Medele all the data securely]
-  Future<void> deleteAllData() async {
-    await _storage.deleteAll();
+  Future<void> deleteAllData({bool preserveRememberedEmail = false}) async {
+    if (!preserveRememberedEmail) {
+      await _storage.deleteAll();
+      return;
+    }
+    final values = await _storage.readAll();
+    await Future.wait([
+      for (final key in values.keys.toList())
+        if (key != 'email' && key != 'rememberMe') _storage.delete(key: key),
+    ]);
+  }
+
+  /// Remember only the email, never a password, across sign-outs and restarts.
+  Future<String?> loadRememberedEmail() async {
+    await deleteData('password');
+    final values = await Future.wait([
+      retrieveData('email'),
+      retrieveData('rememberMe'),
+    ]);
+    return values[1] == 'true' ? values[0] : null;
+  }
+
+  /// Call only after a successful login so failures keep the saved preference.
+  Future<void> saveRememberedEmail(
+    String email, {
+    required bool rememberMe,
+  }) async {
+    if (!rememberMe) {
+      await clearRememberedEmail();
+      return;
+    }
+    await deleteData('password');
+    await storeData('email', email.trim().toLowerCase());
+    await storeData('rememberMe', 'true');
+  }
+
+  Future<void> clearRememberedEmail() async {
+    await Future.wait([
+      deleteData('email'),
+      deleteData('rememberMe'),
+      deleteData('password'),
+    ]);
   }
 }

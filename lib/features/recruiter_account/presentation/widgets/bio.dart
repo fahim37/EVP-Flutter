@@ -1,6 +1,6 @@
+import 'package:giveandtake/core/common/widgets/about_word_counter.dart';
 import 'package:giveandtake/core/utils/form_validation.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get_state_manager/src/rx_flutter/rx_obx_widget.dart';
 
 import '../controller/description_controller.dart';
 
@@ -9,12 +9,12 @@ class Bio extends StatelessWidget {
     super.key,
     required TextEditingController descriptionTController,
     required this.descriptionController,
-    this.isRequired = false,
+    this.label = 'About Me',
   }) : _descriptionTController = descriptionTController;
 
   final TextEditingController _descriptionTController;
   final DescriptionController descriptionController;
-  final bool isRequired;
+  final String label;
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +24,7 @@ class Bio extends StatelessWidget {
       children: [
         RichText(
           text: TextSpan(
-            text: 'About me',
+            text: label,
             style: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w500,
@@ -44,8 +44,7 @@ class Bio extends StatelessWidget {
           controller: _descriptionTController,
           maxLines: 8,
           minLines: 3,
-          validator: (value) =>
-              FormValidation.about(value, required: isRequired),
+          validator: FormValidation.about,
           inputFormatters: [AboutWordLimitFormatter()],
           onChanged: (value) {
             descriptionController.wordCount.value =
@@ -81,22 +80,7 @@ class Bio extends StatelessWidget {
           autovalidateMode: AutovalidateMode.onUserInteraction,
         ),
         const SizedBox(height: 6),
-        Obx(
-              () =>
-              Text(
-                '${descriptionController.wordCount
-                    .value} / ${descriptionController
-                    .maxWords} words',
-                style: TextStyle(
-                  fontSize: 12,
-                  color:
-                  descriptionController.wordCount.value >
-                      descriptionController.maxWords
-                      ? Colors.red
-                      : Colors.grey,
-                ),
-              ),
-        ),
+        AboutWordCounter(controller: _descriptionTController),
       ],
     );
   }

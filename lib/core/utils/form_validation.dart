@@ -106,8 +106,9 @@ class FormValidation {
     }
   }
 
-  static String? about(String? value, {bool required = false}) {
-    final error = text(value, 'About section', required: required);
+  /// All mobile About fields require 1-200 words, on creation and editing.
+  static String? about(String? value) {
+    final error = text(value, 'About section', required: true);
     if (error != null) return error;
     return wordCount(value ?? '') > aboutWordLimit ? aboutLimitMessage : null;
   }
@@ -184,7 +185,7 @@ class FormValidation {
       required: true,
       maxLength: creating ? 100 : null,
     ),
-    about(aboutUs, required: true),
+    about(aboutUs),
     for (final value in socialUrls) url(value),
   ].whereType<String>().firstOrNull;
 
@@ -295,7 +296,7 @@ class FormValidation {
         maxLength: creating ? 100 : null,
       ),
       text(city, 'City', required: creating, maxLength: creating ? 100 : null),
-      about(aboutUs, required: creating),
+      about(aboutUs),
       for (final value in socialUrls)
         url(value, maxLength: creating ? 2048 : null),
       if (creating && skills.isEmpty) 'At least one skill is required',
