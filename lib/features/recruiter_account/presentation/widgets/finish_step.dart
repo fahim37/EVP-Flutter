@@ -67,6 +67,11 @@ class FinishStep extends StatelessWidget {
     // }
 
     void submit() async {
+      final error = controller.validateForSubmission();
+      if (error != null) {
+        Get.snackbar('Validation Error', error);
+        return;
+      }
       await recruiterController.createJobPost(
         controller.jobTitle.value,
         controller.jobDescriptionHtml.value,

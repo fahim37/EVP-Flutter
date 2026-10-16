@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/utils/form_validation.dart';
 import 'package:giveandtake/features/create_job/presentation/widgets/searchable_widgets.dart'
     as location;
 import 'package:giveandtake/core/common/widgets/country_load_status.dart';
@@ -538,6 +539,14 @@ class _ElevatorResumeScreenState extends State<ElevatorResumeScreen> {
                       border: OutlineInputBorder(),
                       hintText: 'Enter your first name',
                     ),
+                    validator: (value) => FormValidation.text(
+                      value,
+                      'First name',
+                      required: true,
+                      maxLength: 50,
+                    ),
+                    autovalidateMode: AutovalidateMode.onUserInteraction,
+                    inputFormatters: FormValidation.limit(50),
                   ),
                   const SizedBox(height: 12),
 
@@ -550,6 +559,14 @@ class _ElevatorResumeScreenState extends State<ElevatorResumeScreen> {
                       border: OutlineInputBorder(),
                       hintText: 'Enter your surname',
                     ),
+                    validator: (value) => FormValidation.text(
+                      value,
+                      'Last name',
+                      required: true,
+                      maxLength: 50,
+                    ),
+                    autovalidateMode: AutovalidateMode.onUserInteraction,
+                    inputFormatters: FormValidation.limit(50),
                   ),
                   const SizedBox(height: 12),
 
@@ -601,6 +618,10 @@ class _ElevatorResumeScreenState extends State<ElevatorResumeScreen> {
                       filled: true,
                       fillColor: Colors.grey.shade100,
                     ),
+                    validator: (value) =>
+                        FormValidation.email(value, maxLength: 254),
+                    autovalidateMode: AutovalidateMode.onUserInteraction,
+                    inputFormatters: FormValidation.limit(254),
                   ),
                   const SizedBox(height: 12),
 
@@ -653,6 +674,10 @@ class _ElevatorResumeScreenState extends State<ElevatorResumeScreen> {
                         hintText: 'https://www.linkedin.com/your-profile',
                         border: OutlineInputBorder(),
                       ),
+                      validator: (value) =>
+                          FormValidation.url(value, maxLength: 2048),
+                      autovalidateMode: AutovalidateMode.onUserInteraction,
+                      inputFormatters: FormValidation.limit(2048),
                     ),
                     const SizedBox(height: 12),
                     TextFormField(
@@ -663,6 +688,10 @@ class _ElevatorResumeScreenState extends State<ElevatorResumeScreen> {
                         hintText: 'https://www.twitter.com/your-profile',
                         border: OutlineInputBorder(),
                       ),
+                      validator: (value) =>
+                          FormValidation.url(value, maxLength: 2048),
+                      autovalidateMode: AutovalidateMode.onUserInteraction,
+                      inputFormatters: FormValidation.limit(2048),
                     ),
                     const SizedBox(height: 12),
                     TextFormField(
@@ -673,6 +702,10 @@ class _ElevatorResumeScreenState extends State<ElevatorResumeScreen> {
                         hintText: 'https://facebook.com/your-profile',
                         border: OutlineInputBorder(),
                       ),
+                      validator: (value) =>
+                          FormValidation.url(value, maxLength: 2048),
+                      autovalidateMode: AutovalidateMode.onUserInteraction,
+                      inputFormatters: FormValidation.limit(2048),
                     ),
                     const SizedBox(height: 12),
                     TextFormField(
@@ -683,6 +716,10 @@ class _ElevatorResumeScreenState extends State<ElevatorResumeScreen> {
                         hintText: 'https://www.tiktok.com/@your-handle',
                         border: OutlineInputBorder(),
                       ),
+                      validator: (value) =>
+                          FormValidation.url(value, maxLength: 2048),
+                      autovalidateMode: AutovalidateMode.onUserInteraction,
+                      inputFormatters: FormValidation.limit(2048),
                     ),
                     const SizedBox(height: 12),
                     TextFormField(
@@ -693,6 +730,10 @@ class _ElevatorResumeScreenState extends State<ElevatorResumeScreen> {
                         hintText: 'https://www.instagram.com/your-profile',
                         border: OutlineInputBorder(),
                       ),
+                      validator: (value) =>
+                          FormValidation.url(value, maxLength: 2048),
+                      autovalidateMode: AutovalidateMode.onUserInteraction,
+                      inputFormatters: FormValidation.limit(2048),
                     ),
                     const SizedBox(height: 12),
                     TextFormField(
@@ -703,6 +744,10 @@ class _ElevatorResumeScreenState extends State<ElevatorResumeScreen> {
                         hintText: 'https://www.upwork.com/your-profile',
                         border: OutlineInputBorder(),
                       ),
+                      validator: (value) =>
+                          FormValidation.url(value, maxLength: 2048),
+                      autovalidateMode: AutovalidateMode.onUserInteraction,
+                      inputFormatters: FormValidation.limit(2048),
                     ),
                     const SizedBox(height: 12),
                     TextFormField(
@@ -713,6 +758,10 @@ class _ElevatorResumeScreenState extends State<ElevatorResumeScreen> {
                         hintText: 'https://www.fiverr.com/your-username',
                         border: OutlineInputBorder(),
                       ),
+                      validator: (value) =>
+                          FormValidation.url(value, maxLength: 2048),
+                      autovalidateMode: AutovalidateMode.onUserInteraction,
+                      inputFormatters: FormValidation.limit(2048),
                     ),
                     const SizedBox(height: 12),
                     TextFormField(
@@ -723,6 +772,10 @@ class _ElevatorResumeScreenState extends State<ElevatorResumeScreen> {
                         hintText: 'https://your-website.com',
                         border: OutlineInputBorder(),
                       ),
+                      validator: (value) =>
+                          FormValidation.url(value, maxLength: 2048),
+                      autovalidateMode: AutovalidateMode.onUserInteraction,
+                      inputFormatters: FormValidation.limit(2048),
                     ),
                   ],
                 ),
@@ -851,7 +904,7 @@ class _ElevatorResumeScreenState extends State<ElevatorResumeScreen> {
                           Expanded(
                             child: SizedBox(
                               height: 48,
-                              child: TextField(
+                              child: TextFormField(
                                 controller: controller
                                     .certificationController, // Assuming controller has this or similar
                                 decoration: InputDecoration(
@@ -877,6 +930,14 @@ class _ElevatorResumeScreenState extends State<ElevatorResumeScreen> {
                                     ),
                                   ),
                                 ),
+                                validator: (value) => FormValidation.text(
+                                  value,
+                                  'Certification',
+                                  maxLength: 100,
+                                ),
+                                autovalidateMode:
+                                    AutovalidateMode.onUserInteraction,
+                                inputFormatters: FormValidation.limit(100),
                               ),
                             ),
                           ),

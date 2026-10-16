@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/utils/form_validation.dart';
 import 'package:giveandtake/core/common/widgets/country_load_status.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/gestures.dart';
@@ -292,8 +293,18 @@ class _SignupScreenState extends State<SignupScreen> {
                               color: AppColors.textFieldLightGrey,
                             ),
                           ),
-                          validator: Validators
-                              .name, //! <---------- Need to change ----------->
+                          validator: (value) => FormValidation.registrationName(
+                            value,
+                            company: _selectedRole.value == 'company',
+                          ),
+                          inputFormatters: [
+                            TextInputFormatter.withFunction(
+                              (oldValue, newValue) =>
+                                  FormValidation.registrationNameFormatter(
+                                    company: _selectedRole.value == 'company',
+                                  ).formatEditUpdate(oldValue, newValue),
+                            ),
+                          ],
                         ),
 
                         Gap.h16,
@@ -334,8 +345,19 @@ class _SignupScreenState extends State<SignupScreen> {
                               color: AppColors.textFieldLightGrey,
                             ),
                           ),
-                          validator: Validators
-                              .name, //! <---------- Need to change ----------->
+                          validator: (value) => FormValidation.registrationName(
+                            value,
+                            company: _selectedRole.value == 'company',
+                            surname: true,
+                          ),
+                          inputFormatters: [
+                            TextInputFormatter.withFunction(
+                              (oldValue, newValue) =>
+                                  FormValidation.registrationNameFormatter(
+                                    company: _selectedRole.value == 'company',
+                                  ).formatEditUpdate(oldValue, newValue),
+                            ),
+                          ],
                         ),
 
                         Gap.h16,
@@ -378,7 +400,7 @@ class _SignupScreenState extends State<SignupScreen> {
                               color: AppColors.textFieldLightGrey,
                             ),
                           ),
-                          validator: Validators.email,
+                          validator: FormValidation.registrationEmail,
                           autofillHints: const [AutofillHints.email],
                         ),
 

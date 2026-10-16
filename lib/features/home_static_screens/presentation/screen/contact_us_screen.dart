@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/utils/form_validation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../../core/network/api_client.dart';
@@ -260,9 +261,25 @@ class ContactUsScreen extends StatelessWidget {
     final subject = subjectController.text.trim();
     final yourCompany = yourCompanyController.text.trim();
 
-    // Basic validation
-    if (firstName.isEmpty || lastName.isEmpty) {
-      controller.setError("First name and last name are required");
+    final validationError = <String?>[
+      FormValidation.text(
+        firstName,
+        'First name',
+        required: true,
+        minLength: 2,
+      ),
+      FormValidation.text(lastName, 'Last name', required: true, minLength: 2),
+      FormValidation.contactEmail(address),
+      FormValidation.text(subject, 'Subject', required: true, minLength: 3),
+      FormValidation.text(
+        yourCompany,
+        'Message',
+        required: true,
+        minLength: 10,
+      ),
+    ].whereType<String>().firstOrNull;
+    if (validationError != null) {
+      controller.setError(validationError);
       return;
     }
 
@@ -363,6 +380,22 @@ class ContactUsScreen extends StatelessWidget {
             fillColor: const Color(0xFFFAFBFC),
             filled: true,
           ),
+          validator: (value) => label == 'Phone Number'
+              ? null
+              : label == 'Address'
+              ? FormValidation.contactEmail(value)
+              : FormValidation.text(
+                  value,
+                  label.replaceAll('*', ''),
+                  required: true,
+                  minLength: label == 'Subject'
+                      ? 3
+                      : label == 'Your message'
+                      ? 10
+                      : 2,
+                ),
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          inputFormatters: [],
         ),
       ],
     );

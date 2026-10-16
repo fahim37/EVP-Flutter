@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/utils/form_validation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
@@ -274,6 +275,9 @@ class _JobUpdateScreenState extends State<JobUpdateScreen> {
                   fontWeight: FontWeight.w400,
                 ),
               ),
+              validator: (value) => FormValidation.text(value, 'Job title'),
+              autovalidateMode: AutovalidateMode.onUserInteraction,
+              inputFormatters: FormValidation.limit(null),
             ),
 
             SizedBox(height: 10),
@@ -295,6 +299,9 @@ class _JobUpdateScreenState extends State<JobUpdateScreen> {
                   fontWeight: FontWeight.w400,
                 ),
               ),
+              validator: (value) => FormValidation.text(value, 'Department'),
+              autovalidateMode: AutovalidateMode.onUserInteraction,
+              inputFormatters: FormValidation.limit(null),
             ),
 
             SizedBox(height: 10),
@@ -328,7 +335,7 @@ class _JobUpdateScreenState extends State<JobUpdateScreen> {
                         onTap: () {
                           int value =
                               int.tryParse(vacanciesTEController.text) ?? 0;
-                          if (value < 100) {
+                          if (value < kMaxVacancies) {
                             value++;
                             vacanciesTEController.text = value.toString();
                             controller.vacancies.value = value
@@ -662,7 +669,9 @@ class _JobUpdateScreenState extends State<JobUpdateScreen> {
                 controller: compensationTEController,
                 focusNode: compensationFocusNode,
                 onChanged: (value) => controller.compensation.value = value,
-                keyboardType: TextInputType.number,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
                 decoration: context.primaryInputDecoration.copyWith(
                   prefixText: selectedCurrency?.symbol != null
                       ? '${selectedCurrency!.symbol}   ' // add 2 spaces
@@ -678,6 +687,12 @@ class _JobUpdateScreenState extends State<JobUpdateScreen> {
                     fontSize: 16,
                     fontWeight: FontWeight.w400,
                   ),
+                ),
+                validator: (value) =>
+                    FormValidation.amount(value, maxLength: null),
+                autovalidateMode: AutovalidateMode.onUserInteraction,
+                inputFormatters: FormValidation.amountFormatters(
+                  maxLength: null,
                 ),
               );
             }),
@@ -754,6 +769,10 @@ class _JobUpdateScreenState extends State<JobUpdateScreen> {
                   fontWeight: FontWeight.w400,
                 ),
               ),
+              validator: (value) => FormValidation.url(value),
+              autovalidateMode: AutovalidateMode.onUserInteraction,
+              inputFormatters: FormValidation.limit(null),
+              keyboardType: TextInputType.url,
             ),
 
             const SizedBox(height: 10),
@@ -1147,7 +1166,7 @@ class _JobUpdateScreenState extends State<JobUpdateScreen> {
           ),
         ),
         const SizedBox(height: 6),
-        TextField(
+        TextFormField(
           controller: controller,
           decoration: InputDecoration(
             hintText: "Write Here",
@@ -1165,6 +1184,9 @@ class _JobUpdateScreenState extends State<JobUpdateScreen> {
             ),
           ),
           maxLines: 2,
+          validator: (value) => FormValidation.text(value, 'Question'),
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          inputFormatters: FormValidation.limit(null),
         ),
       ],
     );

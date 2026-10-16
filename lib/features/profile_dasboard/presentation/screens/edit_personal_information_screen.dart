@@ -1,3 +1,5 @@
+import 'package:flutter/services.dart';
+import 'package:giveandtake/core/utils/form_validation.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -160,7 +162,7 @@ class _EditProfileState extends State<EditProfile> {
                         ),
                       ),
                       const SizedBox(height: 8),
-                      TextField(
+                      TextFormField(
                         controller: answerControllers[i],
                         onChanged: (_) => setStateDialog(() {}),
                         decoration: InputDecoration(
@@ -177,6 +179,14 @@ class _EditProfileState extends State<EditProfile> {
                             ),
                           ),
                         ),
+                        validator: (value) => FormValidation.text(
+                          value,
+                          'Answer',
+                          required: true,
+                          maxLength: 50,
+                        ),
+                        autovalidateMode: AutovalidateMode.onUserInteraction,
+                        inputFormatters: FormValidation.limit(50),
                       ),
                       const SizedBox(height: 12),
                     ],
@@ -558,6 +568,30 @@ class _EditProfileState extends State<EditProfile> {
                           onPressed: isLoading
                               ? null
                               : () async {
+                                  final validationError = <String?>[
+                                    FormValidation.text(
+                                      _nameCtrl.text,
+                                      'First name',
+                                      maxLength: 50,
+                                    ),
+                                    FormValidation.text(
+                                      _surnameCtrl.text,
+                                      'Surname',
+                                      maxLength: 50,
+                                    ),
+                                    FormValidation.text(
+                                      _addressCtrl.text,
+                                      'Country',
+                                      maxLength: 56,
+                                    ),
+                                  ].whereType<String>().firstOrNull;
+                                  if (validationError != null) {
+                                    Get.snackbar(
+                                      'Validation Error',
+                                      validationError,
+                                    );
+                                    return;
+                                  }
                                   // Merge first name + surname before sending
                                   final payload = {
                                     'name':
@@ -709,6 +743,10 @@ class _EditProfileState extends State<EditProfile> {
                         ),
                       ),
                       onChanged: (_) => setStateDialog(() {}),
+                      validator: (value) =>
+                          FormValidation.email(value, maxLength: 254),
+                      inputFormatters: FormValidation.limit(254),
+                      autovalidateMode: AutovalidateMode.onUserInteraction,
                     ),
                   ],
                 ),
@@ -730,7 +768,8 @@ class _EditProfileState extends State<EditProfile> {
                       ? null
                       : () async {
                           final newEmail = _newEmailCtrl.text.trim();
-                          if (newEmail.isEmpty || !GetUtils.isEmail(newEmail)) {
+                          if (FormValidation.email(newEmail, maxLength: 254) !=
+                              null) {
                             Get.snackbar('Error', 'Please enter a valid email');
                             return;
                           }
@@ -849,6 +888,15 @@ class _EditProfileState extends State<EditProfile> {
                     const SizedBox(height: 12),
                     TextFormField(
                       controller: _otpCtrl,
+                      inputFormatters: [
+                        FilteringTextInputFormatter.digitsOnly,
+                        LengthLimitingTextInputFormatter(6),
+                      ],
+                      validator: (value) =>
+                          RegExp(r'^[0-9]{6}$').hasMatch(value ?? '')
+                          ? null
+                          : 'Please enter a valid 6-digit OTP',
+                      autovalidateMode: AutovalidateMode.onUserInteraction,
                       keyboardType: TextInputType.number,
                       decoration: InputDecoration(
                         hintText: 'Enter OTP',
@@ -966,8 +1014,11 @@ class _EditProfileState extends State<EditProfile> {
                       ? null
                       : () async {
                           final otp = _otpCtrl.text.trim();
-                          if (otp.isEmpty) {
-                            Get.snackbar('Error', 'Please enter the OTP');
+                          if (!RegExp(r'^[0-9]{6}$').hasMatch(otp)) {
+                            Get.snackbar(
+                              'Error',
+                              'Please enter a valid 6-digit OTP',
+                            );
                             return;
                           }
                           setStateDialog(() {
@@ -1105,6 +1156,15 @@ class _EditProfileState extends State<EditProfile> {
                     width: 1.5,
                   ),
                 ),
+              ),
+              validator: (value) => FormValidation.text(
+                value,
+                label,
+                maxLength: label == 'Country' ? 56 : 50,
+              ),
+              autovalidateMode: AutovalidateMode.onUserInteraction,
+              inputFormatters: FormValidation.limit(
+                label == 'Country' ? 56 : 50,
               ),
             ),
           ),

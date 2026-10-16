@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:giveandtake/core/common/widgets/app_logo.dart';
@@ -61,9 +62,7 @@ class _SecurityQuestionsScreenState extends State<SecurityQuestionsScreen> {
     return count;
   }
 
-  bool get isReadyToSubmit =>
-      _selectedQuestions.every((q) => q != null) &&
-      _answerControllers.every((c) => c.text.trim().isNotEmpty);
+  bool get isReadyToSubmit => answeredCount >= 2;
 
   @override
   Widget build(BuildContext context) {
@@ -111,7 +110,7 @@ class _SecurityQuestionsScreenState extends State<SecurityQuestionsScreen> {
                   ),
                   const SizedBox(height: 8),
                   const Text(
-                    "Add extra protection to your account by choosing 3 security questions only you can answer.",
+                    "Add extra protection to your account by choosing at least 2 security questions only you can answer.",
                     style: TextStyle(fontSize: 14, color: AppColors.textGrey),
                   ),
                   const SizedBox(height: 24),
@@ -255,6 +254,10 @@ class _SecurityQuestionsScreenState extends State<SecurityQuestionsScreen> {
                 vertical: 12,
               ),
             ),
+            inputFormatters: [
+              FilteringTextInputFormatter.deny(RegExp(r'[0-9]')),
+              LengthLimitingTextInputFormatter(50),
+            ],
             maxLength: 50,
             buildCounter:
                 (
@@ -289,7 +292,7 @@ class _SecurityQuestionsScreenState extends State<SecurityQuestionsScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text(
-                'Are you sure you want to save these 3 security questions?',
+                'Are you sure you want to save these security questions?',
                 style: TextStyle(fontSize: 14),
               ),
               const SizedBox(height: 16),
@@ -334,8 +337,22 @@ class _SecurityQuestionsScreenState extends State<SecurityQuestionsScreen> {
   }
 
   void _submitSecurityAnswers() {
+    if (!isReadyToSubmit) return;
+    for (var i = 0; i < _selectedQuestions.length; i++) {
+      if (_selectedQuestions[i] == null) continue;
+      final answer = _answerControllers[i].text;
+      if (answer.length > 50 || RegExp(r'[0-9]').hasMatch(answer)) {
+        _authController.setError(
+          'Answers must contain text only, up to 50 characters',
+        );
+        return;
+      }
+    }
     final List<SecurityQuestionAnswer> answeredQuestions = [];
     for (int i = 0; i < 3; i++) {
+      if (_selectedQuestions[i] == null ||
+          _answerControllers[i].text.trim().isEmpty)
+        continue;
       answeredQuestions.add(
         SecurityQuestionAnswer(
           question: _selectedQuestions[i]!,

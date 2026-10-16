@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/utils/form_validation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:giveandtake/core/network/api_client.dart';
@@ -155,6 +156,7 @@ class AllJobsScreen extends GetView<AllJobsController> {
                     child: Column(
                       children: [
                         TextField(
+                          inputFormatters: FormValidation.limit(200),
                           controller: controller.searchController,
                           onChanged: (val) => controller.searchText.value = val,
                           onSubmitted: (_) =>

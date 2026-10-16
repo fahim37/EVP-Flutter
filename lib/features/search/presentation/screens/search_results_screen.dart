@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/utils/form_validation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:giveandtake/features/company/data/model/seach_all_user_response_model.dart';
@@ -92,6 +93,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen>
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                 child: TextField(
+                  inputFormatters: FormValidation.limit(200),
                   controller: _searchField,
                   onChanged: controller.onQueryChanged,
                   textInputAction: TextInputAction.search,

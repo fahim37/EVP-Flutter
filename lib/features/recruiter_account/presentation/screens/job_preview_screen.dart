@@ -39,6 +39,12 @@ class JobPreviewScreen extends StatelessWidget {
   late final categoryId = selectedCategoryModel?.id ?? '';
 
   Future<void> _submit() async {
+    final error = controller.validateForSubmission();
+    if (error != null) {
+      Get.snackbar('Validation Error', error);
+      return;
+    }
+
     recruiterController.createJobPost(
       controller.jobTitle.value,
       controller.jobDescriptionHtml.value,

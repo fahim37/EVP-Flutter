@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/utils/form_validation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -46,6 +47,10 @@ class ExperienceFormSection extends StatelessWidget {
           TextFormField(
             decoration: _inputDecoration('Job Title', 'e.g. Software Engineer'),
             onChanged: (v) => exp['jobTitle'] = v,
+            validator: (value) =>
+                FormValidation.text(value, 'Position', maxLength: 100),
+            autovalidateMode: AutovalidateMode.onUserInteraction,
+            inputFormatters: FormValidation.limit(100),
           ),
           const SizedBox(height: 12),
 
@@ -53,6 +58,10 @@ class ExperienceFormSection extends StatelessWidget {
           TextFormField(
             decoration: _inputDecoration('Company Name', 'e.g. IBM'),
             onChanged: (v) => exp['companyName'] = v,
+            validator: (value) =>
+                FormValidation.text(value, 'Company', maxLength: 100),
+            autovalidateMode: AutovalidateMode.onUserInteraction,
+            inputFormatters: FormValidation.limit(100),
           ),
           const SizedBox(height: 12),
 
@@ -204,6 +213,10 @@ class ExperienceFormSection extends StatelessWidget {
               ),
             ),
             onChanged: (v) => exp['description'] = v,
+            validator: (value) =>
+                FormValidation.text(value, 'Job description', maxLength: 2000),
+            autovalidateMode: AutovalidateMode.onUserInteraction,
+            inputFormatters: FormValidation.limit(2000),
           ),
           const SizedBox(height: 12),
 

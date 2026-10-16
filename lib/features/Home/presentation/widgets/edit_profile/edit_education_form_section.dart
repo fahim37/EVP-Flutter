@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/utils/form_validation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -279,6 +280,10 @@ class EditEducationFormSection extends StatelessWidget {
         ),
       ),
       onChanged: onChanged,
+      validator: (value) =>
+          FormValidation.text(value, 'Field of study', maxLength: 100),
+      autovalidateMode: AutovalidateMode.onUserInteraction,
+      inputFormatters: FormValidation.limit(100),
     );
   }
 

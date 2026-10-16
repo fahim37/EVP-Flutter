@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:giveandtake/core/utils/form_validation.dart';
 
 class CustomTextField extends StatefulWidget {
   final String label;
@@ -7,6 +8,8 @@ class CustomTextField extends StatefulWidget {
   final TextInputType keyboardType;
   final int maxLines;
   final bool isRequired;
+  final int? maxLength;
+  final bool isNumeric;
 
   final VoidCallback? onTap; // ⬅ NEW
   final bool readOnly; // ⬅ NEW
@@ -28,6 +31,8 @@ class CustomTextField extends StatefulWidget {
     this.keyboardType = TextInputType.text,
     this.maxLines = 1,
     this.isRequired = false,
+    this.maxLength,
+    this.isNumeric = false,
     this.onTap, // ⬅ NEW
     this.readOnly = false, // ⬅ NEW
     this.fontSize = 12,
@@ -103,17 +108,33 @@ class _CustomTextFieldState extends State<CustomTextField> {
 
           TextFormField(
             controller: _controller,
-            keyboardType: widget.keyboardType,
+            keyboardType: widget.isNumeric
+                ? const TextInputType.numberWithOptions(decimal: true)
+                : widget.keyboardType,
             maxLines: widget.maxLines,
             readOnly: widget.readOnly, // ⬅ NEW
             onTap: widget.onTap, // ⬅ NEW
 
-            validator: (value) {
-              if (widget.isRequired && (value == null || value.isEmpty)) {
-                return '${widget.label} is required';
-              }
-              return null;
-            },
+            autovalidateMode: AutovalidateMode.onUserInteraction,
+            inputFormatters: widget.isNumeric
+                ? FormValidation.amountFormatters(
+                    maxLength: widget.maxLength ?? 50,
+                  )
+                : FormValidation.limit(widget.maxLength),
+            validator: (value) => widget.isNumeric
+                ? FormValidation.amount(
+                    value,
+                    maxLength: widget.maxLength ?? 50,
+                  )
+                : widget.keyboardType == TextInputType.emailAddress ||
+                      widget.label == 'Email'
+                ? FormValidation.email(value, maxLength: widget.maxLength)
+                : FormValidation.text(
+                    value,
+                    widget.label,
+                    required: widget.isRequired,
+                    maxLength: widget.maxLength,
+                  ),
 
             style: TextStyle(
               fontSize: widget.fontSize,

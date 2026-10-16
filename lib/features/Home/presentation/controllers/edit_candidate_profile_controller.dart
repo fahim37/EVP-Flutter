@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/utils/form_validation.dart';
 import 'package:giveandtake/core/utils/country_catalog.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -485,6 +486,13 @@ class EditCandidateProfileController extends GetxController {
   }
 
   void addEducation() {
+    if (educationList.length >= 20) {
+      Get.snackbar(
+        'Validation Error',
+        'You can add at most 20 education entries',
+      );
+      return;
+    }
     educationList.add({
       'institution': '',
       'degree': '',
@@ -559,6 +567,35 @@ class EditCandidateProfileController extends GetxController {
 
   Future<void> updateProfile() async {
     if (isUpdating.value || isDeletingImage.value) return;
+    final validationError = FormValidation.candidate(
+      creating: false,
+      firstName: firstNameController.text,
+      lastName: surnameController.text,
+      emailAddress: emailController.text,
+      country: selectedCountry.value ?? '',
+      city: selectedCity.value ?? '',
+      aboutUs: aboutMeController.text,
+      socialUrls: [
+        linkedinController.text,
+        twitterController.text,
+        facebookController.text,
+        tiktokController.text,
+        instagramController.text,
+        upworkController.text,
+        fiverrController.text,
+        portfolioController.text,
+      ],
+      skills: skillsList.toList(),
+      languages: languages.toList(),
+      certifications: certifications.toList(),
+      experiences: experienceList.toList(),
+      education: educationList.toList(),
+      awards: awardsList.toList(),
+    );
+    if (validationError != null) {
+      Get.snackbar('Validation Error', validationError);
+      return;
+    }
     isUpdating.value = true;
 
     try {

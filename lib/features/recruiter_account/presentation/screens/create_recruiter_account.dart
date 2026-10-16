@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/utils/form_validation.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -170,12 +171,12 @@ class _CreateRecruiterAccountState extends State<CreateRecruiterAccount> {
 
     final selectedCountry = controller.selectedCountry.value?.trim() ?? '';
     final selectedCity = controller.selectedCity.value?.trim() ?? '';
-    if (selectedCountry.isEmpty || selectedCity.isEmpty) {
-      Get.snackbar('Error', 'Please select both country and city');
+    if (selectedCountry.isEmpty) {
+      Get.snackbar('Error', 'Please select your country');
       return;
     }
 
-    final zipCode = int.tryParse(_postalCodeTEController.text.trim()) ?? 0;
+    final zipCode = _postalCodeTEController.text.trim();
 
     setState(() => _isSubmitting = true);
     try {
@@ -491,7 +492,7 @@ class _CreateRecruiterAccountState extends State<CreateRecruiterAccount> {
                             TextFormField(
                               controller: _postalCodeTEController,
                               focusNode: _postalCodeFocusNode,
-                              keyboardType: TextInputType.number,
+                              keyboardType: TextInputType.text,
                               textInputAction: TextInputAction.next,
                               decoration: context.primaryInputDecoration
                                   .copyWith(
@@ -704,6 +705,9 @@ class SocialLink extends StatelessWidget {
                           ),
                         ),
                         // validator: Validators.url,
+                        validator: (value) => FormValidation.url(value),
+                        autovalidateMode: AutovalidateMode.onUserInteraction,
+                        keyboardType: TextInputType.url,
                       ),
 
                       SizedBox(height: 12),
@@ -729,6 +733,9 @@ class SocialLink extends StatelessWidget {
                           ),
                         ),
                         // validator: Validators.url,
+                        validator: (value) => FormValidation.url(value),
+                        autovalidateMode: AutovalidateMode.onUserInteraction,
+                        keyboardType: TextInputType.url,
                       ),
 
                       SizedBox(height: 12),
@@ -754,6 +761,9 @@ class SocialLink extends StatelessWidget {
                           ),
                         ),
                         // validator: Validators.url,
+                        validator: (value) => FormValidation.url(value),
+                        autovalidateMode: AutovalidateMode.onUserInteraction,
+                        keyboardType: TextInputType.url,
                       ),
 
                       SizedBox(height: 12),
@@ -779,6 +789,9 @@ class SocialLink extends StatelessWidget {
                           ),
                         ),
                         // validator: Validators.url,
+                        validator: (value) => FormValidation.url(value),
+                        autovalidateMode: AutovalidateMode.onUserInteraction,
+                        keyboardType: TextInputType.url,
                       ),
 
                       SizedBox(height: 12),
@@ -804,6 +817,9 @@ class SocialLink extends StatelessWidget {
                           ),
                         ),
                         // validator: Validators.url,
+                        validator: (value) => FormValidation.url(value),
+                        autovalidateMode: AutovalidateMode.onUserInteraction,
+                        keyboardType: TextInputType.url,
                       ),
 
                       SizedBox(height: 12),
@@ -829,6 +845,9 @@ class SocialLink extends StatelessWidget {
                           ),
                         ),
                         // validator: Validators.url,
+                        validator: (value) => FormValidation.url(value),
+                        autovalidateMode: AutovalidateMode.onUserInteraction,
+                        keyboardType: TextInputType.url,
                       ),
 
                       SizedBox(height: 12),
@@ -854,6 +873,9 @@ class SocialLink extends StatelessWidget {
                           ),
                         ),
                         // validator: Validators.url,
+                        validator: (value) => FormValidation.url(value),
+                        autovalidateMode: AutovalidateMode.onUserInteraction,
+                        keyboardType: TextInputType.url,
                       ),
 
                       SizedBox(height: 12),
@@ -879,6 +901,9 @@ class SocialLink extends StatelessWidget {
                           ),
                         ),
                         // validator: Validators.url,
+                        validator: (value) => FormValidation.url(value),
+                        autovalidateMode: AutovalidateMode.onUserInteraction,
+                        keyboardType: TextInputType.url,
                       ),
                     ],
                   ),

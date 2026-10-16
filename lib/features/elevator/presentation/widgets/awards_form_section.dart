@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/utils/form_validation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -26,7 +27,7 @@ class AwardsFormSection extends StatelessWidget {
             const SizedBox(height: 16),
           ],
           if (index > 0) ...[Divider(thickness: 2), const SizedBox(height: 16)],
-          TextField(
+          TextFormField(
             decoration: const InputDecoration(
               labelText: 'Award Title*',
               hintText: 'Write here',
@@ -39,12 +40,16 @@ class AwardsFormSection extends StatelessWidget {
               ..selection = TextSelection.collapsed(
                 offset: (award['title'] ?? '').length,
               ),
+            validator: (value) =>
+                FormValidation.text(value, 'Title', maxLength: 150),
+            autovalidateMode: AutovalidateMode.onUserInteraction,
+            inputFormatters: FormValidation.limit(150),
           ),
           const SizedBox(height: 16),
           Row(
             children: [
               Expanded(
-                child: TextField(
+                child: TextFormField(
                   decoration: const InputDecoration(
                     labelText: 'Program Name*',
                     hintText: 'Write here',
@@ -58,6 +63,13 @@ class AwardsFormSection extends StatelessWidget {
                         ..selection = TextSelection.collapsed(
                           offset: (award['programName'] ?? '').length,
                         ),
+                  validator: (value) => FormValidation.text(
+                    value,
+                    'Program name',
+                    maxLength: 150,
+                  ),
+                  autovalidateMode: AutovalidateMode.onUserInteraction,
+                  inputFormatters: FormValidation.limit(150),
                 ),
               ),
               const SizedBox(width: 16),
@@ -84,7 +96,7 @@ class AwardsFormSection extends StatelessWidget {
           const SizedBox(height: 16),
           const Text('Award Short Description*'),
           const SizedBox(height: 8),
-          TextField(
+          TextFormField(
             maxLines: 5,
             decoration: const InputDecoration(
               hintText: 'Write here',
@@ -97,6 +109,10 @@ class AwardsFormSection extends StatelessWidget {
               ..selection = TextSelection.collapsed(
                 offset: (award['description'] ?? '').length,
               ),
+            validator: (value) =>
+                FormValidation.text(value, 'Description', maxLength: 1000),
+            autovalidateMode: AutovalidateMode.onUserInteraction,
+            inputFormatters: FormValidation.limit(1000),
           ),
           if (index > 0) ...[
             const SizedBox(height: 16),

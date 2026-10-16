@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/utils/form_validation.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -550,7 +551,7 @@ class CompanyAccountController extends BaseController {
     String cname,
     String country,
     String city,
-    int zipCode,
+    String zipCode,
     String cemail,
     String aboutUs,
     String industry,
@@ -565,6 +566,33 @@ class CompanyAccountController extends BaseController {
     String services,
     String recruiters,
   ) async {
+    final validationError = FormValidation.company(
+      creating: true,
+      name: cname,
+      emailAddress: cemail,
+      country: country,
+      city: city,
+      zipcode: zipCode,
+      industry: industry,
+      aboutUs: aboutUs,
+      socialUrls: [
+        linkedIn,
+        twitter,
+        upwork,
+        facebook,
+        tiktok,
+        instagram,
+        fiverr,
+        companyWebsite,
+      ],
+    );
+    if (validationError != null) {
+      setError(validationError);
+      setLoading(false);
+      Get.snackbar('Validation Error', validationError);
+      return;
+    }
+
     setLoading(true);
     setError('');
 
@@ -596,7 +624,7 @@ class CompanyAccountController extends BaseController {
         industry: industry,
         country: country,
         city: city,
-        zipcode: zipCode.toString(),
+        zipcode: zipCode,
         service: getServices(),
         employeesId: _resolveEmployeeIds(),
         awardsAndHonors: _buildCompanyHonors(),
@@ -639,7 +667,7 @@ class CompanyAccountController extends BaseController {
     String cname,
     String country,
     String city,
-    int zipCode,
+    String zipCode,
     String cemail,
     String aboutUs,
     String industry,
@@ -655,6 +683,33 @@ class CompanyAccountController extends BaseController {
     String recruiters,
     String awardsJson,
   ) async {
+    final validationError = FormValidation.company(
+      creating: false,
+      name: cname,
+      emailAddress: cemail,
+      country: country,
+      city: city,
+      zipcode: zipCode,
+      industry: industry,
+      aboutUs: aboutUs,
+      socialUrls: [
+        linkedIn,
+        twitter,
+        upwork,
+        facebook,
+        tiktok,
+        instagram,
+        fiverr,
+        companyWebsite,
+      ],
+    );
+    if (validationError != null) {
+      setError(validationError);
+      setLoading(false);
+      Get.snackbar('Validation Error', validationError);
+      return;
+    }
+
     setLoading(true);
     setError('');
 
@@ -675,7 +730,7 @@ class CompanyAccountController extends BaseController {
         industry: industry,
         country: country,
         city: city,
-        zipcode: zipCode.toString(),
+        zipcode: zipCode,
         service: getServices(),
         employeesId: _resolveEmployeeIds(),
         awardsAndHonors: _buildCompanyHonors(),

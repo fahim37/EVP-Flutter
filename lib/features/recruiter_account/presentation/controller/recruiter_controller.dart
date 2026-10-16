@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/utils/form_validation.dart';
 import 'dart:developer' as DPrint;
 import 'dart:io';
 import 'package:flutter/material.dart';
@@ -234,6 +235,24 @@ class RecruiterController extends BaseController {
     final String locationType,
     final String website_Url,
   ) async {
+    final validationError =
+        FormValidation.amount(compensation) ??
+        FormValidation.job(
+          title: title,
+          vacancy: vacancy,
+          category: jobCategoryId,
+          role: role,
+          compensation: compensation,
+          website: website_Url.isNotEmpty ? website_Url : websiteUrl,
+          questions: customQuestion.map((q) => q.question ?? '').toList(),
+        );
+    if (validationError != null) {
+      setError(validationError);
+      setLoading(false);
+      Get.snackbar('Validation Error', validationError);
+      return;
+    }
+
     setLoading(true);
     setError("");
 
@@ -750,7 +769,7 @@ class RecruiterController extends BaseController {
     String title,
     String country,
     String city,
-    int zipCode,
+    String zipCode,
     String linkedIn,
     String twitter,
     String upwork,
@@ -760,6 +779,30 @@ class RecruiterController extends BaseController {
     String fiverr,
     String company,
   ) async {
+    final validationError = FormValidation.recruiter(
+      firstName: firstName,
+      title: title,
+      country: country,
+      bio: description,
+      socialUrls: [
+        linkedIn,
+        twitter,
+        upwork,
+        facebook,
+        tiktok,
+        instagram,
+        fiverr,
+        company,
+      ],
+      emailAddress: emailAddress,
+    );
+    if (validationError != null) {
+      setError(validationError);
+      setLoading(false);
+      Get.snackbar('Validation Error', validationError);
+      return;
+    }
+
     setLoading(true);
     setError('');
 
@@ -796,7 +839,7 @@ class RecruiterController extends BaseController {
         bio: description,
         country: country,
         city: city,
-        zipCode: zipCode.toString(),
+        zipCode: zipCode,
         emailAddress: emailAddress,
         phoneNumber: phoneNumber,
         // Company membership requires approval. Create the recruiter first,
@@ -915,6 +958,29 @@ class RecruiterController extends BaseController {
     String fiverr,
     String company,
   ) async {
+    final validationError = FormValidation.recruiter(
+      firstName: firstName,
+      title: title,
+      country: country,
+      bio: description,
+      socialUrls: [
+        linkedIn,
+        twitter,
+        upwork,
+        facebook,
+        tiktok,
+        instagram,
+        fiverr,
+        company,
+      ],
+    );
+    if (validationError != null) {
+      setError(validationError);
+      setLoading(false);
+      Get.snackbar('Validation Error', validationError);
+      return;
+    }
+
     setLoading(true);
     setError("");
 

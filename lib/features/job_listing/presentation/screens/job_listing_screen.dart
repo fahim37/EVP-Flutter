@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/utils/form_validation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:giveandtake/core/theme/app_colors.dart';
@@ -51,6 +52,7 @@ class JobListingScreen extends StatelessWidget {
               children: [
                 // Search TextField
                 TextField(
+                  inputFormatters: FormValidation.limit(200),
                   onChanged: controller.updateSearchQuery,
                   decoration: InputDecoration(
                     hintText:

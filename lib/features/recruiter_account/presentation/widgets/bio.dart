@@ -1,5 +1,5 @@
+import 'package:giveandtake/core/utils/form_validation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:get/get_state_manager/src/rx_flutter/rx_obx_widget.dart';
 
 import '../controller/description_controller.dart';
@@ -9,10 +9,12 @@ class Bio extends StatelessWidget {
     super.key,
     required TextEditingController descriptionTController,
     required this.descriptionController,
+    this.isRequired = false,
   }) : _descriptionTController = descriptionTController;
 
   final TextEditingController _descriptionTController;
   final DescriptionController descriptionController;
+  final bool isRequired;
 
   @override
   Widget build(BuildContext context) {
@@ -42,23 +44,9 @@ class Bio extends StatelessWidget {
           controller: _descriptionTController,
           maxLines: 8,
           minLines: 3,
-          validator: (value) {
-            if (value == null || value.trim().isEmpty) {
-              return 'About me is required';
-            }
-            return null;
-          },
-          inputFormatters: [
-            TextInputFormatter.withFunction((oldValue, newValue) {
-              int newWords = descriptionController.countWords(newValue.text);
-              if (newWords > descriptionController.maxWords) {
-                // Return old value if exceeding max words.
-                // You can also handle partial paste truncation here if desired.
-                return oldValue;
-              }
-              return newValue;
-            }),
-          ],
+          validator: (value) =>
+              FormValidation.about(value, required: isRequired),
+          inputFormatters: [AboutWordLimitFormatter()],
           onChanged: (value) {
             descriptionController.wordCount.value =
                 descriptionController.countWords(value);
@@ -67,7 +55,7 @@ class Bio extends StatelessWidget {
           decoration: InputDecoration(
             filled: true,
             fillColor: const Color(0xFFFAFAFA),
-            hintText: 'Write your description (max 400 words)',
+            hintText: 'Write your description (max 200 words)',
             hintStyle: const TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w400,
@@ -90,6 +78,7 @@ class Bio extends StatelessWidget {
               borderSide: BorderSide.none,
             ),
           ),
+          autovalidateMode: AutovalidateMode.onUserInteraction,
         ),
         const SizedBox(height: 6),
         Obx(

@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/utils/form_validation.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -76,7 +77,7 @@ class PhotoBioSection extends StatelessWidget {
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            child: TextField(
+            child: TextFormField(
               controller: controller.aboutMeController,
               maxLines: 6,
               minLines: 4,
@@ -86,6 +87,9 @@ class PhotoBioSection extends StatelessWidget {
                 border: InputBorder.none,
                 hintText: 'Write a short bio about yourself...',
               ),
+              validator: (value) => FormValidation.about(value, required: true),
+              autovalidateMode: AutovalidateMode.onUserInteraction,
+              inputFormatters: [AboutWordLimitFormatter()],
             ),
           ),
         ),

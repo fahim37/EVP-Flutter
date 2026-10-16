@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/utils/form_validation.dart';
 import 'package:giveandtake/core/utils/country_catalog.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -804,6 +805,10 @@ class ElevatorResumeController extends GetxController {
 
   /// ================== EXPERIENCE / EDUCATION / AWARDS ==================
   void addExperience() {
+    if (experienceList.length >= 20) {
+      Get.snackbar('Validation Error', 'You can add at most 20 experiences');
+      return;
+    }
     experienceList.add({
       'presentlyWorkHere': false,
       'country': null,
@@ -817,6 +822,13 @@ class ElevatorResumeController extends GetxController {
   }
 
   void addEducation() {
+    if (educationList.length >= 20) {
+      Get.snackbar(
+        'Validation Error',
+        'You can add at most 20 education entries',
+      );
+      return;
+    }
     educationList.add({
       'institution': '',
       'degree': '',
@@ -839,6 +851,10 @@ class ElevatorResumeController extends GetxController {
   }
 
   void addAward() {
+    if (awardsList.length >= 20) {
+      Get.snackbar('Validation Error', 'You can add at most 20 awards');
+      return;
+    }
     awardsList.add({});
   }
 
@@ -878,6 +894,16 @@ class ElevatorResumeController extends GetxController {
   /// ================== SKILLS ==================
   void addSkill(String skill) {
     final s = skill.trim();
+    final validationError =
+        FormValidation.text(s, 'Each skill', maxLength: 50) ??
+        (skillsList.length >= 30 && !skillsList.contains(s)
+            ? 'You can add at most 30 skills'
+            : null);
+    if (validationError != null) {
+      Get.snackbar('Validation Error', validationError);
+      return;
+    }
+
     if (s.isNotEmpty && !skillsList.contains(s)) {
       skillsList.add(s);
     }
@@ -901,6 +927,16 @@ class ElevatorResumeController extends GetxController {
   /// ================== CERTIFICATIONS ==================
   void addCertification() {
     final text = certificationController.text.trim();
+    final validationError =
+        FormValidation.text(text, 'Each certification', maxLength: 100) ??
+        (certifications.length >= 50 && !certifications.contains(text)
+            ? 'You can add at most 50 certifications'
+            : null);
+    if (validationError != null) {
+      Get.snackbar('Validation Error', validationError);
+      return;
+    }
+
     if (text.isNotEmpty && !certifications.contains(text)) {
       certifications.add(text);
       certificationController.clear();
@@ -914,6 +950,16 @@ class ElevatorResumeController extends GetxController {
   /// ================== LANGUAGES ==================
   void addLanguage(String lang) {
     final l = lang.trim();
+    final validationError =
+        FormValidation.text(l, 'Each language', maxLength: 50) ??
+        (languages.length >= 20 && !languages.contains(l)
+            ? 'You can add at most 20 languages'
+            : null);
+    if (validationError != null) {
+      Get.snackbar('Validation Error', validationError);
+      return;
+    }
+
     // Support direct add via controller if argument is empty
     if (l.isEmpty && languageController.text.isNotEmpty) {
       final fromController = languageController.text.trim();
@@ -935,6 +981,12 @@ class ElevatorResumeController extends GetxController {
 
   /// ================== SUBMIT / SAVE ==================
   Future<void> saveResume() async {
+    final validationError = validateResume();
+    if (validationError != null) {
+      Get.snackbar('Validation Error', validationError);
+      return;
+    }
+
     try {
       // Prevent duplicate submissions
       if (isUploadingResume.value) {
@@ -1329,39 +1381,32 @@ class ElevatorResumeController extends GetxController {
   }
 
   /// Validation for resume submission
-  String? validateResume() {
-    // Validate required fields
-    if (firstNameController.text.trim().isEmpty) {
-      return 'First name is required';
-    }
-
-    if (surnameController.text.trim().isEmpty) {
-      return 'Surname is required';
-    }
-
-    if (selectedCountry.value == null || selectedCountry.value!.isEmpty) {
-      return 'Country is required';
-    }
-
-    if (selectedCity.value == null || selectedCity.value!.isEmpty) {
-      return 'City is required';
-    }
-
-    if (emailController.text.trim().isEmpty) {
-      return 'Email address is required';
-    }
-
-    if (educationList.isEmpty ||
-        educationList.every(
-          (edu) =>
-              (edu['institution'] ?? '').isEmpty &&
-              (edu['degree'] ?? '').isEmpty,
-        )) {
-      return 'At least one education entry is required';
-    }
-
-    return null; // No errors
-  }
+  String? validateResume() => FormValidation.candidate(
+    creating: true,
+    firstName: firstNameController.text,
+    lastName: surnameController.text,
+    emailAddress: emailController.text,
+    country: selectedCountry.value ?? '',
+    city: selectedCity.value ?? '',
+    aboutUs: aboutMeController.text,
+    socialUrls: [
+      linkedinController.text,
+      twitterController.text,
+      facebookController.text,
+      tiktokController.text,
+      instagramController.text,
+      upworkController.text,
+      fiverrController.text,
+      portfolioController.text,
+      ...otherUrlsList,
+    ],
+    skills: skillsList.toList(),
+    languages: languages.toList(),
+    certifications: certifications.toList(),
+    experiences: experienceList.toList(),
+    education: educationList.toList(),
+    awards: awardsList.toList(),
+  );
 
   void onUploadElevatorPitchFirst() {
     print('========== RESUME UPLOAD STARTED =========');

@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/utils/form_validation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controller/elevator_resume_controller.dart';
@@ -20,7 +21,7 @@ class OtherUrlsSection extends StatelessWidget {
               child: Row(
                 children: [
                   Expanded(
-                    child: TextField(
+                    child: TextFormField(
                       decoration: const InputDecoration(
                         labelText: 'Other URL',
                         hintText: 'Enter URL here',
@@ -29,6 +30,11 @@ class OtherUrlsSection extends StatelessWidget {
                       onChanged: (value) {
                         controller.otherUrlsList[index] = value;
                       },
+                      validator: (value) =>
+                          FormValidation.url(value, maxLength: 2048),
+                      autovalidateMode: AutovalidateMode.onUserInteraction,
+                      inputFormatters: FormValidation.limit(2048),
+                      keyboardType: TextInputType.url,
                     ),
                   ),
                   const SizedBox(width: 8),

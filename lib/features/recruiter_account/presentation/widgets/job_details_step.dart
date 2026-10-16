@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/utils/form_validation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:giveandtake/core/theme/input_decoration_extensions.dart';
@@ -365,12 +366,14 @@ class _JobDetailsStepState extends State<JobDetailsStep> {
                     color: Color(0xFFC12222),
                   ),
                 ),
-                validator: (value) {
-                  if (value == null || value.trim().isEmpty) {
-                    return 'Job title is required';
-                  }
-                  return null;
-                },
+                validator: (value) => FormValidation.text(
+                  value,
+                  'Job title',
+                  required: true,
+                  maxLength: 100,
+                ),
+                autovalidateMode: AutovalidateMode.onUserInteraction,
+                inputFormatters: FormValidation.limit(100),
               ),
 
               SizedBox(height: 10),
@@ -433,7 +436,7 @@ class _JobDetailsStepState extends State<JobDetailsStep> {
                           onTap: () {
                             int value =
                                 int.tryParse(_vacanciesTEController.text) ?? 0;
-                            if (value < 100) {
+                            if (value < kMaxVacancies) {
                               value++;
                               _vacanciesTEController.text = value.toString();
                               controller.vacancies.value = value
@@ -846,7 +849,9 @@ class _JobDetailsStepState extends State<JobDetailsStep> {
                   controller: _compensationTEController,
                   focusNode: _compensationFocusNode,
                   onChanged: (value) => controller.compensation.value = value,
-                  keyboardType: TextInputType.number,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                   decoration: context.primaryInputDecoration.copyWith(
                     prefixText: selectedCurrency?.symbol != null
                         ? '${selectedCurrency!.symbol}   ' // add 2 spaces
@@ -863,6 +868,9 @@ class _JobDetailsStepState extends State<JobDetailsStep> {
                       fontWeight: FontWeight.w400,
                     ),
                   ),
+                  validator: (value) => FormValidation.amount(value),
+                  autovalidateMode: AutovalidateMode.onUserInteraction,
+                  inputFormatters: FormValidation.amountFormatters(),
                 );
               }),
 
@@ -959,6 +967,10 @@ class _JobDetailsStepState extends State<JobDetailsStep> {
                     fontWeight: FontWeight.w400,
                   ),
                 ),
+                validator: (value) => FormValidation.url(value, maxLength: 200),
+                autovalidateMode: AutovalidateMode.onUserInteraction,
+                inputFormatters: FormValidation.limit(200),
+                keyboardType: TextInputType.url,
               ),
 
               const SizedBox(height: 40),

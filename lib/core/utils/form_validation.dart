@@ -1,0 +1,415 @@
+import 'package:flutter/services.dart';
+
+/// Rules copied from evpitch-frontend's form schemas. Free text stays free text:
+/// names are character-restricted only on registration, and postal codes may
+/// contain letters. Limits specific to create forms are not imposed on edits.
+class FormValidation {
+  static const aboutWordLimit = 200;
+  static const aboutLimitMessage = 'About section cannot exceed 200 words';
+
+  static int wordCount(String text) => RegExp(r'\S+').allMatches(text).length;
+
+  static String? text(
+    String? value,
+    String label, {
+    bool required = false,
+    int? maxLength,
+    int? minLength,
+  }) {
+    final text = (value ?? '').trim();
+    if (required && text.isEmpty) return '$label is required';
+    if (text.isEmpty) return null;
+    if (minLength != null && text.length < minLength) {
+      return '$label must be at least $minLength characters.';
+    }
+    if (maxLength != null && text.length > maxLength) {
+      return '$label can be at most $maxLength characters';
+    }
+    return null;
+  }
+
+  static String? email(String? value, {int? maxLength}) {
+    final text = (value ?? '').trim();
+    // The z.string().email() pattern used by the web profile schemas.
+    if (!RegExp(
+      r"^(?!\.)(?!.*\.\.)([A-Za-z0-9_'+\-\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$",
+    ).hasMatch(text)) {
+      return 'Invalid email address';
+    }
+    return FormValidation.text(text, 'Email', maxLength: maxLength);
+  }
+
+  static String? registrationName(
+    String? value, {
+    bool company = false,
+    bool surname = false,
+  }) {
+    final text = (value ?? '').trim();
+    if (company && surname && text.isEmpty) return null;
+    final pattern = company
+        ? RegExp(r"^[A-Za-z0-9&.,' -]+$")
+        : RegExp(r"^[A-Za-z' -]+$");
+    if (text.isEmpty || !pattern.hasMatch(text)) {
+      return company
+          ? 'Please enter a valid company name.'
+          : surname
+          ? 'Please enter a valid surname.'
+          : 'Please enter a valid first name.';
+    }
+    return null;
+  }
+
+  static String? registrationEmail(String? value) =>
+      RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]{2,}$').hasMatch((value ?? '').trim())
+      ? null
+      : 'Please enter a valid email address.';
+
+  static String? contactEmail(String? value) {
+    final text = (value ?? '').trim();
+    if (text.isEmpty) return 'Email is required.';
+    return RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(text)
+        ? null
+        : 'Please enter a valid email address.';
+  }
+
+  static TextInputFormatter registrationNameFormatter({
+    required bool company,
+  }) => FilteringTextInputFormatter.allow(
+    company ? RegExp(r"[A-Za-z0-9&.,' -]") : RegExp(r"[A-Za-z' -]"),
+  );
+
+  static String? url(String? value, {int? maxLength}) {
+    if (value == null || value.isEmpty) return null;
+    final text = value.trim();
+    if (text.isEmpty) return 'Please enter a valid URL';
+    final lengthError = FormValidation.text(text, 'URL', maxLength: maxLength);
+    if (lengthError != null) return lengthError;
+    // Web z.string().url() accepts absolute URLs, not bare domains. HTTP(S)
+    // URLs also need a hostname. Do not silently prepend a scheme or strip text.
+    if (RegExp(r'\s').hasMatch(text)) return 'Please enter a valid URL';
+    try {
+      final uri = Uri.parse(text);
+      if (!uri.hasScheme || uri.scheme.isEmpty || uri.path == text) {
+        return 'Please enter a valid URL';
+      }
+      if ((uri.scheme == 'http' ||
+              uri.scheme == 'https' ||
+              uri.scheme == 'ftp') &&
+          (!uri.hasAuthority || uri.host.isEmpty)) {
+        return 'Please enter a valid URL';
+      }
+      if (uri.hasAuthority) uri.port; // Reject malformed/out-of-range ports.
+      if (uri.hasPort && uri.port > 65535) return 'Please enter a valid URL';
+      return null;
+    } on FormatException {
+      return 'Please enter a valid URL';
+    }
+  }
+
+  static String? about(String? value, {bool required = false}) {
+    final error = text(value, 'About section', required: required);
+    if (error != null) return error;
+    return wordCount(value ?? '') > aboutWordLimit ? aboutLimitMessage : null;
+  }
+
+  static List<TextInputFormatter> limit(int? length) => [
+    if (length != null) LengthLimitingTextInputFormatter(length),
+  ];
+
+  static String? amount(String? value, {int? maxLength = 50}) {
+    final text = (value ?? '').trim();
+    if (text.isEmpty) return null;
+    if (!RegExp(r'^(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)$').hasMatch(text)) {
+      return 'Please enter a valid compensation amount';
+    }
+    return FormValidation.text(text, 'Compensation', maxLength: maxLength);
+  }
+
+  static List<TextInputFormatter> amountFormatters({int? maxLength = 50}) => [
+    // The web amount input strips everything except digits and the decimal
+    // point; currency selection is a separate field.
+    FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+    TextInputFormatter.withFunction(
+      (oldValue, newValue) =>
+          RegExp(r'^[0-9]*(?:\.[0-9]*)?$').hasMatch(newValue.text)
+          ? newValue
+          : oldValue,
+    ),
+    ...limit(maxLength),
+  ];
+
+  static String? countLimit(int count, int max, String label) =>
+      count > max ? 'You can add at most $max $label' : null;
+
+  static String? recruiter({
+    required String firstName,
+    required String title,
+    required String country,
+    required String bio,
+    required List<String> socialUrls,
+    String? emailAddress,
+  }) => <String?>[
+    text(firstName, 'First name', required: true),
+    text(title, 'Current position', required: true),
+    text(country, 'Country', required: true),
+    if (emailAddress != null) email(emailAddress),
+    about(bio),
+    for (final value in socialUrls) url(value),
+  ].whereType<String>().firstOrNull;
+
+  static String? company({
+    required bool creating,
+    required String name,
+    required String emailAddress,
+    required String country,
+    required String city,
+    required String zipcode,
+    required String industry,
+    required String aboutUs,
+    required List<String> socialUrls,
+  }) => <String?>[
+    text(
+      name,
+      'Company name',
+      required: true,
+      maxLength: creating ? 100 : null,
+    ),
+    email(emailAddress, maxLength: creating ? 100 : null),
+    text(country, 'Country', required: true, maxLength: creating ? 50 : null),
+    text(city, 'City', required: true, maxLength: creating ? 50 : null),
+    text(zipcode, 'Zip code', maxLength: creating ? 20 : null),
+    text(
+      industry,
+      'Industry',
+      required: true,
+      maxLength: creating ? 100 : null,
+    ),
+    about(aboutUs, required: true),
+    for (final value in socialUrls) url(value),
+  ].whereType<String>().firstOrNull;
+
+  static String? job({
+    bool creating = true,
+    required String title,
+    required String category,
+    required String role,
+    required String compensation,
+    required String website,
+    required List<String> questions,
+    String department = '',
+    int? vacancy,
+    int? categoryMaxLength = 50,
+    String? country,
+    String? city,
+  }) => <String?>[
+    text(
+      title,
+      'Job title',
+      required: creating,
+      maxLength: creating ? 100 : null,
+    ),
+    text(department, 'Department', maxLength: creating ? 100 : null),
+    text(
+      category,
+      'Category',
+      required: creating,
+      maxLength: creating ? categoryMaxLength : null,
+    ),
+    if (vacancy != null && vacancy < 1) 'Vacancy must be at least 1',
+    if (vacancy != null && vacancy > 100) 'Vacancy cannot exceed 100',
+    text(role, 'Role', maxLength: creating ? 100 : null),
+    text(compensation, 'Compensation', maxLength: creating ? 50 : null),
+    if (country != null)
+      text(
+        country,
+        'Country',
+        required: creating,
+        maxLength: creating ? 100 : null,
+      ),
+    if (city != null)
+      text(city, 'City', required: creating, maxLength: creating ? 100 : null),
+    url(website, maxLength: creating ? 200 : null),
+    for (final value in questions)
+      text(value, 'Question', maxLength: creating ? 500 : null),
+  ].whereType<String>().firstOrNull;
+
+  static String? dateOrder(String? start, String? end, {bool current = false}) {
+    if (current ||
+        start == null ||
+        end == null ||
+        start.isEmpty ||
+        end.isEmpty) {
+      return null;
+    }
+    DateTime? parse(String value) {
+      final match = RegExp(r'^(\d{1,2})/(\d{4})$').firstMatch(value);
+      if (match != null) {
+        final month = int.parse(match[1]!);
+        if (month < 1 || month > 12) return null;
+        return DateTime(int.parse(match[2]!), month);
+      }
+      return DateTime.tryParse(value);
+    }
+
+    final from = parse(start);
+    final to = parse(end);
+    return from != null && to != null && to.isBefore(from)
+        ? 'End date cannot be earlier than start date'
+        : null;
+  }
+
+  static String? candidate({
+    required bool creating,
+    required String firstName,
+    required String lastName,
+    required String emailAddress,
+    required String country,
+    required String city,
+    required String aboutUs,
+    required List<String> socialUrls,
+    required List<String> skills,
+    required List<String> languages,
+    required List<String> certifications,
+    required List<Map<String, dynamic>> experiences,
+    required List<Map<String, dynamic>> education,
+    required List<Map<String, dynamic>> awards,
+  }) {
+    final errors = <String?>[
+      text(
+        firstName,
+        'First name',
+        required: true,
+        maxLength: creating ? 50 : null,
+      ),
+      text(
+        lastName,
+        'Last name',
+        required: true,
+        maxLength: creating ? 50 : null,
+      ),
+      email(emailAddress, maxLength: creating ? 254 : null),
+      text(
+        country,
+        'Country',
+        required: creating,
+        maxLength: creating ? 100 : null,
+      ),
+      text(city, 'City', required: creating, maxLength: creating ? 100 : null),
+      about(aboutUs, required: creating),
+      for (final value in socialUrls)
+        url(value, maxLength: creating ? 2048 : null),
+      if (creating && skills.isEmpty) 'At least one skill is required',
+      if (creating) ...[
+        countLimit(skills.length, 30, 'skills'),
+        countLimit(
+          socialUrls.where((value) => value.trim().isNotEmpty).length,
+          20,
+          'social links',
+        ),
+        countLimit(experiences.length, 20, 'experiences'),
+        countLimit(awards.length, 20, 'awards'),
+        countLimit(certifications.length, 50, 'certifications'),
+        countLimit(languages.length, 20, 'languages'),
+        for (final value in skills)
+          text(value, 'Each skill', required: true, maxLength: 50),
+        for (final value in certifications)
+          text(value, 'Each certification', maxLength: 100),
+        for (final value in languages)
+          text(value, 'Each language', maxLength: 50),
+      ],
+      countLimit(education.length, 20, 'education entries'),
+    ];
+    for (final exp in experiences) {
+      final company = (exp['companyName'] ?? '').toString();
+      final position = (exp['jobTitle'] ?? '').toString();
+      final current = exp['presentlyWorkHere'] == true;
+      final end = (exp['endDate'] ?? '').toString();
+      if (company.isNotEmpty &&
+          position.isNotEmpty &&
+          !current &&
+          end.isEmpty) {
+        errors.add('End date is required unless Current Position is checked');
+      }
+      if (!creating) {
+        errors.add(
+          dateOrder(exp['startDate']?.toString(), end, current: current),
+        );
+      }
+      if (creating) {
+        for (final entry in {
+          'companyName': 100,
+          'jobTitle': 100,
+          'country': 100,
+          'city': 100,
+          'zip': 20,
+          'description': 2000,
+          'jobCategory': 50,
+          'startDate': 30,
+          'endDate': 30,
+        }.entries) {
+          errors.add(
+            text(exp[entry.key]?.toString(), entry.key, maxLength: entry.value),
+          );
+        }
+      }
+    }
+    for (final edu in education) {
+      if ((edu['institution'] ?? '').toString().isNotEmpty &&
+          (edu['startDate'] ?? '').toString().isNotEmpty &&
+          edu['presentlyAttendHere'] != true &&
+          (edu['graduationDate'] ?? '').toString().isEmpty) {
+        errors.add('Graduation date is required unless currently studying');
+      }
+      for (final entry in {
+        'institution': 150,
+        'degree': 100,
+        'fieldOfStudy': 100,
+        'country': 100,
+        'city': 100,
+        'startDate': 30,
+        'graduationDate': 30,
+      }.entries) {
+        errors.add(
+          text(edu[entry.key]?.toString(), entry.key, maxLength: entry.value),
+        );
+      }
+    }
+    if (creating) {
+      for (final award in awards) {
+        for (final entry in {
+          'title': 150,
+          'programName': 150,
+          'programeName': 150,
+          'date': 30,
+          'description': 1000,
+        }.entries) {
+          errors.add(
+            text(
+              award[entry.key]?.toString(),
+              entry.key,
+              maxLength: entry.value,
+            ),
+          );
+        }
+      }
+    }
+    return errors.whereType<String>().firstOrNull;
+  }
+}
+
+/// Handles typing, paste, selection replacement and IME completion equally on
+/// Android and iOS. An over-limit edit is rejected without rewriting the bio.
+class AboutWordLimitFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    return FormValidation.wordCount(newValue.text) <=
+                FormValidation.aboutWordLimit ||
+            FormValidation.wordCount(newValue.text) <
+                FormValidation.wordCount(oldValue.text)
+        ? newValue
+        : oldValue;
+  }
+}

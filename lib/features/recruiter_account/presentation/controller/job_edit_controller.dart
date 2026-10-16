@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/utils/form_validation.dart';
 // features/recruiter_account/presentation/controller/job_edit_controller.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_quill/flutter_quill.dart' as quill;
@@ -292,6 +293,24 @@ class JobEditController extends GetxController {
 
   Future<void> saveJob() async {
     if (job.value == null || isSaving.value) return;
+    final locations = Get.find<LocationController>();
+    final validationError = FormValidation.job(
+      creating: false,
+      title: jobTitle.value,
+      department: department.value,
+      category: selectedCategory.value,
+      categoryMaxLength: null,
+      role: selectedRole.value,
+      compensation: compensation.value,
+      website: companyWebsite.value,
+      questions: customQuestions.toList(),
+      country: locations.selectedCountry.value ?? '',
+      city: locations.selectedCity.value ?? '',
+    );
+    if (validationError != null) {
+      Get.snackbar('Validation Error', validationError);
+      return;
+    }
 
     final descriptionChanged =
         QuillHtmlConverter.documentToHtml(

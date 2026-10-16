@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/utils/form_validation.dart';
 import 'package:giveandtake/features/create_job/presentation/widgets/searchable_widgets.dart'
     as location;
 import 'package:giveandtake/core/common/widgets/country_load_status.dart';
@@ -426,7 +427,7 @@ class EditCandidateProfileScreen extends StatelessWidget {
           style: TextStyle(fontWeight: FontWeight.w500, fontSize: 14),
         ),
         const SizedBox(height: 6),
-        TextField(
+        TextFormField(
           controller: controller.aboutMeController,
           maxLines: 6,
           decoration: InputDecoration(
@@ -439,6 +440,9 @@ class EditCandidateProfileScreen extends StatelessWidget {
             controller.aboutMeQuillController.document = Document()
               ..insert(0, text);
           },
+          validator: (value) => FormValidation.about(value),
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          inputFormatters: [AboutWordLimitFormatter()],
         ),
       ],
     );
@@ -664,7 +668,7 @@ class EditCandidateProfileScreen extends StatelessWidget {
           style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14),
         ),
         const SizedBox(height: 6),
-        TextField(
+        TextFormField(
           controller: ctrl,
           decoration: InputDecoration(
             border: const OutlineInputBorder(),
@@ -674,6 +678,10 @@ class EditCandidateProfileScreen extends StatelessWidget {
               vertical: 14,
             ),
           ),
+          validator: (value) => label == 'Email'
+              ? FormValidation.email(value)
+              : FormValidation.text(value, label, required: true),
+          autovalidateMode: AutovalidateMode.onUserInteraction,
         ),
       ],
     );
@@ -692,7 +700,7 @@ class EditCandidateProfileScreen extends StatelessWidget {
           style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14),
         ),
         const SizedBox(height: 6),
-        TextField(
+        TextFormField(
           controller: ctrl,
           decoration: InputDecoration(
             prefixIcon: _buildSocialIcon(icon),
@@ -703,6 +711,9 @@ class EditCandidateProfileScreen extends StatelessWidget {
               vertical: 14,
             ),
           ),
+          validator: (value) => FormValidation.url(value),
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          keyboardType: TextInputType.url,
         ),
       ],
     );

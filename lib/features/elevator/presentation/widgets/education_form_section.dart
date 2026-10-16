@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/utils/form_validation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -280,7 +281,7 @@ class EducationFormSection extends StatelessWidget {
     required String hint,
     required Function(String) onChanged,
   }) {
-    return TextField(
+    return TextFormField(
       decoration: InputDecoration(
         hintText: hint,
         hintStyle: const TextStyle(color: Colors.grey, fontSize: 14),
@@ -298,6 +299,10 @@ class EducationFormSection extends StatelessWidget {
         ),
       ),
       onChanged: onChanged,
+      validator: (value) =>
+          FormValidation.text(value, 'Field of study', maxLength: 100),
+      autovalidateMode: AutovalidateMode.onUserInteraction,
+      inputFormatters: FormValidation.limit(100),
     );
   }
 

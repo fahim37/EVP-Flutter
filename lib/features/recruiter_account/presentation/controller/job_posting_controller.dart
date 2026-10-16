@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/utils/form_validation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_quill/flutter_quill.dart' as quill;
 import 'package:get/get.dart';
@@ -45,7 +46,7 @@ class JobPostingController extends GetxController {
   RxString department = ''.obs;
 
   RxString vacancies = '1'.obs;
-  late int vacanciesInt = int.tryParse(vacancies.value) ?? 0;
+  int get vacanciesInt => int.tryParse(vacancies.value) ?? 0;
 
   // Add these setter methods for cleaner updates (optional)
   void setJobTitle(String value) => jobTitle.value = value;
@@ -149,7 +150,57 @@ class JobPostingController extends GetxController {
     }
   }
 
+  String? validateForSubmission() {
+    final category = recruiterController.category.firstWhereOrNull(
+      (entry) => entry.name == selectedCategory.value,
+    );
+    return FormValidation.amount(compensation.value) ??
+        FormValidation.job(
+          title: jobTitle.value,
+          department: department.value,
+          category: category?.id ?? '',
+          role: selectedRole.value,
+          compensation: compensation.value,
+          website: companyWebsite.value,
+          vacancy: vacanciesInt,
+          questions: customQuestion.toList(),
+          country: locationController.selectedCountry.value ?? '',
+          city: locationController.selectedCity.value ?? '',
+        ) ??
+        JobDescriptionPolicy.validate(
+          jobDescriptionQuillController.document.toPlainText(),
+        );
+  }
+
   bool validateCurrentStep() {
+    if (currentStep.value == 1) {
+      final locations = Get.find<LocationController>();
+      final error = FormValidation.job(
+        title: jobTitle.value,
+        category: selectedCategory.value,
+        categoryMaxLength: null,
+        role: selectedRole.value,
+        compensation: compensation.value,
+        website: companyWebsite.value,
+        questions: const [],
+        country: locations.selectedCountry.value ?? '',
+        city: locations.selectedCity.value ?? '',
+      );
+      if (error != null) {
+        _showValidationError(error);
+        return false;
+      }
+    }
+    if (currentStep.value == 4) {
+      for (final question in customQuestion) {
+        final error = FormValidation.text(question, 'Question', maxLength: 500);
+        if (error != null) {
+          _showValidationError(error);
+          return false;
+        }
+      }
+    }
+
     switch (currentStep.value) {
       case 1: // Job Details
         if (jobTitle.value.trim().isEmpty) return false;
@@ -406,7 +457,6 @@ class JobPostingController extends GetxController {
     jobTitle.value = '';
     department.value = '';
     vacancies.value = '1';
-    vacanciesInt = 1;
 
     // Category & Role
     selectedCategory.value = '';
@@ -465,7 +515,6 @@ class JobPostingController extends GetxController {
     jobTitle.value = '';
     department.value = '';
     vacancies.value = '1';
-    vacanciesInt = 1;
 
     // Category & Role
     selectedCategory.value = '';

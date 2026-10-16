@@ -1,8 +1,8 @@
+import 'package:giveandtake/core/utils/form_validation.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutx_core/core/validation/validators.dart';
 import 'package:get/get.dart';
 import 'package:html/parser.dart' as html_parser;
 import 'package:giveandtake/core/theme/input_decoration_extensions.dart';
@@ -386,7 +386,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                             ),
 
                             SizedBox(height: 4),
-                            TextField(
+                            TextFormField(
                               controller: _biocontroller,
                               minLines: 6,
                               maxLines: 10,
@@ -396,21 +396,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                                 fontSize: 14,
                                 color: Color(0xFF1A1A1A),
                               ),
-                              inputFormatters: [
-                                // Block input once the word limit is reached.
-                                TextInputFormatter.withFunction((
-                                  oldValue,
-                                  newValue,
-                                ) {
-                                  final newWords = descriptionController
-                                      .countWords(newValue.text);
-                                  if (newWords >
-                                      descriptionController.maxWords) {
-                                    return oldValue;
-                                  }
-                                  return newValue;
-                                }),
-                              ],
+                              inputFormatters: [AboutWordLimitFormatter()],
                               onChanged: (value) {
                                 descriptionController.wordCount.value =
                                     descriptionController.countWords(value);
@@ -447,6 +433,9 @@ class _EditProfilePageState extends State<EditProfilePage> {
                                   ),
                                 ),
                               ),
+                              validator: (value) => FormValidation.about(value),
+                              autovalidateMode:
+                                  AutovalidateMode.onUserInteraction,
                             ),
                             const SizedBox(height: 6),
                             Obx(
@@ -498,7 +487,13 @@ class _EditProfilePageState extends State<EditProfilePage> {
                                       fontWeight: FontWeight.w400,
                                     ),
                                   ),
-                              validator: Validators.name,
+                              validator: (value) => FormValidation.text(
+                                value,
+                                'First name',
+                                required: true,
+                              ),
+                              autovalidateMode:
+                                  AutovalidateMode.onUserInteraction,
                             ),
                           ],
                         ),
@@ -531,7 +526,10 @@ class _EditProfilePageState extends State<EditProfilePage> {
                                       fontWeight: FontWeight.w400,
                                     ),
                                   ),
-                              validator: Validators.name,
+                              validator: (value) =>
+                                  FormValidation.text(value, 'Surname'),
+                              autovalidateMode:
+                                  AutovalidateMode.onUserInteraction,
                             ),
                           ],
                         ),
@@ -630,7 +628,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                                     TextFormField(
                                       controller: _linkedINTEController,
                                       focusNode: _linkedINFocusNode,
-                                      keyboardType: TextInputType.name,
+                                      keyboardType: TextInputType.url,
                                       textInputAction: TextInputAction.next,
                                       decoration: context.primaryInputDecoration
                                           .copyWith(
@@ -641,7 +639,10 @@ class _EditProfilePageState extends State<EditProfilePage> {
                                               fontWeight: FontWeight.w400,
                                             ),
                                           ),
-                                      validator: Validators.name,
+                                      validator: (value) =>
+                                          FormValidation.url(value),
+                                      autovalidateMode:
+                                          AutovalidateMode.onUserInteraction,
                                     ),
 
                                     SizedBox(height: 12),
@@ -656,7 +657,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                                     TextFormField(
                                       controller: _twitterTEController,
                                       focusNode: _twitterFocusNode,
-                                      keyboardType: TextInputType.name,
+                                      keyboardType: TextInputType.url,
                                       textInputAction: TextInputAction.next,
                                       decoration: context.primaryInputDecoration
                                           .copyWith(
@@ -667,7 +668,10 @@ class _EditProfilePageState extends State<EditProfilePage> {
                                               fontWeight: FontWeight.w400,
                                             ),
                                           ),
-                                      validator: Validators.name,
+                                      validator: (value) =>
+                                          FormValidation.url(value),
+                                      autovalidateMode:
+                                          AutovalidateMode.onUserInteraction,
                                     ),
 
                                     SizedBox(height: 12),
@@ -682,7 +686,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                                     TextFormField(
                                       controller: _upworkTEController,
                                       focusNode: _upworkFocusNode,
-                                      keyboardType: TextInputType.name,
+                                      keyboardType: TextInputType.url,
                                       textInputAction: TextInputAction.next,
                                       decoration: context.primaryInputDecoration
                                           .copyWith(
@@ -693,7 +697,10 @@ class _EditProfilePageState extends State<EditProfilePage> {
                                               fontWeight: FontWeight.w400,
                                             ),
                                           ),
-                                      validator: Validators.name,
+                                      validator: (value) =>
+                                          FormValidation.url(value),
+                                      autovalidateMode:
+                                          AutovalidateMode.onUserInteraction,
                                     ),
 
                                     SizedBox(height: 12),
@@ -708,7 +715,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                                     TextFormField(
                                       controller: _facebookTEController,
                                       focusNode: _facebookFocusNode,
-                                      keyboardType: TextInputType.name,
+                                      keyboardType: TextInputType.url,
                                       textInputAction: TextInputAction.next,
                                       decoration: context.primaryInputDecoration
                                           .copyWith(
@@ -719,7 +726,10 @@ class _EditProfilePageState extends State<EditProfilePage> {
                                               fontWeight: FontWeight.w400,
                                             ),
                                           ),
-                                      validator: Validators.name,
+                                      validator: (value) =>
+                                          FormValidation.url(value),
+                                      autovalidateMode:
+                                          AutovalidateMode.onUserInteraction,
                                     ),
 
                                     SizedBox(height: 12),
@@ -734,7 +744,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                                     TextFormField(
                                       controller: _tiktokTEController,
                                       focusNode: _tiktokFocusNode,
-                                      keyboardType: TextInputType.name,
+                                      keyboardType: TextInputType.url,
                                       textInputAction: TextInputAction.next,
                                       decoration: context.primaryInputDecoration
                                           .copyWith(
@@ -745,7 +755,10 @@ class _EditProfilePageState extends State<EditProfilePage> {
                                               fontWeight: FontWeight.w400,
                                             ),
                                           ),
-                                      validator: Validators.name,
+                                      validator: (value) =>
+                                          FormValidation.url(value),
+                                      autovalidateMode:
+                                          AutovalidateMode.onUserInteraction,
                                     ),
 
                                     SizedBox(height: 12),
@@ -760,7 +773,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                                     TextFormField(
                                       controller: _instaTEController,
                                       focusNode: _instaFocusNode,
-                                      keyboardType: TextInputType.name,
+                                      keyboardType: TextInputType.url,
                                       textInputAction: TextInputAction.next,
                                       decoration: context.primaryInputDecoration
                                           .copyWith(
@@ -771,7 +784,10 @@ class _EditProfilePageState extends State<EditProfilePage> {
                                               fontWeight: FontWeight.w400,
                                             ),
                                           ),
-                                      validator: Validators.name,
+                                      validator: (value) =>
+                                          FormValidation.url(value),
+                                      autovalidateMode:
+                                          AutovalidateMode.onUserInteraction,
                                     ),
 
                                     SizedBox(height: 12),
@@ -786,7 +802,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                                     TextFormField(
                                       controller: _fiverrTEController,
                                       focusNode: _fiverrFocusNode,
-                                      keyboardType: TextInputType.name,
+                                      keyboardType: TextInputType.url,
                                       textInputAction: TextInputAction.next,
                                       decoration: context.primaryInputDecoration
                                           .copyWith(
@@ -797,7 +813,10 @@ class _EditProfilePageState extends State<EditProfilePage> {
                                               fontWeight: FontWeight.w400,
                                             ),
                                           ),
-                                      validator: Validators.name,
+                                      validator: (value) =>
+                                          FormValidation.url(value),
+                                      autovalidateMode:
+                                          AutovalidateMode.onUserInteraction,
                                     ),
 
                                     SizedBox(height: 12),
@@ -812,7 +831,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                                     TextFormField(
                                       controller: _companyTEController,
                                       focusNode: _companyFocusNode,
-                                      keyboardType: TextInputType.name,
+                                      keyboardType: TextInputType.url,
                                       textInputAction: TextInputAction.next,
                                       decoration: context.primaryInputDecoration
                                           .copyWith(
@@ -823,7 +842,10 @@ class _EditProfilePageState extends State<EditProfilePage> {
                                               fontWeight: FontWeight.w400,
                                             ),
                                           ),
-                                      validator: Validators.name,
+                                      validator: (value) =>
+                                          FormValidation.url(value),
+                                      autovalidateMode:
+                                          AutovalidateMode.onUserInteraction,
                                     ),
                                   ],
                                 ),

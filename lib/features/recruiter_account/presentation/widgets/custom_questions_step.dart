@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/utils/form_validation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controller/job_posting_controller.dart';
@@ -170,7 +171,7 @@ class CustomQuestionsStep extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 6),
-        TextField(
+        TextFormField(
           controller: controller,
           decoration: InputDecoration(
             hintText: "Write Here",
@@ -185,6 +186,10 @@ class CustomQuestionsStep extends StatelessWidget {
             contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           ),
           maxLines: 2,
+          validator: (value) =>
+              FormValidation.text(value, 'Question', maxLength: 500),
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          inputFormatters: FormValidation.limit(500),
         ),
       ],
     );

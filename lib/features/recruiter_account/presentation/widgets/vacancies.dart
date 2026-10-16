@@ -1,3 +1,4 @@
+import 'vacancy_input_formatter.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/input_decoration_extensions.dart';
@@ -24,6 +25,14 @@ class Vacancy extends StatelessWidget {
         focusNode: _vacanciesFocusNode,
         onChanged: (value) => controller.vacancies.value = value,
         keyboardType: TextInputType.number,
+        inputFormatters: vacancyInputFormatters,
+        validator: (value) {
+          final count = int.tryParse(value ?? '');
+          return count == null || count < kMinVacancies || count > kMaxVacancies
+              ? 'Vacancy must be between 1 and 100'
+              : null;
+        },
+        autovalidateMode: AutovalidateMode.onUserInteraction,
         decoration: context.primaryInputDecoration.copyWith(
           hintText: _vacanciesTEController.text,
           suffixIcon: Column(
@@ -35,7 +44,7 @@ class Vacancy extends StatelessWidget {
                 onTap: () {
                   int value =
                       int.tryParse(_vacanciesTEController.text) ?? 0;
-                  if (value < 100) {
+                  if (value < kMaxVacancies) {
                     value++;
                     _vacanciesTEController.text = value.toString();
                     controller.vacancies.value = value

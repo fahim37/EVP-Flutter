@@ -115,6 +115,7 @@ class CreateJobPostingScreen extends StatelessWidget {
           ///
           CustomTextField(
             label: "Job Title",
+            maxLength: 100,
             hintText: "Enter job title",
             controller: controller.jobTitleController,
             isRequired: true,
@@ -132,6 +133,7 @@ class CreateJobPostingScreen extends StatelessWidget {
           // ),
           CustomTextField(
             label: "Department (Optional)",
+            maxLength: 100,
             hintText: "Enter department",
             controller: controller.departmentController,
             isRequired: false,
@@ -191,6 +193,8 @@ class CreateJobPostingScreen extends StatelessWidget {
           /// Compensation
           CustomTextField(
             label: "Compensation (Optional)",
+            isNumeric: true,
+            maxLength: 50,
             hintText: "Enter compensation details",
             controller: controller.compensationController,
           ),

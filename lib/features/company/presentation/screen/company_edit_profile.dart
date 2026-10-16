@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/utils/form_validation.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -346,6 +347,7 @@ class _CompanyEditAccountPageState extends State<CompanyEditAccountPage> {
 
                   Expanded(
                     child: Bio(
+                      isRequired: true,
                       descriptionTController: _descriptionTController,
                       descriptionController: descriptionController,
                     ),
@@ -412,7 +414,7 @@ class _CompanyEditAccountPageState extends State<CompanyEditAccountPage> {
                       label: "Postal Code",
                       controller: controller.postalCodeController, // ✅ bind
                       hintText: "Enter postal code",
-                      isRequired: true,
+                      isRequired: false,
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -423,7 +425,7 @@ class _CompanyEditAccountPageState extends State<CompanyEditAccountPage> {
                       hintText: "Enter your email",
                       readOnly: true,
                       backgroundColor: const Color(0xFFF3F4F6),
-                      // isRequired: true,
+                      // isRequired: false,
                     ),
                   ),
                 ],
@@ -494,6 +496,10 @@ class _CompanyEditAccountPageState extends State<CompanyEditAccountPage> {
                                         ),
                                       ),
                                   // validator: Validators.name,
+                                  validator: (value) =>
+                                      FormValidation.url(value),
+                                  autovalidateMode:
+                                      AutovalidateMode.onUserInteraction,
                                 ),
 
                                 SizedBox(height: 12),
@@ -520,6 +526,10 @@ class _CompanyEditAccountPageState extends State<CompanyEditAccountPage> {
                                         ),
                                       ),
                                   // validator: Validators.name,
+                                  validator: (value) =>
+                                      FormValidation.url(value),
+                                  autovalidateMode:
+                                      AutovalidateMode.onUserInteraction,
                                 ),
 
                                 SizedBox(height: 12),
@@ -546,6 +556,10 @@ class _CompanyEditAccountPageState extends State<CompanyEditAccountPage> {
                                         ),
                                       ),
                                   // validator: Validators.name,
+                                  validator: (value) =>
+                                      FormValidation.url(value),
+                                  autovalidateMode:
+                                      AutovalidateMode.onUserInteraction,
                                 ),
 
                                 SizedBox(height: 12),
@@ -572,6 +586,10 @@ class _CompanyEditAccountPageState extends State<CompanyEditAccountPage> {
                                         ),
                                       ),
                                   // validator: Validators.name,
+                                  validator: (value) =>
+                                      FormValidation.url(value),
+                                  autovalidateMode:
+                                      AutovalidateMode.onUserInteraction,
                                 ),
 
                                 SizedBox(height: 12),
@@ -598,6 +616,10 @@ class _CompanyEditAccountPageState extends State<CompanyEditAccountPage> {
                                         ),
                                       ),
                                   // validator: Validators.name,
+                                  validator: (value) =>
+                                      FormValidation.url(value),
+                                  autovalidateMode:
+                                      AutovalidateMode.onUserInteraction,
                                 ),
 
                                 SizedBox(height: 12),
@@ -624,6 +646,10 @@ class _CompanyEditAccountPageState extends State<CompanyEditAccountPage> {
                                         ),
                                       ),
                                   // validator: Validators.name,
+                                  validator: (value) =>
+                                      FormValidation.url(value),
+                                  autovalidateMode:
+                                      AutovalidateMode.onUserInteraction,
                                 ),
                                 SizedBox(height: 12),
                                 Text(
@@ -649,6 +675,10 @@ class _CompanyEditAccountPageState extends State<CompanyEditAccountPage> {
                                         ),
                                       ),
                                   // validator: Validators.name,
+                                  validator: (value) =>
+                                      FormValidation.url(value),
+                                  autovalidateMode:
+                                      AutovalidateMode.onUserInteraction,
                                 ),
                                 SizedBox(height: 12),
                                 Text(
@@ -674,6 +704,10 @@ class _CompanyEditAccountPageState extends State<CompanyEditAccountPage> {
                                         ),
                                       ),
                                   // validator: Validators.name,
+                                  validator: (value) =>
+                                      FormValidation.url(value),
+                                  autovalidateMode:
+                                      AutovalidateMode.onUserInteraction,
                                 ),
                               ],
                             ),
@@ -798,7 +832,7 @@ class _CompanyEditAccountPageState extends State<CompanyEditAccountPage> {
                       label: "Service",
                       hintText: "Add Service",
                       controller: controller.serviceControllers[0],
-                      // isRequired: true,
+                      // isRequired: false,
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -1094,7 +1128,7 @@ class _CompanyEditAccountPageState extends State<CompanyEditAccountPage> {
                                   label: "Award Title",
                                   hintText: "e.g. Employee of the Year",
                                   controller: fields['title'],
-                                  isRequired: true,
+                                  isRequired: false,
                                 ),
                                 const SizedBox(height: 12),
 
@@ -1102,7 +1136,7 @@ class _CompanyEditAccountPageState extends State<CompanyEditAccountPage> {
                                   label: "Program Name",
                                   hintText: "e.g. Company Recognition Program",
                                   controller: fields['issuer'],
-                                  isRequired: true,
+                                  isRequired: false,
                                 ),
                                 const SizedBox(height: 12),
 
@@ -1174,7 +1208,7 @@ class _CompanyEditAccountPageState extends State<CompanyEditAccountPage> {
                                       ),
                                       validator: (val) {
                                         if (val == null || val.isEmpty)
-                                          return "Required";
+                                          return null;
                                         if (!RegExp(r'^\d{6}$').hasMatch(val))
                                           return "Format: MMYYYY";
                                         final m = int.tryParse(
@@ -1194,7 +1228,7 @@ class _CompanyEditAccountPageState extends State<CompanyEditAccountPage> {
                                   hintText:
                                       "Briefly describe the award and what you achieved",
                                   controller: fields['description'],
-                                  isRequired: true,
+                                  isRequired: false,
                                   maxLines: 4,
                                 ),
                                 const SizedBox(height: 16),
@@ -1276,16 +1310,10 @@ class _CompanyEditAccountPageState extends State<CompanyEditAccountPage> {
                                     return;
                                   }
 
-                                  final zipCode = int.tryParse(
-                                    controller.postalCodeController.text.trim(),
-                                  );
-                                  if (zipCode == null) {
-                                    Get.snackbar(
-                                      "Error",
-                                      "Invalid postal code",
-                                    );
-                                    return;
-                                  }
+                                  final zipCode = controller
+                                      .postalCodeController
+                                      .text
+                                      .trim();
 
                                   // Validate banner & logo
                                   if (bannerPickerController

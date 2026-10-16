@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -36,6 +37,10 @@ class _PinCodeState extends State<PinCode> {
       appContext: context,
       controller: widget.otpController,
       length: 6,
+      inputFormatters: [
+        FilteringTextInputFormatter.digitsOnly,
+        LengthLimitingTextInputFormatter(6),
+      ],
       enabled: widget.enabled,
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       animationType: AnimationType.fade,

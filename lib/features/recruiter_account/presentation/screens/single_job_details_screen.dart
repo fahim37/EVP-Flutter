@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/utils/form_validation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:get/get.dart';
@@ -277,6 +278,9 @@ class _JobDetailEditScreenState extends State<JobDetailEditScreen> {
                   decoration: context.primaryInputDecoration.copyWith(
                     hintText: "Enter job title",
                   ),
+                  validator: (value) => FormValidation.text(value, 'Job title'),
+                  autovalidateMode: AutovalidateMode.onUserInteraction,
+                  inputFormatters: FormValidation.limit(null),
                 ),
                 const SizedBox(height: 16),
 
@@ -398,9 +402,18 @@ class _JobDetailEditScreenState extends State<JobDetailEditScreen> {
                 const Text("Compensation (Optional)"),
                 TextFormField(
                   initialValue: controller.compensation.value,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                   onChanged: (v) => controller.compensation.value = v,
                   decoration: context.primaryInputDecoration.copyWith(
                     hintText: "e.g. 50,000",
+                  ),
+                  validator: (value) =>
+                      FormValidation.amount(value, maxLength: null),
+                  autovalidateMode: AutovalidateMode.onUserInteraction,
+                  inputFormatters: FormValidation.amountFormatters(
+                    maxLength: null,
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -597,6 +610,13 @@ class _JobDetailEditScreenState extends State<JobDetailEditScreen> {
                         final i = controller.customQuestions.indexOf(q);
                         controller.customQuestions[i] = v;
                       },
+                      validator: (value) => FormValidation.text(
+                        value,
+                        'Question',
+                        maxLength: 500,
+                      ),
+                      autovalidateMode: AutovalidateMode.onUserInteraction,
+                      inputFormatters: FormValidation.limit(null),
                     ),
                   ),
                 ),
@@ -616,6 +636,10 @@ class _JobDetailEditScreenState extends State<JobDetailEditScreen> {
                   decoration: context.primaryInputDecoration.copyWith(
                     hintText: "company website",
                   ),
+                  validator: (value) => FormValidation.url(value),
+                  autovalidateMode: AutovalidateMode.onUserInteraction,
+                  inputFormatters: FormValidation.limit(null),
+                  keyboardType: TextInputType.url,
                 ),
 
                 SizedBox(height: 30),

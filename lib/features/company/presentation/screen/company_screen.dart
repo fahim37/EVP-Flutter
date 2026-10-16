@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/utils/form_validation.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -327,6 +328,7 @@ class _CreateCompanyAccountPageState extends State<CreateCompanyAccountPage> {
 
                         Expanded(
                           child: Bio(
+                            isRequired: true,
                             descriptionTController: _descriptionTController,
                             descriptionController: descriptionController,
                           ),
@@ -337,6 +339,7 @@ class _CreateCompanyAccountPageState extends State<CreateCompanyAccountPage> {
                     const SizedBox(height: 8),
                     CustomTextField(
                       label: 'Company Name',
+                      maxLength: 100,
                       controller: controller.companyNameController,
 
                       isRequired: true,
@@ -391,16 +394,18 @@ class _CreateCompanyAccountPageState extends State<CreateCompanyAccountPage> {
                         Expanded(
                           child: CustomTextField(
                             label: "Postal Code",
+                            maxLength: 20,
                             controller:
                                 controller.postalCodeController, // ✅ bind
                             hintText: "Enter postal code",
-                            isRequired: true,
+                            isRequired: false,
                           ),
                         ),
                         const SizedBox(width: 10),
                         Expanded(
                           child: CustomTextField(
                             label: "Email",
+                            maxLength: 100,
                             controller: controller.emailController, // ✅ bind
                             hintText: "Enter your email",
                             isRequired: true,
@@ -434,6 +439,7 @@ class _CreateCompanyAccountPageState extends State<CreateCompanyAccountPage> {
 
                     CustomTextField(
                       label: 'Industry',
+                      maxLength: 100,
                       hintText: "Select Industry",
                       isRequired: true,
                       readOnly: true,
@@ -550,7 +556,7 @@ class _CreateCompanyAccountPageState extends State<CreateCompanyAccountPage> {
                             label: "Service",
                             hintText: "Add Service",
                             controller: controller.serviceControllers[0],
-                            isRequired: true,
+                            isRequired: false,
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -846,7 +852,7 @@ class _CreateCompanyAccountPageState extends State<CreateCompanyAccountPage> {
                                           label: "Award Title",
                                           hintText: "e.g. Employee of the Year",
                                           controller: fields['title'],
-                                          isRequired: true,
+                                          isRequired: false,
                                         ),
                                         const SizedBox(height: 12),
 
@@ -855,7 +861,7 @@ class _CreateCompanyAccountPageState extends State<CreateCompanyAccountPage> {
                                           hintText:
                                               "e.g. Company Recognition Program",
                                           controller: fields['issuer'],
-                                          isRequired: true,
+                                          isRequired: false,
                                         ),
                                         const SizedBox(height: 12),
 
@@ -934,7 +940,7 @@ class _CreateCompanyAccountPageState extends State<CreateCompanyAccountPage> {
                                               ),
                                               validator: (val) {
                                                 if (val == null || val.isEmpty)
-                                                  return "Required";
+                                                  return null;
                                                 if (!RegExp(
                                                   r'^\d{6}$',
                                                 ).hasMatch(val))
@@ -958,7 +964,7 @@ class _CreateCompanyAccountPageState extends State<CreateCompanyAccountPage> {
                                           hintText:
                                               "Briefly describe the award and what you achieved",
                                           controller: fields['description'],
-                                          isRequired: true,
+                                          isRequired: false,
                                           maxLines: 4,
                                         ),
                                         const SizedBox(height: 16),
@@ -1082,13 +1088,8 @@ class _CreateCompanyAccountPageState extends State<CreateCompanyAccountPage> {
                               return;
                             }
 
-                            final zipCode = int.tryParse(
-                              controller.postalCodeController.text.trim(),
-                            );
-                            if (zipCode == null) {
-                              Get.snackbar("Error", "Invalid postal code");
-                              return;
-                            }
+                            final zipCode = controller.postalCodeController.text
+                                .trim();
 
                             final country =
                                 jobController.selectedCountry.value ?? '';
@@ -1262,7 +1263,7 @@ class SocialLink extends StatelessWidget {
                       TextFormField(
                         controller: _linkedINTEController,
                         focusNode: _linkedINFocusNode,
-                        keyboardType: TextInputType.name,
+                        keyboardType: TextInputType.url,
                         textInputAction: TextInputAction.next,
                         decoration: context.primaryInputDecoration.copyWith(
                           hintText: "Enter URL here",
@@ -1273,6 +1274,8 @@ class SocialLink extends StatelessWidget {
                           ),
                         ),
                         // validator: Validators.name,
+                        validator: (value) => FormValidation.url(value),
+                        autovalidateMode: AutovalidateMode.onUserInteraction,
                       ),
 
                       SizedBox(height: 12),
@@ -1287,7 +1290,7 @@ class SocialLink extends StatelessWidget {
                       TextFormField(
                         controller: _twitterTEController,
                         focusNode: _twitterFocusNode,
-                        keyboardType: TextInputType.name,
+                        keyboardType: TextInputType.url,
                         textInputAction: TextInputAction.next,
                         decoration: context.primaryInputDecoration.copyWith(
                           hintText: "Enter URL here",
@@ -1298,6 +1301,8 @@ class SocialLink extends StatelessWidget {
                           ),
                         ),
                         // validator: Validators.name,
+                        validator: (value) => FormValidation.url(value),
+                        autovalidateMode: AutovalidateMode.onUserInteraction,
                       ),
 
                       SizedBox(height: 12),
@@ -1312,7 +1317,7 @@ class SocialLink extends StatelessWidget {
                       TextFormField(
                         controller: _upworkTEController,
                         focusNode: _upworkFocusNode,
-                        keyboardType: TextInputType.name,
+                        keyboardType: TextInputType.url,
                         textInputAction: TextInputAction.next,
                         decoration: context.primaryInputDecoration.copyWith(
                           hintText: "Enter URL here",
@@ -1323,6 +1328,8 @@ class SocialLink extends StatelessWidget {
                           ),
                         ),
                         // validator: Validators.name,
+                        validator: (value) => FormValidation.url(value),
+                        autovalidateMode: AutovalidateMode.onUserInteraction,
                       ),
 
                       SizedBox(height: 12),
@@ -1337,7 +1344,7 @@ class SocialLink extends StatelessWidget {
                       TextFormField(
                         controller: _facebookTEController,
                         focusNode: _facebookFocusNode,
-                        keyboardType: TextInputType.name,
+                        keyboardType: TextInputType.url,
                         textInputAction: TextInputAction.next,
                         decoration: context.primaryInputDecoration.copyWith(
                           hintText: "Enter URL here",
@@ -1348,6 +1355,8 @@ class SocialLink extends StatelessWidget {
                           ),
                         ),
                         // validator: Validators.name,
+                        validator: (value) => FormValidation.url(value),
+                        autovalidateMode: AutovalidateMode.onUserInteraction,
                       ),
 
                       SizedBox(height: 12),
@@ -1362,7 +1371,7 @@ class SocialLink extends StatelessWidget {
                       TextFormField(
                         controller: _tiktokTEController,
                         focusNode: _tiktokFocusNode,
-                        keyboardType: TextInputType.name,
+                        keyboardType: TextInputType.url,
                         textInputAction: TextInputAction.next,
                         decoration: context.primaryInputDecoration.copyWith(
                           hintText: "Enter URL here",
@@ -1373,6 +1382,8 @@ class SocialLink extends StatelessWidget {
                           ),
                         ),
                         // validator: Validators.name,
+                        validator: (value) => FormValidation.url(value),
+                        autovalidateMode: AutovalidateMode.onUserInteraction,
                       ),
 
                       SizedBox(height: 12),
@@ -1387,7 +1398,7 @@ class SocialLink extends StatelessWidget {
                       TextFormField(
                         controller: _instaTEController,
                         focusNode: _instaFocusNode,
-                        keyboardType: TextInputType.name,
+                        keyboardType: TextInputType.url,
                         textInputAction: TextInputAction.next,
                         decoration: context.primaryInputDecoration.copyWith(
                           hintText: "Enter URL here",
@@ -1398,6 +1409,8 @@ class SocialLink extends StatelessWidget {
                           ),
                         ),
                         // validator: Validators.name,
+                        validator: (value) => FormValidation.url(value),
+                        autovalidateMode: AutovalidateMode.onUserInteraction,
                       ),
                       SizedBox(height: 12),
                       Text(
@@ -1411,7 +1424,7 @@ class SocialLink extends StatelessWidget {
                       TextFormField(
                         controller: _fiverrTEController,
                         focusNode: _fiverrFocusNode,
-                        keyboardType: TextInputType.name,
+                        keyboardType: TextInputType.url,
                         textInputAction: TextInputAction.next,
                         decoration: context.primaryInputDecoration.copyWith(
                           hintText: "Enter URL here",
@@ -1422,6 +1435,8 @@ class SocialLink extends StatelessWidget {
                           ),
                         ),
                         // validator: Validators.name,
+                        validator: (value) => FormValidation.url(value),
+                        autovalidateMode: AutovalidateMode.onUserInteraction,
                       ),
                       SizedBox(height: 12),
                       Text(
@@ -1435,7 +1450,7 @@ class SocialLink extends StatelessWidget {
                       TextFormField(
                         controller: _comapanyTEController,
                         focusNode: _companyFocusNode,
-                        keyboardType: TextInputType.name,
+                        keyboardType: TextInputType.url,
                         textInputAction: TextInputAction.next,
                         decoration: context.primaryInputDecoration.copyWith(
                           hintText: "Enter URL here",
@@ -1445,6 +1460,8 @@ class SocialLink extends StatelessWidget {
                           ),
                         ),
                         // validator: Validators.name,
+                        validator: (value) => FormValidation.url(value),
+                        autovalidateMode: AutovalidateMode.onUserInteraction,
                       ),
                     ],
                   ),
