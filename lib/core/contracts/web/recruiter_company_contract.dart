@@ -27,6 +27,8 @@ class RecruiterAccountInput {
     required this.socialLinks,
     this.photo,
     this.banner,
+    this.removePhoto = false,
+    this.removeBanner = false,
   });
 
   final String userId;
@@ -43,6 +45,8 @@ class RecruiterAccountInput {
   final List<WebSocialLinkInput> socialLinks;
   final File? photo;
   final File? banner;
+  final bool removePhoto;
+  final bool removeBanner;
 }
 
 class CompanyHonorInput {
@@ -87,6 +91,8 @@ class CompanyAccountInput {
     required this.socialLinks,
     this.clogo,
     this.banner,
+    this.removeLogo = false,
+    this.removeBanner = false,
   });
 
   final String userId;
@@ -103,6 +109,8 @@ class CompanyAccountInput {
   final List<WebSocialLinkInput> socialLinks;
   final File? clogo;
   final File? banner;
+  final bool removeLogo;
+  final bool removeBanner;
 }
 
 class RecruiterPayloadBuilder {
@@ -151,6 +159,14 @@ class RecruiterPayloadBuilder {
 
     payload.putFile('photo', input.photo);
     payload.putFile('banner', input.banner);
+    if (!includeIdentityFields) {
+      if (input.removePhoto && input.photo == null) {
+        payload.putField('photo', '');
+      }
+      if (input.removeBanner && input.banner == null) {
+        payload.putField('banner', '');
+      }
+    }
   }
 }
 
@@ -184,6 +200,12 @@ class CompanyPayloadBuilder {
     );
     payload.putFile('clogo', input.clogo);
     payload.putFile('banner', input.banner);
+    if (input.removeLogo && input.clogo == null) {
+      payload.putField('clogo', '');
+    }
+    if (input.removeBanner && input.banner == null) {
+      payload.putField('banner', '');
+    }
 
     return payload;
   }

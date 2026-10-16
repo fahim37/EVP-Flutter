@@ -956,8 +956,10 @@ class RecruiterController extends BaseController {
     String tiktok,
     String instagram,
     String fiverr,
-    String company,
-  ) async {
+    String company, {
+    bool removePhoto = false,
+    bool removeBanner = false,
+  }) async {
     final validationError = FormValidation.recruiter(
       firstName: firstName,
       title: title,
@@ -1016,6 +1018,8 @@ class RecruiterController extends BaseController {
         ),
         photo: recruiterLogo,
         banner: banner,
+        removePhoto: removePhoto,
+        removeBanner: removeBanner,
       ),
     );
     final formRequest = await payload.toFormData();

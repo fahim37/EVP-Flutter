@@ -4,6 +4,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:giveandtake/core/contracts/web/resume_contract.dart';
+import 'package:giveandtake/core/network/api_client.dart';
+import 'package:giveandtake/core/network/authenticated_http.dart';
 import 'package:giveandtake/core/network/constants/api_constants.dart';
 import 'package:giveandtake/core/network/services/auth_storage_service.dart';
 import 'package:giveandtake/core/services/media_crop_service.dart';
@@ -13,8 +15,15 @@ import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
 
 class EditBasicProfileController extends GetxController {
+  EditBasicProfileController({ApiClient? apiClient})
+    : _apiClient = apiClient ?? ApiClient();
+
+  final ApiClient _apiClient;
   final isLoading = false.obs;
   final isUpdating = false.obs;
+  final isDeletingImage = false.obs;
+  bool _hasSavedPhoto = false;
+  bool _hasSavedBanner = false;
 
   // Form Controllers - Only Basic Fields
   final firstNameController = TextEditingController();
@@ -44,6 +53,8 @@ class EditBasicProfileController extends GetxController {
   // Media
   final Rx<String?> photoPath = Rx<String?>(null); // For new local file
   final Rx<String?> networkPhotoUrl = Rx<String?>(null); // For existing URL
+  final Rx<String?> bannerPath = Rx<String?>(null);
+  final Rx<String?> networkBannerUrl = Rx<String?>(null);
   
   final MediaCropService _mediaCropService = Get.find<MediaCropService>();
 
@@ -163,6 +174,7 @@ class EditBasicProfileController extends GetxController {
       String country = '';
       String city = '';
       String? photoUrl;
+      String? bannerUrl;
 
       if (data is Map<String, dynamic>) {
         id = data['_id']?.toString() ?? data['id']?.toString() ?? '';
@@ -172,6 +184,7 @@ class EditBasicProfileController extends GetxController {
         country = data['country']?.toString() ?? '';
         city = data['city']?.toString() ?? '';
         photoUrl = data['photo']?.toString();
+        bannerUrl = data['banner']?.toString();
       } else {
         // Assume it's a Resume object with properties
         id = data.id?.toString() ?? '';
@@ -181,6 +194,7 @@ class EditBasicProfileController extends GetxController {
         country = data.country?.toString() ?? '';
         city = data.city?.toString() ?? '';
         photoUrl = data.photo?.toString();
+        bannerUrl = data.banner?.toString();
       }
 
       print('📝 [EditBasicProfile] Populating - Name: $firstName $lastName, Email: $email, Country: $country');
@@ -192,6 +206,11 @@ class EditBasicProfileController extends GetxController {
       countryController.text = country;
       cityController.text = city;
       networkPhotoUrl.value = photoUrl;
+      networkBannerUrl.value = bannerUrl;
+      photoPath.value = null;
+      bannerPath.value = null;
+      _hasSavedPhoto = photoUrl?.isNotEmpty == true;
+      _hasSavedBanner = bannerUrl?.isNotEmpty == true;
       
       // Trigger reactive values
       firstNameValue.value = firstName;
@@ -213,6 +232,7 @@ class EditBasicProfileController extends GetxController {
   }
 
   Future<void> pickPhoto() async {
+    if (isDeletingImage.value || isUpdating.value) return;
     final image = await _mediaCropService.pickAndCropImage(
       source: ImageSource.gallery,
       preset: MediaCropPreset.avatar,
@@ -223,7 +243,53 @@ class EditBasicProfileController extends GetxController {
     }
   }
 
+  Future<void> pickBanner() async {
+    if (isDeletingImage.value || isUpdating.value) return;
+    final image = await _mediaCropService.pickAndCropImage(
+      source: ImageSource.gallery,
+      preset: MediaCropPreset.banner,
+    );
+    if (image != null) {
+      bannerPath.value = image.path;
+      networkBannerUrl.value = null;
+    }
+  }
+
+  Future<void> deletePhoto() => _deleteImage(isPhoto: true);
+
+  Future<void> deleteBanner() => _deleteImage(isPhoto: false);
+
+  Future<void> _deleteImage({required bool isPhoto}) async {
+    if (isDeletingImage.value || isUpdating.value) return;
+    isDeletingImage.value = true;
+    try {
+      if (isPhoto ? _hasSavedPhoto : _hasSavedBanner) {
+        final result = await _apiClient.delete(
+          '${ApiConstants.baseUrl}/create-resume/resume/image/${isPhoto ? 'photo' : 'banner'}',
+          fromJsonT: (_) => true,
+        );
+        final deleted = result.fold((failure) {
+          Get.snackbar('Error', failure.message);
+          return false;
+        }, (_) => true);
+        if (!deleted) return;
+      }
+      if (isPhoto) {
+        photoPath.value = null;
+        networkPhotoUrl.value = null;
+        _hasSavedPhoto = false;
+      } else {
+        bannerPath.value = null;
+        networkBannerUrl.value = null;
+        _hasSavedBanner = false;
+      }
+    } finally {
+      isDeletingImage.value = false;
+    }
+  }
+
   Future<void> updateProfile() async {
+    if (isDeletingImage.value || isUpdating.value) return;
     try {
       // Validate fields
       if (firstNameController.text.trim().isEmpty) {
@@ -272,6 +338,7 @@ class EditBasicProfileController extends GetxController {
           educationList: [],
           awardsAndHonors: [],
           photo: photoPath.value != null ? File(photoPath.value!) : null,
+          banner: bannerPath.value != null ? File(bannerPath.value!) : null,
         ),
       );
 
@@ -288,7 +355,7 @@ class EditBasicProfileController extends GetxController {
         }
       }
 
-      final streamedResponse = await request.send();
+      final streamedResponse = await sendAuthenticated(request);
       final response = await http.Response.fromStream(streamedResponse);
 
       if (response.statusCode == 200 || response.statusCode == 201) {

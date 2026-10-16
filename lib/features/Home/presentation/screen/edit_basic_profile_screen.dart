@@ -4,6 +4,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:giveandtake/features/Home/presentation/controllers/edit_basic_profile_controller.dart';
+import 'package:giveandtake/features/recruiter_account/presentation/widgets/cropped_image_picker_card.dart';
 
 class EditBasicProfileScreen extends StatefulWidget {
   const EditBasicProfileScreen({super.key});
@@ -56,6 +57,20 @@ class _EditBasicProfileScreenState extends State<EditBasicProfileScreen> {
           return ListView(
             padding: const EdgeInsets.all(18),
             children: [
+              Obx(() => CroppedImagePickerCard(
+                onTap: controller.pickBanner,
+                onDelete: controller.deleteBanner,
+                deleteLabel: 'Delete banner',
+                isBusy: controller.isDeletingImage.value ||
+                    controller.isUpdating.value,
+                file: controller.bannerPath.value == null
+                    ? null : File(controller.bannerPath.value!),
+                imageUrl: controller.networkBannerUrl.value,
+                placeholderTitle: 'Profile banner',
+                placeholderSubtitle: 'Cropped to 1584 x 396',
+                editLabel: 'Change banner',
+              )),
+              const SizedBox(height: 16),
               // Profile Photo Section
               _buildProfilePhotoSection(),
               const SizedBox(height: 24),
@@ -85,7 +100,8 @@ class _EditBasicProfileScreenState extends State<EditBasicProfileScreen> {
               SizedBox(
                 height: 48,
                 child: ElevatedButton(
-                  onPressed: controller.isUpdating.value
+                  onPressed: controller.isUpdating.value ||
+                          controller.isDeletingImage.value
                       ? null
                       : () => controller.updateProfile(),
                   style: ElevatedButton.styleFrom(
@@ -281,7 +297,7 @@ class _EditBasicProfileScreenState extends State<EditBasicProfileScreen> {
             // Determine which image to show
             if (controller.photoPath.value != null) {
               displayImage = controller.photoPath.value;
-            } else if (controller.networkPhotoUrl.value != null) {
+            } else if (controller.networkPhotoUrl.value?.isNotEmpty == true) {
               displayImage = controller.networkPhotoUrl.value;
             }
 
@@ -352,6 +368,22 @@ class _EditBasicProfileScreenState extends State<EditBasicProfileScreen> {
                       ),
                     ),
                   ),
+                  if (displayImage != null)
+                    Positioned(
+                      top: 0,
+                      right: 0,
+                      child: IconButton.filled(
+                        tooltip: 'Delete profile photo',
+                        style: IconButton.styleFrom(backgroundColor: Colors.red),
+                        onPressed: controller.isDeletingImage.value ||
+                                controller.isUpdating.value
+                            ? null
+                            : controller.deletePhoto,
+                        icon: const Icon(
+                          Icons.delete_outline, color: Colors.white,
+                        ),
+                      ),
+                    ),
                 ],
               ),
             );

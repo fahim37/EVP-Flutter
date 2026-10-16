@@ -10,6 +10,9 @@ class CroppedImagePickerCard extends StatelessWidget {
     required this.editLabel,
     this.file,
     this.imageUrl,
+    this.onDelete,
+    this.deleteLabel = 'Delete image',
+    this.isBusy = false,
     this.width = double.infinity,
     this.height = 150,
     this.borderRadius = 12,
@@ -21,6 +24,9 @@ class CroppedImagePickerCard extends StatelessWidget {
   final VoidCallback onTap;
   final File? file;
   final String? imageUrl;
+  final VoidCallback? onDelete;
+  final String deleteLabel;
+  final bool isBusy;
   final double width;
   final double height;
   final double borderRadius;
@@ -36,7 +42,7 @@ class CroppedImagePickerCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: onTap,
+      onTap: isBusy ? null : onTap,
       child: Container(
         width: width,
         height: height,
@@ -76,6 +82,23 @@ class CroppedImagePickerCard extends StatelessWidget {
             label: editLabel,
           ),
         ),
+        if (onDelete != null)
+          Positioned(
+            bottom: 8,
+            right: 8,
+            child: Material(
+              color: Colors.red,
+              shape: const CircleBorder(),
+              child: IconButton(
+                tooltip: deleteLabel,
+                onPressed: isBusy ? null : onDelete,
+                icon: const Icon(Icons.delete_outline, color: Colors.white),
+                iconSize: 20,
+                constraints: const BoxConstraints.tightFor(width: 40, height: 40),
+                padding: EdgeInsets.zero,
+              ),
+            ),
+          ),
       ],
     );
   }
@@ -84,32 +107,44 @@ class CroppedImagePickerCard extends StatelessWidget {
     return Container(
       color: backgroundColor,
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.add_a_photo_outlined, color: placeholderForegroundColor),
-          const SizedBox(height: 8),
-          Text(
-            placeholderTitle,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: placeholderForegroundColor,
+      child: LayoutBuilder(
+        builder: (context, constraints) => FittedBox(
+          fit: BoxFit.scaleDown,
+          child: SizedBox(
+            width: constraints.maxWidth,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  Icons.add_a_photo_outlined,
+                  color: placeholderForegroundColor,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  placeholderTitle,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: placeholderForegroundColor,
+                  ),
+                ),
+                if ((placeholderSubtitle ?? '').isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    placeholderSubtitle!,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: placeholderForegroundColor.withOpacity(0.82),
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
-          if ((placeholderSubtitle ?? '').isNotEmpty) ...[
-            const SizedBox(height: 4),
-            Text(
-              placeholderSubtitle!,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 11,
-                color: placeholderForegroundColor.withOpacity(0.82),
-              ),
-            ),
-          ],
-        ],
+        ),
       ),
     );
   }

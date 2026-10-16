@@ -681,8 +681,10 @@ class CompanyAccountController extends BaseController {
     String companyWebsite,
     String services,
     String recruiters,
-    String awardsJson,
-  ) async {
+    String awardsJson, {
+    bool removeLogo = false,
+    bool removeBanner = false,
+  }) async {
     final validationError = FormValidation.company(
       creating: false,
       name: cname,
@@ -746,6 +748,8 @@ class CompanyAccountController extends BaseController {
         ),
         clogo: clogo,
         banner: banner,
+        removeLogo: removeLogo,
+        removeBanner: removeBanner,
       ),
     );
 

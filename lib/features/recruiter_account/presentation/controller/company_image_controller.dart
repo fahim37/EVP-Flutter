@@ -8,6 +8,7 @@ import '../../../../core/services/media_crop_service.dart';
 class CompanyImageController extends GetxController {
   Rx<File?> selectedImage = Rx<File?>(null);
   RxString existingImageUrl = ''.obs;
+  final isRemoved = false.obs;
   final MediaCropService _mediaCropService = Get.find<MediaCropService>();
 
   Future<void> pickImage(ImageSource source) async {
@@ -19,16 +20,28 @@ class CompanyImageController extends GetxController {
     if (croppedFile != null) {
       selectedImage.value = croppedFile;
       existingImageUrl.value = '';
+      isRemoved.value = false;
     }
   }
 
   void clearSelection() {
+    isRemoved.value = false;
     if (selectedImage.value != null) {
       selectedImage.value = null;
     }
     if (existingImageUrl.value.isNotEmpty) {
       existingImageUrl.value = '';
     }
+  }
+
+  void loadExisting(String url) {
+    clearSelection();
+    existingImageUrl.value = url;
+  }
+
+  void removeImage() {
+    clearSelection();
+    isRemoved.value = true;
   }
 
   void showPickerOptions() {

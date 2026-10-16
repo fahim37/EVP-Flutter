@@ -45,10 +45,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
 
   final RecruiterController reCruiController = Get.find<RecruiterController>();
 
-  final ImageController imagePickerController = Get.put(ImageController());
-  final CompanyImageController companyImageController = Get.put(
-    CompanyImageController(),
-  );
+  final ImageController imagePickerController = ImageController();
+  final CompanyImageController companyImageController = CompanyImageController();
 
   final FocusNode _firstNameFocusNode = FocusNode();
   final FocusNode _surNameFocusNode = FocusNode();
@@ -93,10 +91,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
   void initState() {
     super.initState();
     final recruiter = widget.recruiterResponseModel;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      companyImageController.clearSelection();
-      imagePickerController.clearSelection();
-    });
+    companyImageController.loadExisting(recruiter.banner);
+    imagePickerController.loadExisting(recruiter.photo);
 
     // Text fields
     final plainBio = htmlToPlainText(recruiter.bio);
@@ -175,14 +171,6 @@ class _EditProfilePageState extends State<EditProfilePage> {
             )
             .url ??
         '';
-
-    // Preload banner & logo URLs
-    if (recruiter.banner.isNotEmpty) {
-      companyImageController.existingImageUrl.value = recruiter.banner;
-    }
-    if (recruiter.photo.isNotEmpty) {
-      imagePickerController.existingImageUrl.value = recruiter.photo;
-    }
 
     // // Country & city
     // controller.selectedCountry.value = recruiter.country;
@@ -265,6 +253,9 @@ class _EditProfilePageState extends State<EditProfilePage> {
                                 companyImageController.existingImageUrl.value;
                             return CroppedImagePickerCard(
                               onTap: companyImageController.showPickerOptions,
+                              onDelete: companyImageController.removeImage,
+                              deleteLabel: 'Delete banner',
+                              isBusy: reCruiController.isLoading.value,
                               file: file,
                               imageUrl: url,
                               height: 150,
@@ -287,6 +278,9 @@ class _EditProfilePageState extends State<EditProfilePage> {
                                 imagePickerController.existingImageUrl.value;
                             return CroppedImagePickerCard(
                               onTap: imagePickerController.showPickerOptions,
+                              onDelete: imagePickerController.removeImage,
+                              deleteLabel: 'Delete profile photo',
+                              isBusy: reCruiController.isLoading.value,
                               file: file,
                               imageUrl: url,
                               width: 110,
@@ -895,6 +889,10 @@ class _EditProfilePageState extends State<EditProfilePage> {
                                         _instaTEController.text,
                                         _fiverrTEController.text,
                                         _companyTEController.text,
+                                        removePhoto:
+                                            imagePickerController.isRemoved.value,
+                                        removeBanner:
+                                            companyImageController.isRemoved.value,
                                       );
 
                                       if (reCruiController

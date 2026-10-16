@@ -46,11 +46,9 @@ class _CompanyEditAccountPageState extends State<CompanyEditAccountPage> {
     CreateJobPostingController(Get.find()),
   );
 
-  final CompanyImageController bannerPickerController = Get.put(
-    CompanyImageController(),
-  );
+  final CompanyImageController bannerPickerController = CompanyImageController();
 
-  final ImageController imagePickerController = Get.put(ImageController());
+  final ImageController imagePickerController = ImageController();
   final aboutUsController = TextEditingController();
   final companyNameController = TextEditingController();
   final countryController = TextEditingController();
@@ -100,9 +98,6 @@ class _CompanyEditAccountPageState extends State<CompanyEditAccountPage> {
     DescriptionController(),
   );
 
-  final CompanyImageController companyImageController = Get.put(
-    CompanyImageController(),
-  );
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
 
   // final ElevatorPitchController elevatorPitchController = Get.put(
@@ -112,10 +107,10 @@ class _CompanyEditAccountPageState extends State<CompanyEditAccountPage> {
   @override
   void initState() {
     super.initState();
+    final company = widget.companyData.companies.first;
+    bannerPickerController.loadExisting(company.banner);
+    imagePickerController.loadExisting(company.clogo);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      bannerPickerController.clearSelection();
-      imagePickerController.clearSelection();
-
       final company = widget.companyData.companies.first;
       // final honor = widget.companyData.honors.first;
       final List<Honor> awards = widget.companyData.honors;
@@ -167,14 +162,6 @@ class _CompanyEditAccountPageState extends State<CompanyEditAccountPage> {
         if (socialMap.containsKey(label)) {
           socialMap[label]!.text = link.url;
         }
-      }
-
-      // CRITICAL: Load existing banner & logo URLs
-      if (company.banner.isNotEmpty) {
-        bannerPickerController.existingImageUrl.value = company.banner;
-      }
-      if (company.clogo.isNotEmpty) {
-        imagePickerController.existingImageUrl.value = company.clogo;
       }
 
       // === SERVICES ===
@@ -292,6 +279,9 @@ class _CompanyEditAccountPageState extends State<CompanyEditAccountPage> {
                   child: Obx(() {
                     return CroppedImagePickerCard(
                       onTap: bannerPickerController.showPickerOptions,
+                      onDelete: bannerPickerController.removeImage,
+                      deleteLabel: 'Delete company banner',
+                      isBusy: controller.isLoading.value,
                       file: bannerPickerController.selectedImage.value,
                       imageUrl: bannerPickerController.existingImageUrl.value,
                       height: 150,
@@ -327,6 +317,9 @@ class _CompanyEditAccountPageState extends State<CompanyEditAccountPage> {
                       Obx(() {
                         return CroppedImagePickerCard(
                           onTap: imagePickerController.showPickerOptions,
+                          onDelete: imagePickerController.removeImage,
+                          deleteLabel: 'Delete company logo',
+                          isBusy: controller.isLoading.value,
                           file: imagePickerController.selectedImage.value,
                           imageUrl:
                               imagePickerController.existingImageUrl.value,
@@ -1315,36 +1308,6 @@ class _CompanyEditAccountPageState extends State<CompanyEditAccountPage> {
                                       .text
                                       .trim();
 
-                                  // Validate banner & logo
-                                  if (bannerPickerController
-                                              .selectedImage
-                                              .value ==
-                                          null &&
-                                      bannerPickerController
-                                          .existingImageUrl
-                                          .value
-                                          .isEmpty) {
-                                    Get.snackbar(
-                                      "Error",
-                                      "Please upload a company banner",
-                                    );
-                                    return;
-                                  }
-                                  if (imagePickerController
-                                              .selectedImage
-                                              .value ==
-                                          null &&
-                                      imagePickerController
-                                          .existingImageUrl
-                                          .value
-                                          .isEmpty) {
-                                    Get.snackbar(
-                                      "Error",
-                                      "Please upload a company logo",
-                                    );
-                                    return;
-                                  }
-
                                   // Get awards JSON
                                   final awardsJson = jsonEncode(
                                     controller.getAwards(),
@@ -1378,6 +1341,10 @@ class _CompanyEditAccountPageState extends State<CompanyEditAccountPage> {
                                     "", // services (handled internally by getServices())
                                     "", // recruiters (handled by employeeIdMap)
                                     awardsJson,
+                                    removeLogo:
+                                        imagePickerController.isRemoved.value,
+                                    removeBanner:
+                                        bannerPickerController.isRemoved.value,
                                   );
                                 } catch (e) {
                                   debugPrint("Save Error: $e");

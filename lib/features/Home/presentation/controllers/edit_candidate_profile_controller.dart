@@ -239,6 +239,8 @@ class EditCandidateProfileController extends GetxController {
     );
 
     // Images
+    photoPath.value = null;
+    bannerPath.value = null;
     networkPhotoUrl.value = resume.photo;
     networkBannerUrl.value = resume.banner;
     _hasSavedPhoto = resume.photo?.isNotEmpty == true;
