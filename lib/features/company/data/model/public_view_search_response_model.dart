@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/utils/profile_history.dart';
 class PublicViewSearchResponseModel {
   final bool deactivate;
   final Meta meta;
@@ -12,6 +13,7 @@ class PublicViewSearchResponseModel {
   });
 
   factory PublicViewSearchResponseModel.fromJson(Map<String, dynamic> json) {
+    json = orderedProfileData(json);
     return PublicViewSearchResponseModel(
       deactivate: json['deactivate'] ?? false,
       meta: Meta.fromJson(json['meta'] ?? {}),

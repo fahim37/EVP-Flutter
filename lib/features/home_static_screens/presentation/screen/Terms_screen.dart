@@ -78,7 +78,15 @@ class TermsandConditions extends StatelessWidget {
                       "p": Style(
                         fontSize: FontSize(12),
                         color: const Color(0xFF424242),
-                        lineHeight: const LineHeight(1.6),
+                        lineHeight: const LineHeight(1.75),
+                        margin: Margins.only(top: 0, bottom: 12),
+                      ),
+                      "p span": Style(
+                        lineHeight: const LineHeight(1.75),
+                      ),
+                      "li": Style(
+                        lineHeight: const LineHeight(1.75),
+                        margin: Margins.only(bottom: 6),
                       ),
                       "h2": Style(
                         fontSize: FontSize(16),

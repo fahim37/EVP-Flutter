@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/utils/profile_history.dart';
 // class GetResumePublicViewResponseModel {
 //   final bool? deactivate;
 //   final Resume? resume;
@@ -369,6 +370,7 @@ class GetResumePublicViewResponseModel {
   });
 
   factory GetResumePublicViewResponseModel.fromJson(Map<String, dynamic> json) {
+    json = orderedProfileData(json);
     return GetResumePublicViewResponseModel(
       deactivate: json['deactivate'],
       resume: json['resume'] is Map<String, dynamic>
@@ -559,11 +561,9 @@ class Experience {
       company: json['company'],
       position: json['position'],
       startDate: json['startDate'] != null
-          ? DateTime.tryParse(json['startDate'])
+          ? parseHistoryDate(json['startDate'])
           : null,
-      endDate: json['endDate'] != null
-          ? DateTime.tryParse(json['endDate'])
-          : null,
+      endDate: isCurrentHistoryEntry(json, HistoryKind.experience) ? null : parseHistoryDate(json['endDate']),
       country: json['country'],
       city: json['city'],
       jobCategory: json['jobCategory'],
@@ -615,11 +615,9 @@ class Education {
       degree: json['degree'],
       fieldOfStudy: json['fieldOfStudy'],
       startDate: json['startDate'] != null
-          ? DateTime.tryParse(json['startDate'])
+          ? parseHistoryDate(json['startDate'])
           : null,
-      graduationDate: json['graduationDate'] != null
-          ? DateTime.tryParse(json['graduationDate'])
-          : null,
+      graduationDate: isCurrentHistoryEntry(json, HistoryKind.education) ? null : parseHistoryDate(json['graduationDate']),
       instituteName: json['instituteName'],
     );
   }
@@ -658,7 +656,7 @@ class Award {
       description: json['description'],
       programeName: json['programeName'],
       programeDate: json['programeDate'] != null
-          ? DateTime.tryParse(json['programeDate'])
+          ? parseHistoryDate(json['programeDate'])
           : null,
     );
   }

@@ -64,7 +64,7 @@ class AboutUs extends StatelessWidget {
                       "h2": Style(
                         fontSize: FontSize(16),
                         fontWeight: FontWeight.bold,
-                        color: Colors.black,
+                        color: const Color(0xFF2B7FD0),
                       ),
                       "p": Style(
                         fontSize: FontSize(12),
