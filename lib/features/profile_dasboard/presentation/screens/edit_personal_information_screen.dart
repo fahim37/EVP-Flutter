@@ -155,7 +155,7 @@ class _EditProfileState extends State<EditProfile> {
                     const SizedBox(height: 16),
                     for (var i = 0; i < displayQuestions.length; i++) ...[
                       Text(
-                        displayQuestions[i],
+                        '${displayQuestions[i]} *',
                         style: const TextStyle(
                           color: Color(0xFF2B7FD0),
                           fontWeight: FontWeight.w600,
@@ -724,7 +724,7 @@ class _EditProfileState extends State<EditProfile> {
                     Align(
                       alignment: Alignment.centerLeft,
                       child: const Text(
-                        'New Email',
+                        'New Email *',
                         style: TextStyle(fontWeight: FontWeight.w600),
                       ),
                     ),

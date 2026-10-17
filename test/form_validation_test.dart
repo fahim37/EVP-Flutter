@@ -35,6 +35,85 @@ String? candidate({
 );
 
 void main() {
+  group('Contact messages', () {
+    test(
+      'allow 50 words, reject 51 and preserve required/minimum validation',
+      () {
+        expect(FormValidation.contactMessage(words(50)), isNull);
+        expect(
+          FormValidation.contactMessage(words(51)),
+          FormValidation.contactMessageLimitMessage,
+        );
+        expect(
+          FormValidation.contactMessage(
+            words(51).replaceAll(' ', '\n\t\u00a0'),
+          ),
+          FormValidation.contactMessageLimitMessage,
+        );
+        expect(FormValidation.contactMessage(''), isNotNull);
+        expect(FormValidation.contactMessage('short'), isNotNull);
+      },
+    );
+
+    test(
+      'formatter rejects paste/IME overflow and permits replacement/deletion',
+      () {
+        final formatter = ContactMessageWordLimitFormatter();
+        final limit = TextEditingValue(text: words(50));
+        final overflow = TextEditingValue(
+          text: words(51),
+          composing: const TextRange(start: 0, end: 4),
+        );
+        expect(formatter.formatEditUpdate(limit, overflow), limit);
+        expect(
+          formatter.formatEditUpdate(TextEditingValue.empty, overflow),
+          TextEditingValue.empty,
+        );
+        final replacement = TextEditingValue(text: '${words(49)} changed');
+        expect(formatter.formatEditUpdate(limit, replacement), replacement);
+        final shorter = TextEditingValue(text: words(49));
+        expect(formatter.formatEditUpdate(limit, shorter), shorter);
+        final legacy = TextEditingValue(text: words(60));
+        final repair = TextEditingValue(text: words(59));
+        expect(formatter.formatEditUpdate(legacy, repair), repair);
+        expect(FormValidation.contactMessage(repair.text), isNotNull);
+      },
+    );
+
+    for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+      testWidgets(
+        'contact message typing/paste stays at 50 words on $platform',
+        (tester) async {
+          final controller = TextEditingController();
+          addTearDown(controller.dispose);
+          await tester.pumpWidget(
+            MaterialApp(
+              theme: ThemeData(platform: platform),
+              home: Scaffold(
+                body: TextFormField(
+                  controller: controller,
+                  inputFormatters: [ContactMessageWordLimitFormatter()],
+                  validator: FormValidation.contactMessage,
+                  autovalidateMode: AutovalidateMode.onUserInteraction,
+                ),
+              ),
+            ),
+          );
+          await tester.enterText(find.byType(TextFormField), words(50));
+          expect(FormValidation.wordCount(controller.text), 50);
+          await tester.enterText(find.byType(TextFormField), words(51));
+          expect(FormValidation.wordCount(controller.text), 50);
+          controller.text = words(51);
+          await tester.pump();
+          expect(
+            find.text(FormValidation.contactMessageLimitMessage),
+            findsOneWidget,
+          );
+        },
+      );
+    }
+  });
+
   group('URL fields', () {
     test('accept empty optional fields and absolute URLs used by web zod', () {
       for (final value in [
@@ -175,10 +254,18 @@ void main() {
         isNotNull,
       );
       expect(candidate(about: words(201)), FormValidation.aboutLimitMessage);
-      expect(candidate(creating: false, about: ''), 'About section is required');
+      expect(
+        candidate(creating: false, about: ''),
+        'About section is required',
+      );
       expect(candidate(urls: ['invalid']), 'Please enter a valid URL');
       expect(
-        candidate(creating: false, firstName: 'a' * 51, about: 'One', skills: []),
+        candidate(
+          creating: false,
+          firstName: 'a' * 51,
+          about: 'One',
+          skills: [],
+        ),
         isNull,
       );
       expect(

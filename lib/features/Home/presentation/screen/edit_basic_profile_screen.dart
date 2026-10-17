@@ -148,7 +148,9 @@ class _EditBasicProfileScreenState extends State<EditBasicProfileScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          label,
+          label == 'First Name' || label == 'Last Name' || label == 'Email Address'
+              ? '$label *'
+              : label,
           style: const TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w600,

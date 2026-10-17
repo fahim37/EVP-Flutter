@@ -6,6 +6,8 @@ import 'package:flutter/services.dart';
 class FormValidation {
   static const aboutWordLimit = 200;
   static const aboutLimitMessage = 'About section cannot exceed 200 words';
+  static const contactMessageWordLimit = 50;
+  static const contactMessageLimitMessage = 'Message cannot exceed 50 words.';
 
   static int wordCount(String text) => RegExp(r'\S+').allMatches(text).length;
 
@@ -70,6 +72,14 @@ class FormValidation {
     return RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(text)
         ? null
         : 'Please enter a valid email address.';
+  }
+
+  static String? contactMessage(String? value) {
+    final error = text(value, 'Message', required: true, minLength: 10);
+    if (error != null) return error;
+    return wordCount(value ?? '') > contactMessageWordLimit
+        ? contactMessageLimitMessage
+        : null;
   }
 
   static TextInputFormatter registrationNameFormatter({
@@ -408,6 +418,23 @@ class AboutWordLimitFormatter extends TextInputFormatter {
   ) {
     return FormValidation.wordCount(newValue.text) <=
                 FormValidation.aboutWordLimit ||
+            FormValidation.wordCount(newValue.text) <
+                FormValidation.wordCount(oldValue.text)
+        ? newValue
+        : oldValue;
+  }
+}
+
+/// Applies the contact message limit to typing, paste and selection edits on
+/// both Android and iOS, while allowing an over-limit value to be shortened.
+class ContactMessageWordLimitFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    return FormValidation.wordCount(newValue.text) <=
+                FormValidation.contactMessageWordLimit ||
             FormValidation.wordCount(newValue.text) <
                 FormValidation.wordCount(oldValue.text)
         ? newValue

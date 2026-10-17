@@ -46,7 +46,10 @@ class ExperienceFormSection extends StatelessWidget {
           // Job Title
           TextFormField(
             decoration: _inputDecoration('Job Title', 'e.g. Software Engineer'),
-            onChanged: (v) => exp['jobTitle'] = v,
+            onChanged: (v) {
+              exp['jobTitle'] = v;
+              controller.experienceList.refresh();
+            },
             validator: (value) =>
                 FormValidation.text(value, 'Position', maxLength: 100),
             autovalidateMode: AutovalidateMode.onUserInteraction,
@@ -57,7 +60,10 @@ class ExperienceFormSection extends StatelessWidget {
           // Company Name
           TextFormField(
             decoration: _inputDecoration('Company Name', 'e.g. IBM'),
-            onChanged: (v) => exp['companyName'] = v,
+            onChanged: (v) {
+              exp['companyName'] = v;
+              controller.experienceList.refresh();
+            },
             validator: (value) =>
                 FormValidation.text(value, 'Company', maxLength: 100),
             autovalidateMode: AutovalidateMode.onUserInteraction,
@@ -85,7 +91,7 @@ class ExperienceFormSection extends StatelessWidget {
           const SizedBox(height: 6),
           SearchableDropdown(
             hint: 'Select City',
-            items: controller.cities.toList(),
+            items: controller.citiesForCountry(selectedCountry),
             value: selectedCity,
             onChanged: (value) {
               exp['city'] = value;
@@ -143,7 +149,9 @@ class ExperienceFormSection extends StatelessWidget {
           const SizedBox(height: 12),
 
           // End Date (disabled if currently working)
-          const Text('End Date'),
+          Text(
+            'End Date${!currentlyWorking && (exp['companyName'] ?? '').toString().isNotEmpty && (exp['jobTitle'] ?? '').toString().isNotEmpty ? ' *' : ''}',
+          ),
           const SizedBox(height: 6),
           GestureDetector(
             onTap: currentlyWorking

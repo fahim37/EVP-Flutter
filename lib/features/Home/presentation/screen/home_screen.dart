@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:giveandtake/core/constants/contact_information.dart';
 import 'package:giveandtake/core/services/get_user_profile_service.dart';
 import 'package:giveandtake/core/theme/app_colors.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -348,7 +349,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 ),
                                 const SizedBox(width: 8),
                                 Text(
-                                  '124 City Road, London EC1V 2NX',
+                                  ContactInformation.address,
                                   style: TextStyle(
                                     fontSize: 11,
                                     color: Colors.white,
@@ -360,7 +361,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
                             // Email (Clickable)
                             InkWell(
-                              onTap: () => _launchEmail('info@evpitch.com'),
+                              onTap: () => _launchEmail(ContactInformation.email),
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
@@ -371,7 +372,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   ),
                                   const SizedBox(width: 8),
                                   Text(
-                                    'info@evpitch.com',
+                                    ContactInformation.email,
                                     style: TextStyle(
                                       fontSize: 11,
                                       color: Colors.white,
@@ -386,7 +387,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
                             // Phone (Clickable)
                             InkWell(
-                              onTap: () => _launchPhone('+442039542530'),
+                              onTap: () => _launchPhone(ContactInformation.phoneNumber),
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
@@ -397,7 +398,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   ),
                                   const SizedBox(width: 8),
                                   Text(
-                                    '+44 0203 954 2530',
+                                    ContactInformation.phone,
                                     style: TextStyle(
                                       fontSize: 11,
                                       color: Colors.white,

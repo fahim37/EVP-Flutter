@@ -1,6 +1,8 @@
 import 'package:giveandtake/core/utils/form_validation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import '../../../../core/constants/contact_information.dart';
 import '../../../../core/network/api_client.dart';
 import '../../data/models/contactus_model.dart';
 import '../../domain/repo/contact_us_repimpl.dart';
@@ -21,10 +23,10 @@ class ContactUsScreen extends StatelessWidget {
   // Create text editing controllers
   final firstNameController = TextEditingController();
   final lastNameController = TextEditingController();
-  final addressController = TextEditingController();
+  final emailController = TextEditingController();
   final phoneNumberController = TextEditingController();
   final subjectController = TextEditingController();
-  final yourCompanyController = TextEditingController();
+  final messageController = TextEditingController();
 
   @override
   Widget build(BuildContext context) {
@@ -33,9 +35,7 @@ class ContactUsScreen extends StatelessWidget {
       firstNameController.text = member.firstName;
     if (lastNameController.text.isEmpty)
       lastNameController.text = member.lastName;
-    if (addressController.text.isEmpty)
-      addressController.text =
-          member.email; // if address not available, show email
+    if (emailController.text.isEmpty) emailController.text = member.email;
     if (phoneNumberController.text.isEmpty)
       phoneNumberController.text = member.phone;
 
@@ -103,11 +103,13 @@ class ContactUsScreen extends StatelessWidget {
               ),
               const SizedBox(height: 16),
 
-              // Address
+              // Email
               _buildTextField(
-                label: "Address",
-                hintText: "Enter your address",
-                controller: addressController,
+                label: "Email",
+                hintText: "Enter your email",
+                controller: emailController,
+                keyboardType: TextInputType.emailAddress,
+                validator: FormValidation.contactEmail,
               ),
               const SizedBox(height: 16),
 
@@ -130,10 +132,25 @@ class ContactUsScreen extends StatelessWidget {
 
               // Message
               _buildTextField(
-                label: "Your message",
+                label: "Your message (50 words max)",
                 hintText: "Tell us how we can help you",
                 maxLines: 6,
-                controller: yourCompanyController,
+                controller: messageController,
+                validator: FormValidation.contactMessage,
+                inputFormatters: [ContactMessageWordLimitFormatter()],
+              ),
+              ValueListenableBuilder<TextEditingValue>(
+                valueListenable: messageController,
+                builder: (context, value, child) => Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text(
+                    '${FormValidation.wordCount(value.text)}/${FormValidation.contactMessageWordLimit} words',
+                    style: const TextStyle(
+                      color: Color(0xFF757575),
+                      fontSize: 12,
+                    ),
+                  ),
+                ),
               ),
               const SizedBox(height: 28),
 
@@ -159,24 +176,36 @@ class ContactUsScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 16),
                     _contactRow(
-                      "assets/icons/contactus_mail.png",
+                      Image.asset(
+                        "assets/icons/contactus_mail.png",
+                        width: 38,
+                        height: 38,
+                      ),
                       'Email',
-                      'example@gmail.com',
+                      ContactInformation.email,
                     ),
                     _contactRow(
-                      "assets/icons/contactus_phone.png",
+                      Image.asset(
+                        "assets/icons/contactus_phone.png",
+                        width: 38,
+                        height: 38,
+                      ),
                       'Phone',
-                      '+880 1234 567890',
+                      ContactInformation.phone,
                     ),
                     _contactRow(
-                      "assets/icons/contactus_location.png",
+                      Image.asset(
+                        "assets/icons/contactus_location.png",
+                        width: 38,
+                        height: 38,
+                      ),
                       'Address',
-                      '123, Main Street, Dhaka',
+                      ContactInformation.address,
                     ),
                     _contactRow(
-                      "assets/icons/contactus_clock.png",
+                      const Icon(Icons.language, size: 38, color: _primary),
                       'Website',
-                      'www.example.com',
+                      ContactInformation.website,
                     ),
                   ],
                 ),
@@ -256,10 +285,10 @@ class ContactUsScreen extends StatelessWidget {
   void _submitForm() {
     final firstName = firstNameController.text.trim();
     final lastName = lastNameController.text.trim();
-    final address = addressController.text.trim();
+    final email = emailController.text.trim();
     final phoneNumber = phoneNumberController.text.trim();
     final subject = subjectController.text.trim();
-    final yourCompany = yourCompanyController.text.trim();
+    final message = messageController.text.trim();
 
     final validationError = <String?>[
       FormValidation.text(
@@ -269,14 +298,9 @@ class ContactUsScreen extends StatelessWidget {
         minLength: 2,
       ),
       FormValidation.text(lastName, 'Last name', required: true, minLength: 2),
-      FormValidation.contactEmail(address),
+      FormValidation.contactEmail(email),
       FormValidation.text(subject, 'Subject', required: true, minLength: 3),
-      FormValidation.text(
-        yourCompany,
-        'Message',
-        required: true,
-        minLength: 10,
-      ),
+      FormValidation.contactMessage(message),
     ].whereType<String>().firstOrNull;
     if (validationError != null) {
       controller.setError(validationError);
@@ -287,20 +311,20 @@ class ContactUsScreen extends StatelessWidget {
     controller.createContact(
       firstName: firstName,
       lastName: lastName,
-      address: address,
+      address: email,
       phoneNumber: phoneNumber,
       subject: subject,
-      message: yourCompany,
+      message: message,
     );
   }
 
   // A single contact-info line: icon + caption + value.
-  Widget _contactRow(String asset, String label, String value) {
+  Widget _contactRow(Widget icon, String label, String value) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: Row(
         children: [
-          Image.asset(asset, width: 38, height: 38),
+          icon,
           const SizedBox(width: 14),
           Expanded(
             child: Column(
@@ -338,12 +362,14 @@ class ContactUsScreen extends StatelessWidget {
     int maxLines = 1,
     TextInputType? keyboardType,
     required TextEditingController controller,
+    String? Function(String?)? validator,
+    List<TextInputFormatter> inputFormatters = const [],
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          label,
+          label == 'Phone Number' || label.contains('*') ? label : '$label *',
           style: const TextStyle(
             color: Color(0xFF2A2A2A),
             fontSize: 13,
@@ -380,22 +406,19 @@ class ContactUsScreen extends StatelessWidget {
             fillColor: const Color(0xFFFAFBFC),
             filled: true,
           ),
-          validator: (value) => label == 'Phone Number'
-              ? null
-              : label == 'Address'
-              ? FormValidation.contactEmail(value)
-              : FormValidation.text(
+          validator:
+              validator ??
+              (value) {
+                if (label == 'Phone Number') return null;
+                return FormValidation.text(
                   value,
                   label.replaceAll('*', ''),
                   required: true,
-                  minLength: label == 'Subject'
-                      ? 3
-                      : label == 'Your message'
-                      ? 10
-                      : 2,
-                ),
+                  minLength: label == 'Subject' ? 3 : 2,
+                );
+              },
           autovalidateMode: AutovalidateMode.onUserInteraction,
-          inputFormatters: [],
+          inputFormatters: inputFormatters,
         ),
       ],
     );

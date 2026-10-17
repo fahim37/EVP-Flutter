@@ -97,7 +97,12 @@ class _CustomTextFieldState extends State<CustomTextField> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            widget.isRequired ? "${widget.label} *" : widget.label,
+            (widget.isRequired ||
+                    widget.keyboardType == TextInputType.emailAddress ||
+                    widget.label == 'Email') &&
+                !widget.label.contains('*')
+                ? "${widget.label} *"
+                : widget.label,
             style: TextStyle(
               fontSize: widget.fontSize,
               fontWeight: FontWeight.w400,

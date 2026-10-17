@@ -97,7 +97,7 @@ class ElevatorResumeController extends GetxController {
   // Dynamic countries and cities from API
   var countries = <String>[].obs;
   var cities = <String>[].obs;
-  Map<String, List<String>> countryCityMap = {};
+  final countryCityMap = <String, List<String>>{}.obs;
 
   // Dynamic universities from API
   var universities = <String>[].obs;
@@ -671,10 +671,13 @@ class ElevatorResumeController extends GetxController {
   }
 
   /// ================== DROPDOWN HELPERS ==================
+  List<String> citiesForCountry(String? country) =>
+      countryCityMap[country] ?? const <String>[];
+
   void onCountryChanged(String? value) {
     selectedCountry.value = value;
     if (value != null) {
-      cities.value = countryCityMap[value] ?? [];
+      cities.assignAll(citiesForCountry(value));
       selectedCity.value = null; // Reset city selection
       print("Loaded ${cities.length} cities for $value");
     } else {

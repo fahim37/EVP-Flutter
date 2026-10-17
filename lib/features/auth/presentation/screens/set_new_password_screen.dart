@@ -143,6 +143,7 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
                             textInputAction: TextInputAction.next,
                             style: TextStyle(color: AppColors.textGrey),
                             decoration: context.primaryInputDecoration.copyWith(
+                              labelText: "New Password *",
                               hintText: "New Password",
                               hintStyle: TextStyle(
                                 color: AppColors.textFieldLightGrey,
@@ -180,6 +181,7 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
                             textInputAction: TextInputAction.done,
                             style: TextStyle(color: AppColors.textBlack),
                             decoration: context.primaryInputDecoration.copyWith(
+                              labelText: "Confirm Password *",
                               hintText: "Confirm Password",
                               hintStyle: TextStyle(
                                 color: AppColors.textFieldLightGrey,
