@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/utils/profile_history.dart';
 // profile_response_model.dart
 
 
@@ -17,6 +18,7 @@ class CandidateResumeResponseModel {
   });
 
   factory CandidateResumeResponseModel.fromJson(Map<String, dynamic> json) {
+    json = orderedProfileData(json);
     return CandidateResumeResponseModel(
       resume:
           json['resume'] != null ? Resume.fromJson(json['resume']) : null,
@@ -214,10 +216,9 @@ class Experience {
       company: json['company'] as String? ?? '',
       position: json['position'] as String? ?? '',
       startDate: json['startDate'] != null
-          ? DateTime.tryParse(json['startDate'])
+          ? parseHistoryDate(json['startDate'])
           : null,
-      endDate:
-          json['endDate'] != null ? DateTime.tryParse(json['endDate']) : null,
+      endDate: isCurrentHistoryEntry(json, HistoryKind.experience) ? null : parseHistoryDate(json['endDate']),
       country: json['country'] as String? ?? '',
       city: json['city'] as String? ?? '',
       zip: json['zip'] as String? ?? '',
@@ -299,11 +300,9 @@ class Education {
       degree: json['degree'] as String? ?? '',
       fieldOfStudy: json['fieldOfStudy'] as String? ?? '',
       startDate: json['startDate'] != null
-          ? DateTime.tryParse(json['startDate'])
+          ? parseHistoryDate(json['startDate'])
           : null,
-      graduationDate: json['graduationDate'] != null
-          ? DateTime.tryParse(json['graduationDate'])
-          : null,
+      graduationDate: isCurrentHistoryEntry(json, HistoryKind.education) ? null : parseHistoryDate(json['graduationDate']),
       v: json['__v'] as int?,
       createdAt: json['createdAt'] != null
           ? DateTime.tryParse(json['createdAt'])
@@ -364,7 +363,7 @@ class Award {
       title: json['title'] as String? ?? '',
       programeName: json['programeName'] as String? ?? '',
       programeDate: json['programeDate'] != null
-          ? DateTime.tryParse(json['programeDate'])
+          ? parseHistoryDate(json['programeDate'])
           : null,
       description: json['description'] as String? ?? '',
       createdAt: json['createdAt'] != null

@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/services/qualification_catalog_service.dart';
 import 'dart:async';
 
 import 'package:cached_network_image/cached_network_image.dart';
@@ -37,6 +38,7 @@ class _CandidateDashboardScreenState extends State<CandidateDashboardScreen>
   @override
   void initState() {
     super.initState();
+    QualificationCatalogService.refresh();
     WidgetsBinding.instance.addObserver(this);
     print('🚀 [CandidateDashboardScreen] Screen initialized');
     _initializeData();
@@ -903,14 +905,14 @@ class _CandidateDashboardScreenState extends State<CandidateDashboardScreen>
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
-                                  edu.degree,
+                                Obx(() => Text(
+                                  QualificationCatalogService.label(edu.degree),
                                   style: const TextStyle(
                                     fontSize: 16,
                                     fontWeight: FontWeight.w600,
                                     color: Colors.black,
                                   ),
-                                ),
+                                )),
                                 const SizedBox(height: 4),
                                 Text(
                                   edu.instituteName,

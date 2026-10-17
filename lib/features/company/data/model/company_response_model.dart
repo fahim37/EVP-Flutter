@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/utils/profile_history.dart';
 
 import 'dart:convert';
 
@@ -11,6 +12,7 @@ class CompanyResponseModel {
   });
 
   factory CompanyResponseModel.fromJson(Map<String, dynamic> json) {
+    json = orderedProfileData(json);
     return CompanyResponseModel(
       company: Company.fromJson(json['company']),
       honors: json['honors'] != null

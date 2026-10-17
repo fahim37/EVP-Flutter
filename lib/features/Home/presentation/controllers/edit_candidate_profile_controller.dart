@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/services/qualification_catalog_service.dart';
 import 'package:giveandtake/core/utils/form_validation.dart';
 import 'package:giveandtake/core/utils/country_catalog.dart';
 import 'dart:async';
@@ -87,27 +88,12 @@ class EditCandidateProfileController extends GetxController {
   String _resumeTitle = '';
   String _zipCode = '';
 
-  final List<String> degrees = [
-    'BSc',
-    'B.Tech',
-    'B.A',
-    'B.Ed',
-    'B.Eng',
-    'LLB',
-    'LLM',
-    'M.B.A',
-    'MSc',
-    'M.Phil',
-    'M.Eng',
-    'Ph.D',
-    'High School',
-    'College',
-    'Sixth Form',
-  ];
+
 
   @override
   void onInit() {
     super.onInit();
+    QualificationCatalogService.refresh();
     aboutMeQuillController = QuillController.basic();
 
     // Add listener for word count on aboutMeController
