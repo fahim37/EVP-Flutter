@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/services/qualification_catalog_service.dart';
 import 'package:giveandtake/core/utils/form_validation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -65,15 +66,15 @@ class EducationFormSection extends StatelessWidget {
               child: DropdownButtonHideUnderline(
                 child: DropdownButton<String>(
                   isExpanded: true,
-                  value: controller.educationList[index]['degree'],
+                  value: (controller.educationList[index]['degree'] as String?)?.isNotEmpty == true ? controller.educationList[index]['degree'] : null,
                   hint: const Text(
                     'Select a qualification',
                     style: TextStyle(color: Colors.grey),
                   ),
-                  items: controller.degrees.map((String value) {
+                  items: QualificationCatalogService.options(controller.educationList[index]['degree'] as String?).map((option) {
                     return DropdownMenuItem<String>(
-                      value: value,
-                      child: Text(value),
+                      value: option.value,
+                      child: Text(option.label),
                     );
                   }).toList(),
                   onChanged: (val) =>

@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/services/qualification_catalog_service.dart';
 // import 'package:flutter/material.dart';
 // import 'package:get/get.dart';
 // import '../../company/presentation/controller/company_details_controller.dart';
@@ -536,6 +537,7 @@ class _PublicViewCandidateScreenState extends State<PublicViewCandidateScreen> {
   @override
   void initState() {
     super.initState();
+    QualificationCatalogService.refresh();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       controller.getCandidatePublicView(widget.slug);
@@ -884,7 +886,7 @@ class _PublicViewCandidateScreenState extends State<PublicViewCandidateScreen> {
   Widget _educationItem(Education e) {
     return ListTile(
       leading: const Icon(Icons.school_outlined),
-      title: Text("${e.degree ?? ""}, ${e.fieldOfStudy ?? ""}"),
+      title: Obx(() => Text("${QualificationCatalogService.label(e.degree)}, ${e.fieldOfStudy ?? ""}")),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

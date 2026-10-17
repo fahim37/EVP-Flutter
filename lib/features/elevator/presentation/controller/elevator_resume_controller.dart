@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/services/qualification_catalog_service.dart';
 import 'package:giveandtake/core/utils/form_validation.dart';
 import 'package:giveandtake/core/utils/country_catalog.dart';
 import 'dart:async';
@@ -154,23 +155,7 @@ class ElevatorResumeController extends GetxController {
     'Engineering',
   ];
 
-  final List<String> degrees = [
-    'BSc',
-    'B.Tech',
-    'B.A',
-    'B.Ed',
-    'B.Eng',
-    'LLB',
-    'LLM',
-    'M.B.A',
-    'MSc',
-    'M.Phil',
-    'M.Eng',
-    'Ph.D',
-    'High School',
-    'College',
-    'Sixth Form',
-  ];
+
 
   /// ================== FORM CONTROLLERS ==================
   final firstNameController = TextEditingController();
@@ -193,6 +178,7 @@ class ElevatorResumeController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    QualificationCatalogService.refresh();
 
     aboutMeController.addListener(_updateWordCountFromText);
 
