@@ -785,7 +785,7 @@ class _ElevatorResumeScreenState extends State<ElevatorResumeScreen> {
 
               // ===================== SKILLS =====================
               Text(
-                'Skills',
+                'Skills *',
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w600,
                 ),

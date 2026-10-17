@@ -24,7 +24,7 @@ class Bio extends StatelessWidget {
       children: [
         RichText(
           text: TextSpan(
-            text: label,
+            text: label.contains('*') ? label : '$label *',
             style: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w500,

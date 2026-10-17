@@ -76,7 +76,7 @@ class EditCandidateProfileController extends GetxController {
   // Data
   final RxList<String> countries = <String>[].obs;
   final RxList<String> cities = <String>[].obs;
-  final Map<String, List<String>> countryCityMap = {};
+  final countryCityMap = <String, List<String>>{}.obs;
   final RxList<String> universities = <String>[].obs;
   final universitiesByCountry = <String, List<String>>{}.obs;
   final RxList<String> availableSkills = <String>[].obs;
@@ -384,6 +384,9 @@ class EditCandidateProfileController extends GetxController {
     selectedCountry.value = country;
     _syncCitiesForSelectedCountry();
   }
+
+  List<String> citiesForCountry(String? country) =>
+      countryCityMap[country] ?? const <String>[];
 
   void _syncCitiesForSelectedCountry({bool resetSelectedCity = true}) {
     final country = selectedCountry.value;

@@ -232,6 +232,7 @@ class _SecurityQuestionsScreenState extends State<SecurityQuestionsScreen> {
             controller: _answerControllers[index],
             onChanged: (val) => setState(() {}),
             decoration: InputDecoration(
+              labelText: "Answer *",
               hintText: "Write here (text only, max 50 characters)",
               hintStyle: const TextStyle(
                 color: AppColors.textGrey,

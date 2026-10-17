@@ -187,7 +187,7 @@ class JobApplicationScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    isRequired ? 'Resume (Required)' : 'Resume',
+                    isRequired ? 'Resume (Required) *' : 'Resume',
                     style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
@@ -220,7 +220,7 @@ class JobApplicationScreen extends StatelessWidget {
             Obx(
               () => CheckboxListTile(
                 title: const Text(
-                  'I agree with my video pitch being shared with the recruiter',
+                  'I agree with my video pitch being shared with the recruiter *',
                   style: TextStyle(fontSize: 14),
                 ),
                 value: controller.agreeToShareCV.value,

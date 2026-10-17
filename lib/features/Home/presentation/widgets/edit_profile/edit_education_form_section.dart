@@ -113,7 +113,7 @@ class EditEducationFormSection extends StatelessWidget {
             const SizedBox(height: 8),
             SearchableDropdown(
               hint: 'Select City',
-              items: controller.cities.toList(),
+              items: controller.citiesForCountry(edu['country']),
               value: edu['city'],
               onChanged: (val) {
                 edu['city'] = val;
@@ -179,7 +179,9 @@ class EditEducationFormSection extends StatelessWidget {
             ),
 
             const SizedBox(height: 16),
-            _buildLabel('Graduation Date'),
+            _buildLabel(
+              'Graduation Date${edu['presentlyAttendHere'] != true && (edu['institution'] ?? '').toString().isNotEmpty && (edu['startDate'] ?? '').toString().isNotEmpty ? ' *' : ''}',
+            ),
             const SizedBox(height: 8),
             GestureDetector(
               onTap: (edu['presentlyAttendHere'] == true)

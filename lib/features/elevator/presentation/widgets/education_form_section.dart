@@ -113,7 +113,7 @@ class EducationFormSection extends StatelessWidget {
           Obx(
             () => SearchableDropdown(
               hint: 'Select City',
-              items: controller.cities.toList(),
+              items: controller.citiesForCountry(controller.educationList[index]['country']),
               value: controller.educationList[index]['city'],
               onChanged: (val) {
                 controller.updateEducationField(index, 'city', val);
@@ -193,7 +193,13 @@ class EducationFormSection extends StatelessWidget {
           ),
 
           const SizedBox(height: 16),
-          _buildLabel('Graduation Date'),
+          Obx(() {
+            final edu = controller.educationList[index];
+            final required = edu['presentlyAttendHere'] != true &&
+                (edu['institution'] ?? '').toString().isNotEmpty &&
+                (edu['startDate'] ?? '').toString().isNotEmpty;
+            return _buildLabel('Graduation Date${required ? ' *' : ''}');
+          }),
           const SizedBox(height: 8),
           Obx(() {
             final isChecked =

@@ -215,6 +215,7 @@ class CompanyChangePasswordScreen extends StatelessWidget {
                   isObscure.value = !isObscure.value;
                 },
               ),
+              labelText: "${hint ?? 'Password'} *",
               hintText: hint ?? "Enter password",
               hintStyle: TextStyle(
                 fontSize: 14,

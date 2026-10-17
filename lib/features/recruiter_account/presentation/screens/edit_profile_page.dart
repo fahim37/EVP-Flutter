@@ -372,7 +372,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'About Me',
+                              'About Me *',
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w500,

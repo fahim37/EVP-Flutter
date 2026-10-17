@@ -262,7 +262,7 @@ class _SignupScreenState extends State<SignupScreen> {
                         ValueListenableBuilder<String>(
                           valueListenable: _selectedRole,
                           builder: (context, role, _) => Text(
-                            role == 'company' ? 'Company Name' : 'First Name',
+                            role == 'company' ? 'Company Name *' : 'First Name *',
                             style: TextStyle(
                               color: AppColors.textBlack,
                               fontSize: 14,
@@ -314,7 +314,7 @@ class _SignupScreenState extends State<SignupScreen> {
                           builder: (context, role, _) => Text(
                             role == 'company'
                                 ? 'Company Suffix (optional)'
-                                : 'Surname',
+                                : 'Surname *',
                             style: TextStyle(
                               color: AppColors.textBlack,
                               fontSize: 14,
@@ -367,10 +367,10 @@ class _SignupScreenState extends State<SignupScreen> {
                           valueListenable: _selectedRole,
                           builder: (context, role, _) => Text(
                             role == 'recruiter'
-                                ? 'Recruiter Email'
+                                ? 'Recruiter Email *'
                                 : role == 'company'
-                                ? 'Company Email'
-                                : 'Personal Email',
+                                ? 'Company Email *'
+                                : 'Personal Email *',
                             style: TextStyle(
                               color: AppColors.textBlack,
                               fontSize: 14,
@@ -540,7 +540,7 @@ class _SignupScreenState extends State<SignupScreen> {
 
                         //* <-----------------Password----------------->*//
                         Text(
-                          'Password',
+                          'Password *',
                           style: TextStyle(
                             color: AppColors.textBlack,
                             fontSize: 14,
@@ -593,7 +593,7 @@ class _SignupScreenState extends State<SignupScreen> {
 
                         SizedBox(height: 16),
                         Text(
-                          'Confirm Password',
+                          'Confirm Password *',
                           style: TextStyle(
                             color: AppColors.textBlack,
                             fontSize: 14,
@@ -669,7 +669,7 @@ class _SignupScreenState extends State<SignupScreen> {
                             ),
                             Expanded(
                               child: Text(
-                                'I confirm I am 16 years of age or older',
+                                'I confirm I am 16 years of age or older *',
                                 style: TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w400,
@@ -724,7 +724,7 @@ class _SignupScreenState extends State<SignupScreen> {
                                   ),
                                   children: [
                                     TextSpan(
-                                      text: 'Terms & Conditions',
+                                      text: 'Terms & Conditions *',
                                       style: TextStyle(
                                         fontSize: 14,
                                         fontWeight: FontWeight.w700,
