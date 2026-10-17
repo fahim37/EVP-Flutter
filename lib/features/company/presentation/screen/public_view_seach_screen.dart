@@ -67,7 +67,7 @@ class _PublicViewSeachScreenState extends State<PublicViewSeachScreen> {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
+          icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
           onPressed: () => Get.back(),
         ),
         title: const Text('Public view', style: TextStyle(color: Colors.white)),

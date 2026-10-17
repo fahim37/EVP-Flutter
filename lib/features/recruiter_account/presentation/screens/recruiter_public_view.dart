@@ -146,7 +146,7 @@ class _RecruiterPublicViewScreenState extends State<RecruiterPublicViewScreen> {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
+          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white),
           onPressed: () => Get.back(),
         ),
         title: const Text('Public view', style: TextStyle(color: Colors.white)),
