@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutx_core/core/debug_print.dart';
 import 'package:get/get.dart';
 import 'package:giveandtake/core/base/base_controller.dart';
+import 'package:giveandtake/core/utils/application_status.dart';
 import 'package:giveandtake/features/company/data/model/archieve_request_model.dart';
 import 'package:giveandtake/features/company/data/model/archieve_response_model.dart';
 import 'package:giveandtake/features/company/data/model/candidate_resume_response_model.dart';
@@ -312,7 +313,7 @@ class CompanyDetailsController extends BaseController {
       (success) {
         Get.snackbar(
           "Success",
-          "Status updated to $status",
+          "Status updated to ${applicationStatusLabel(status)}",
           backgroundColor: Colors.green,
           colorText: Colors.white,
         );

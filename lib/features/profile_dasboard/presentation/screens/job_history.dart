@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+import 'package:giveandtake/core/utils/application_status.dart';
 
 import '../../../../core/network/services/auth_storage_service.dart';
 import '../../../Home/presentation/screen/home_screen.dart';
@@ -195,9 +196,15 @@ class JobHistoryScreen extends StatelessWidget {
 
     Color statusBgColor = const Color(0xFFF3F4F6);
     Color statusTextColor = const Color(0xFF374151);
-    String statusText = app.status.toString().capitalizeFirst ?? 'N/A';
+    String statusText = applicationStatusLabel(
+      app.status.toString(),
+      pendingLabel: 'Reviewing',
+    );
 
-    if (app.status.toString().toLowerCase().contains('review') ||
+    if (isUnsuccessfulApplicationStatus(app.status.toString())) {
+      statusBgColor = const Color(0xFFFEE2E2);
+      statusTextColor = const Color(0xFF991B1B);
+    } else if (app.status.toString().toLowerCase().contains('review') ||
         app.status.toString().toLowerCase().contains('pending')) {
       statusBgColor = const Color(0xFFDCEDFF);
       statusTextColor = const Color(0xFF1E40AF);
@@ -206,10 +213,6 @@ class JobHistoryScreen extends StatelessWidget {
         app.status.toString().toLowerCase().contains('shortlist')) {
       statusBgColor = const Color(0xFFD1FAE5);
       statusTextColor = const Color(0xFF065F46);
-    } else if (app.status.toString().toLowerCase().contains('reject') ||
-        app.status.toString().toLowerCase().contains('not')) {
-      statusBgColor = const Color(0xFFFEE2E2);
-      statusTextColor = const Color(0xFF991B1B);
     }
 
     return Container(

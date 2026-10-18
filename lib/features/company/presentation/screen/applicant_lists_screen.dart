@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+import 'package:giveandtake/core/utils/application_status.dart';
 import 'package:giveandtake/features/company/presentation/controller/company_details_controller.dart';
 import 'package:giveandtake/features/company/presentation/screen/candidate_details_screen.dart';
 import '../../data/model/company_applicant_list_response_model.dart';
@@ -216,7 +217,7 @@ class _CompanyApplicantsListScreenState
                                 borderRadius: BorderRadius.circular(20),
                               ),
                               child: Text(
-                                "Status: ${_displayStatus(applicant.status)}",
+                                "Status: ${applicationStatusLabel(applicant.status)}",
                                 style: const TextStyle(
                                   fontWeight: FontWeight.w600,
                                   fontSize: 12,
@@ -251,13 +252,15 @@ class _CompanyApplicantsListScreenState
 
                               _statusBtn(
                                 label: "Unsuccessful",
-                                isActive:
-                                    applicant.status.toLowerCase() !=
-                                    "rejected",
+                                isActive: !isUnsuccessfulApplicationStatus(
+                                  applicant.status,
+                                ),
                                 color: Colors.red.shade100,
                                 textColor: Colors.red.shade700,
                                 onTap:
-                                    applicant.status.toLowerCase() != "rejected"
+                                    !isUnsuccessfulApplicationStatus(
+                                      applicant.status,
+                                    )
                                     ? () {
                                         controller.statusUpdated(
                                           applicantId: applicant.id,
@@ -301,27 +304,6 @@ Widget _infoRow(String label, String value) {
       ),
     ],
   );
-}
-
-/// Maps a backend application status to a friendly label. The backend has no
-/// "Received" status, so the default/empty/pending state is presented as
-/// "Application received" (never a selectable transition).
-String _displayStatus(String s) {
-  final v = s.toLowerCase().trim();
-  if (v.isEmpty ||
-      v == 'received' ||
-      v == 'application received' ||
-      v == 'pending' ||
-      v == 'applied' ||
-      v == 'review' ||
-      v == 'reviewing') {
-    return 'Application received';
-  }
-  if (v == 'shortlisted' || v == 'accept' || v == 'accepted') {
-    return 'Shortlisted';
-  }
-  if (v == 'rejected' || v == 'reject') return 'Unsuccessful';
-  return s;
 }
 
 void _showCustomQuestionDialog({
