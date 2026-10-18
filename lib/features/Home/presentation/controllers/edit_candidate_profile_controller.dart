@@ -371,8 +371,10 @@ class EditCandidateProfileController extends GetxController {
     _syncCitiesForSelectedCountry();
   }
 
-  List<String> citiesForCountry(String? country) =>
-      countryCityMap[country] ?? const <String>[];
+  List<String> citiesForCountry(String? country) {
+    if (country == null || country.isEmpty) return const <String>[];
+    return countryCityMap[country] ?? const <String>[];
+  }
 
   void _syncCitiesForSelectedCountry({bool resetSelectedCity = true}) {
     final country = selectedCountry.value;

@@ -39,6 +39,107 @@ void main() {
 
   for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
     for (final editing in [false, true]) {
+      for (final emptyCountry in [null, '']) {
+        testWidgets(
+          'education city survives empty country and clearing on $platform, editing=$editing, country=$emptyCountry',
+          (tester) async {
+            tester.view.physicalSize = const Size(390, 1000);
+            tester.view.devicePixelRatio = 1;
+            addTearDown(tester.view.resetPhysicalSize);
+            addTearDown(tester.view.resetDevicePixelRatio);
+            final dynamic controller = editing
+                ? Get.put<EditCandidateProfileController>(_Edit())
+                : Get.put<ElevatorResumeController>(_Create());
+            controller.educationList.clear();
+            controller.educationList.add(<String, dynamic>{
+              if (emptyCountry != null) 'country': emptyCountry,
+              'presentlyAttendHere': false,
+            });
+            await tester.pumpWidget(
+              MaterialApp(
+                theme: ThemeData(platform: platform),
+                home: Scaffold(
+                  body: SingleChildScrollView(
+                    child: editing
+                        ? const EditEducationFormSection(index: 0)
+                        : const EducationFormSection(index: 0),
+                  ),
+                ),
+              ),
+            );
+            await tester.pumpAndSettle();
+
+            Finder dropdown(String hint) => find.byWidgetPredicate(
+              (widget) => editing
+                  ? widget is edit.SearchableDropdown && widget.hint == hint
+                  : widget is create.SearchableDropdown && widget.hint == hint,
+            );
+            Finder input(String hint) => find.descendant(
+              of: dropdown(hint),
+              matching: find.byType(TextField),
+            );
+            void expectEmptyCity() {
+              expect(tester.takeException(), isNull);
+              expect(find.byType(ErrorWidget), findsNothing);
+              final dynamic city = tester.widget(dropdown('Select City'));
+              expect(city.items, isEmpty);
+              expect(
+                tester.widget<TextField>(input('Select City')).controller!.text,
+                isEmpty,
+              );
+              expect(
+                find.descendant(
+                  of: dropdown('Select City'),
+                  matching: find.text('Select City'),
+                ),
+                findsOneWidget,
+              );
+            }
+
+            expectEmptyCity();
+            controller.countryCityMap.addAll(<String, List<String>>{
+              'Nigeria': ['Lagos', 'Abuja'],
+              'Canada': ['Toronto'],
+            });
+            controller.countries.addAll(<String>['Nigeria', 'Canada']);
+            await tester.pumpAndSettle();
+            expectEmptyCity();
+
+            Future<void> select(String hint, String value) async {
+              await tester.ensureVisible(input(hint));
+              await tester.tap(input(hint));
+              await tester.pumpAndSettle();
+              final option = find.descendant(
+                of: dropdown(hint),
+                matching: find.text(value),
+              );
+              await tester.ensureVisible(option);
+              await tester.tap(option);
+              await tester.pumpAndSettle();
+            }
+
+            await select('Select Country', 'Nigeria');
+            await select('Select City', 'Abuja');
+            expect(controller.educationList[0]['city'], 'Abuja');
+            final clear = find.descendant(
+              of: dropdown('Select Country'),
+              matching: find.byIcon(Icons.close),
+            );
+            await tester.ensureVisible(clear);
+            await tester.tap(clear);
+            await tester.pumpAndSettle();
+            expect(controller.educationList[0]['country'], isNull);
+            expect(controller.educationList[0]['city'], isNull);
+            expectEmptyCity();
+
+            await select('Select Country', 'Canada');
+            await select('Select City', 'Toronto');
+            expect(controller.educationList[0]['city'], 'Toronto');
+            expect(tester.takeException(), isNull);
+            await tester.pumpWidget(const SizedBox.shrink());
+          },
+        );
+      }
       testWidgets(
         'independent education/work cities on $platform, editing=$editing',
         (tester) async {

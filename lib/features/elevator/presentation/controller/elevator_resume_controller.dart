@@ -657,8 +657,10 @@ class ElevatorResumeController extends GetxController {
   }
 
   /// ================== DROPDOWN HELPERS ==================
-  List<String> citiesForCountry(String? country) =>
-      countryCityMap[country] ?? const <String>[];
+  List<String> citiesForCountry(String? country) {
+    if (country == null || country.isEmpty) return const <String>[];
+    return countryCityMap[country] ?? const <String>[];
+  }
 
   void onCountryChanged(String? value) {
     selectedCountry.value = value;
