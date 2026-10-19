@@ -80,7 +80,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                         ),
                         decoration: context.primaryInputDecoration.copyWith(
                           labelText: "Email *",
-                          hintText: "Enter your email",
+                          hintText: "Email",
                           prefixIcon: Icon(
                             Icons.email_outlined,
                             color: AppColors.textFieldLightGrey,

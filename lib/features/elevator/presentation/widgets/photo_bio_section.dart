@@ -86,7 +86,7 @@ class PhotoBioSection extends StatelessWidget {
               textInputAction: TextInputAction.newline,
               decoration: const InputDecoration(
                 border: InputBorder.none,
-                hintText: 'Write a short bio about yourself...',
+                hintText: 'About Me',
               ),
               validator: (value) => FormValidation.about(value),
               autovalidateMode: AutovalidateMode.onUserInteraction,

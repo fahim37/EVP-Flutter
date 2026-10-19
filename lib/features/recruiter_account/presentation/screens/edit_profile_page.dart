@@ -399,7 +399,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                               decoration: InputDecoration(
                                 filled: true,
                                 fillColor: const Color(0xFFFAFAFA),
-                                hintText: "Write about yourself...",
+                                hintText: "About Me",
                                 hintStyle: const TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w400,
@@ -464,7 +464,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                               textInputAction: TextInputAction.next,
                               decoration: context.primaryInputDecoration
                                   .copyWith(
-                                    hintText: "Enter your first name",
+                                    hintText: "First Name",
                                     hintStyle: TextStyle(
                                       color: Color(0xFF787878),
                                       fontSize: 14,
@@ -503,7 +503,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                               textInputAction: TextInputAction.next,
                               decoration: context.primaryInputDecoration
                                   .copyWith(
-                                    hintText: "Enter your surname",
+                                    hintText: "Surname",
                                     hintStyle: TextStyle(
                                       color: Color(0xFF787878),
                                       fontSize: 14,
@@ -616,7 +616,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                                       textInputAction: TextInputAction.next,
                                       decoration: context.primaryInputDecoration
                                           .copyWith(
-                                            hintText: "Enter URL here",
+                                            hintText: "LinkedIn URL",
                                             hintStyle: TextStyle(
                                               color: Color(0xFF787878),
                                               fontSize: 14,
@@ -645,7 +645,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                                       textInputAction: TextInputAction.next,
                                       decoration: context.primaryInputDecoration
                                           .copyWith(
-                                            hintText: "Enter URL here",
+                                            hintText: "Twitter URL",
                                             hintStyle: TextStyle(
                                               color: Color(0xFF787878),
                                               fontSize: 14,
@@ -674,7 +674,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                                       textInputAction: TextInputAction.next,
                                       decoration: context.primaryInputDecoration
                                           .copyWith(
-                                            hintText: "Enter URL here",
+                                            hintText: "Upwork URL",
                                             hintStyle: TextStyle(
                                               color: Color(0xFF787878),
                                               fontSize: 14,
@@ -703,7 +703,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                                       textInputAction: TextInputAction.next,
                                       decoration: context.primaryInputDecoration
                                           .copyWith(
-                                            hintText: "Enter URL here",
+                                            hintText: "Facebook URL",
                                             hintStyle: TextStyle(
                                               color: Color(0xFF787878),
                                               fontSize: 14,
@@ -732,7 +732,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                                       textInputAction: TextInputAction.next,
                                       decoration: context.primaryInputDecoration
                                           .copyWith(
-                                            hintText: "Enter URL here",
+                                            hintText: "TikTok URL",
                                             hintStyle: TextStyle(
                                               color: Color(0xFF787878),
                                               fontSize: 14,
@@ -761,7 +761,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                                       textInputAction: TextInputAction.next,
                                       decoration: context.primaryInputDecoration
                                           .copyWith(
-                                            hintText: "Enter URL here",
+                                            hintText: "Instagram URL",
                                             hintStyle: TextStyle(
                                               color: Color(0xFF787878),
                                               fontSize: 14,
@@ -790,7 +790,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                                       textInputAction: TextInputAction.next,
                                       decoration: context.primaryInputDecoration
                                           .copyWith(
-                                            hintText: "Enter URL here",
+                                            hintText: "Fiverr URL",
                                             hintStyle: TextStyle(
                                               color: Color(0xFF787878),
                                               fontSize: 14,
@@ -819,7 +819,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                                       textInputAction: TextInputAction.next,
                                       decoration: context.primaryInputDecoration
                                           .copyWith(
-                                            hintText: "Enter URL here",
+                                            hintText: "Company Website URL",
                                             hintStyle: TextStyle(
                                               color: Color(0xFF787878),
                                               fontSize: 14,

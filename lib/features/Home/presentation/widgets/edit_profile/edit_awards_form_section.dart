@@ -25,7 +25,7 @@ class EditAwardsFormSection extends StatelessWidget {
             initialValue: award['title'],
             decoration: const InputDecoration(
               labelText: 'Award Title*',
-              hintText: 'Enter award title',
+              hintText: 'Award Title',
               border: OutlineInputBorder(),
             ),
             onChanged: (value) {
@@ -37,7 +37,7 @@ class EditAwardsFormSection extends StatelessWidget {
             initialValue: award['issuer'],
             decoration: const InputDecoration(
               labelText: 'Issuing Organization',
-              hintText: 'Enter organization name',
+              hintText: 'Issuing Organization',
               border: OutlineInputBorder(),
             ),
             onChanged: (value) {
@@ -69,7 +69,7 @@ class EditAwardsFormSection extends StatelessWidget {
             initialValue: award['description'],
             maxLines: 5,
             decoration: const InputDecoration(
-              hintText: 'Write here',
+              hintText: 'Award Short Description',
               border: OutlineInputBorder(),
             ),
             onChanged: (value) {

@@ -24,7 +24,7 @@ class OtherUrlsSection extends StatelessWidget {
                     child: TextFormField(
                       decoration: const InputDecoration(
                         labelText: 'Other URL',
-                        hintText: 'Enter URL here',
+                        hintText: 'Other URL',
                         border: OutlineInputBorder(),
                       ),
                       onChanged: (value) {

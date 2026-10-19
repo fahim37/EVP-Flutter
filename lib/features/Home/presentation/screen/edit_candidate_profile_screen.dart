@@ -388,7 +388,7 @@ class EditCandidateProfileScreen extends StatelessWidget {
         Obx(
           () => location.SearchableDropdownField(
             label: 'Country',
-            hintText: 'Select Country',
+            hintText: 'Country',
             items: controller.countries.toList(),
             value: controller.selectedCountry.value,
             enabled: !controller.isLoadingCountries.value,
@@ -398,7 +398,7 @@ class EditCandidateProfileScreen extends StatelessWidget {
         const SizedBox(height: 16),
         Obx(
           () => SearchableDropdown(
-            hint: 'Select City',
+            hint: 'City',
             items: controller.cities.toList(),
             value: controller.selectedCity.value,
             onChanged: (val) => controller.selectedCity.value = val,
@@ -432,7 +432,7 @@ class EditCandidateProfileScreen extends StatelessWidget {
           controller: controller.aboutMeController,
           maxLines: 6,
           decoration: InputDecoration(
-            hintText: 'Tell us about yourself...',
+            hintText: 'About Me',
             border: const OutlineInputBorder(),
             contentPadding: const EdgeInsets.all(12),
           ),
@@ -572,7 +572,7 @@ class EditCandidateProfileScreen extends StatelessWidget {
   Widget _buildSkillsSection(EditCandidateProfileController controller) {
     return Obx(
       () => _buildApiTagsSection(
-        hint: 'Select a skill',
+        hint: 'Skills',
         options: controller.availableSkills.toList(),
         tags: controller.skillsList.toList(),
         onSelectedAdd: (value) => controller.addSkill(value),
@@ -585,7 +585,7 @@ class EditCandidateProfileScreen extends StatelessWidget {
   Widget _buildLanguagesSection(EditCandidateProfileController controller) {
     return Obx(
       () => _buildApiTagsSection(
-        hint: 'Select a language',
+        hint: 'Languages',
         options: controller.availableLanguages.toList(),
         tags: controller.languages.toList(),
         onSelectedAdd: (value) => controller.addLanguage(value),
@@ -675,7 +675,7 @@ class EditCandidateProfileScreen extends StatelessWidget {
           controller: ctrl,
           decoration: InputDecoration(
             border: const OutlineInputBorder(),
-            hintText: 'Enter $label',
+            hintText: label,
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 12,
               vertical: 14,
@@ -708,7 +708,7 @@ class EditCandidateProfileScreen extends StatelessWidget {
           decoration: InputDecoration(
             prefixIcon: _buildSocialIcon(icon),
             border: const OutlineInputBorder(),
-            hintText: 'Enter $label URL',
+            hintText: label,
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 12,
               vertical: 14,

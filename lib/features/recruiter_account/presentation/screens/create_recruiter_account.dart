@@ -449,7 +449,7 @@ class _CreateRecruiterAccountState extends State<CreateRecruiterAccount> {
                               textInputAction: TextInputAction.next,
                               decoration: context.primaryInputDecoration
                                   .copyWith(
-                                    hintText: "Enter current position",
+                                    hintText: "Current Position",
                                     hintStyle: TextStyle(
                                       color: Color(0xFF787878),
                                       fontSize: 14,
@@ -496,7 +496,7 @@ class _CreateRecruiterAccountState extends State<CreateRecruiterAccount> {
                               textInputAction: TextInputAction.next,
                               decoration: context.primaryInputDecoration
                                   .copyWith(
-                                    hintText: "Enter Zip/Postal Code",
+                                    hintText: "Zip/Postal Code",
                                     hintStyle: TextStyle(
                                       color: Color(0xFF787878),
                                       fontSize: 14,
@@ -697,7 +697,7 @@ class SocialLink extends StatelessWidget {
                         //keyboardType: TextInputType.name,
                         textInputAction: TextInputAction.next,
                         decoration: context.primaryInputDecoration.copyWith(
-                          hintText: "Enter URL here",
+                          hintText: "LinkedIn URL",
                           hintStyle: TextStyle(
                             color: Color(0xFF787878),
                             fontSize: 14,
@@ -725,7 +725,7 @@ class SocialLink extends StatelessWidget {
                         //keyboardType: TextInputType.name,
                         textInputAction: TextInputAction.next,
                         decoration: context.primaryInputDecoration.copyWith(
-                          hintText: "Enter URL here",
+                          hintText: "Twitter URL",
                           hintStyle: TextStyle(
                             color: Color(0xFF787878),
                             fontSize: 14,
@@ -753,7 +753,7 @@ class SocialLink extends StatelessWidget {
                         //keyboardType: TextInputType.name,
                         textInputAction: TextInputAction.next,
                         decoration: context.primaryInputDecoration.copyWith(
-                          hintText: "Enter URL here",
+                          hintText: "Upwork URL",
                           hintStyle: TextStyle(
                             color: Color(0xFF787878),
                             fontSize: 14,
@@ -781,7 +781,7 @@ class SocialLink extends StatelessWidget {
                         //keyboardType: TextInputType.name,
                         textInputAction: TextInputAction.next,
                         decoration: context.primaryInputDecoration.copyWith(
-                          hintText: "Enter URL here",
+                          hintText: "Facebook URL",
                           hintStyle: TextStyle(
                             color: Color(0xFF787878),
                             fontSize: 14,
@@ -809,7 +809,7 @@ class SocialLink extends StatelessWidget {
                         //keyboardType: TextInputType.name,
                         textInputAction: TextInputAction.next,
                         decoration: context.primaryInputDecoration.copyWith(
-                          hintText: "Enter URL here",
+                          hintText: "TikTok URL",
                           hintStyle: TextStyle(
                             color: Color(0xFF787878),
                             fontSize: 14,
@@ -837,7 +837,7 @@ class SocialLink extends StatelessWidget {
                         //keyboardType: TextInputType.name,
                         textInputAction: TextInputAction.next,
                         decoration: context.primaryInputDecoration.copyWith(
-                          hintText: "Enter URL here",
+                          hintText: "Instagram URL",
                           hintStyle: TextStyle(
                             color: Color(0xFF787878),
                             fontSize: 14,
@@ -865,7 +865,7 @@ class SocialLink extends StatelessWidget {
                         //keyboardType: TextInputType.name,
                         textInputAction: TextInputAction.next,
                         decoration: context.primaryInputDecoration.copyWith(
-                          hintText: "Enter URL here",
+                          hintText: "Fiverr URL",
                           hintStyle: TextStyle(
                             color: Color(0xFF787878),
                             fontSize: 14,
@@ -893,7 +893,7 @@ class SocialLink extends StatelessWidget {
                         //keyboardType: TextInputType.name,
                         textInputAction: TextInputAction.next,
                         decoration: context.primaryInputDecoration.copyWith(
-                          hintText: "Enter URL here",
+                          hintText: "Company Website URL",
                           hintStyle: TextStyle(
                             color: Color(0xFF787878),
                             fontSize: 14,

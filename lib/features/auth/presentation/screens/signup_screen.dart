@@ -271,40 +271,43 @@ class _SignupScreenState extends State<SignupScreen> {
                           ),
                         ),
                         SizedBox(height: 8),
-                        TextFormField(
-                          controller: _firstNameTEController,
-                          focusNode: _firstNameFocus,
-                          keyboardType: TextInputType.text,
-                          textInputAction: TextInputAction.next,
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w400,
-                            color: AppColors.textBlack,
-                          ),
-                          decoration: context.primaryInputDecoration.copyWith(
-                            hintText: "Enter First Name",
-                            hintStyle: TextStyle(
-                              color: AppColors.textFieldLightGrey,
+                        ValueListenableBuilder<String>(
+                          valueListenable: _selectedRole,
+                          builder: (context, role, _) => TextFormField(
+                            controller: _firstNameTEController,
+                            focusNode: _firstNameFocus,
+                            keyboardType: TextInputType.text,
+                            textInputAction: TextInputAction.next,
+                            style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w400,
+                              color: AppColors.textBlack,
                             ),
-                            prefixIcon: Icon(
-                              Icons.person_outline,
-                              color: AppColors.textFieldLightGrey,
+                            decoration: context.primaryInputDecoration.copyWith(
+                              hintText: role == 'company' ? 'Company Name' : 'First Name',
+                              hintStyle: TextStyle(
+                                color: AppColors.textFieldLightGrey,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w400,
+                              ),
+                              prefixIcon: Icon(
+                                Icons.person_outline,
+                                color: AppColors.textFieldLightGrey,
+                              ),
                             ),
+                            validator: (value) => FormValidation.registrationName(
+                              value,
+                              company: _selectedRole.value == 'company',
+                            ),
+                            inputFormatters: [
+                              TextInputFormatter.withFunction(
+                                (oldValue, newValue) =>
+                                    FormValidation.registrationNameFormatter(
+                                      company: _selectedRole.value == 'company',
+                                    ).formatEditUpdate(oldValue, newValue),
+                              ),
+                            ],
                           ),
-                          validator: (value) => FormValidation.registrationName(
-                            value,
-                            company: _selectedRole.value == 'company',
-                          ),
-                          inputFormatters: [
-                            TextInputFormatter.withFunction(
-                              (oldValue, newValue) =>
-                                  FormValidation.registrationNameFormatter(
-                                    company: _selectedRole.value == 'company',
-                                  ).formatEditUpdate(oldValue, newValue),
-                            ),
-                          ],
                         ),
 
                         Gap.h16,
@@ -323,41 +326,44 @@ class _SignupScreenState extends State<SignupScreen> {
                           ),
                         ),
                         SizedBox(height: 8),
-                        TextFormField(
-                          controller: _surnameTEController,
-                          focusNode: _surnameFocus,
-                          keyboardType: TextInputType.text,
-                          textInputAction: TextInputAction.next,
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w400,
-                            color: AppColors.textBlack,
-                          ),
-                          decoration: context.primaryInputDecoration.copyWith(
-                            hintText: "Enter Surname",
-                            hintStyle: TextStyle(
-                              color: AppColors.textFieldLightGrey,
+                        ValueListenableBuilder<String>(
+                          valueListenable: _selectedRole,
+                          builder: (context, role, _) => TextFormField(
+                            controller: _surnameTEController,
+                            focusNode: _surnameFocus,
+                            keyboardType: TextInputType.text,
+                            textInputAction: TextInputAction.next,
+                            style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w400,
+                              color: AppColors.textBlack,
                             ),
-                            prefixIcon: Icon(
-                              Icons.person_outline,
-                              color: AppColors.textFieldLightGrey,
+                            decoration: context.primaryInputDecoration.copyWith(
+                              hintText: role == 'company' ? 'Company Suffix' : 'Surname',
+                              hintStyle: TextStyle(
+                                color: AppColors.textFieldLightGrey,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w400,
+                              ),
+                              prefixIcon: Icon(
+                                Icons.person_outline,
+                                color: AppColors.textFieldLightGrey,
+                              ),
                             ),
+                            validator: (value) => FormValidation.registrationName(
+                              value,
+                              company: _selectedRole.value == 'company',
+                              surname: true,
+                            ),
+                            inputFormatters: [
+                              TextInputFormatter.withFunction(
+                                (oldValue, newValue) =>
+                                    FormValidation.registrationNameFormatter(
+                                      company: _selectedRole.value == 'company',
+                                    ).formatEditUpdate(oldValue, newValue),
+                              ),
+                            ],
                           ),
-                          validator: (value) => FormValidation.registrationName(
-                            value,
-                            company: _selectedRole.value == 'company',
-                            surname: true,
-                          ),
-                          inputFormatters: [
-                            TextInputFormatter.withFunction(
-                              (oldValue, newValue) =>
-                                  FormValidation.registrationNameFormatter(
-                                    company: _selectedRole.value == 'company',
-                                  ).formatEditUpdate(oldValue, newValue),
-                            ),
-                          ],
                         ),
 
                         Gap.h16,
@@ -379,29 +385,36 @@ class _SignupScreenState extends State<SignupScreen> {
                           ),
                         ),
                         SizedBox(height: 8),
-                        TextFormField(
-                          controller: _emailTEController,
-                          focusNode: _emailFocus,
-                          keyboardType: TextInputType.emailAddress,
-                          textInputAction: TextInputAction.next,
-                          style: TextStyle(
-                            fontSize: 16,
-                            color: AppColors.textBlack,
-                          ),
-                          decoration: context.primaryInputDecoration.copyWith(
-                            hintText: "Enter Email",
-                            hintStyle: TextStyle(
-                              color: AppColors.textFieldLightGrey,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w400,
+                        ValueListenableBuilder<String>(
+                          valueListenable: _selectedRole,
+                          builder: (context, role, _) => TextFormField(
+                            controller: _emailTEController,
+                            focusNode: _emailFocus,
+                            keyboardType: TextInputType.emailAddress,
+                            textInputAction: TextInputAction.next,
+                            style: TextStyle(
+                              fontSize: 16,
+                              color: AppColors.textBlack,
                             ),
-                            prefixIcon: Icon(
-                              Icons.email_outlined,
-                              color: AppColors.textFieldLightGrey,
+                            decoration: context.primaryInputDecoration.copyWith(
+                              hintText: role == 'recruiter'
+                                  ? 'Recruiter Email'
+                                  : role == 'company'
+                                  ? 'Company Email'
+                                  : 'Personal Email',
+                              hintStyle: TextStyle(
+                                color: AppColors.textFieldLightGrey,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w400,
+                              ),
+                              prefixIcon: Icon(
+                                Icons.email_outlined,
+                                color: AppColors.textFieldLightGrey,
+                              ),
                             ),
+                            validator: FormValidation.registrationEmail,
+                            autofillHints: const [AutofillHints.email],
                           ),
-                          validator: FormValidation.registrationEmail,
-                          autofillHints: const [AutofillHints.email],
                         ),
 
                         Gap.h16,
@@ -415,7 +428,7 @@ class _SignupScreenState extends State<SignupScreen> {
                         Obx(
                           () => SearchableDropdownField(
                             label: "Country",
-                            hintText: "Select country",
+                            hintText: "Country",
                             items: jobController.filteredCountries,
                             value: jobController.selectedCountry.value,
                             onChanged: (value) {
@@ -564,7 +577,7 @@ class _SignupScreenState extends State<SignupScreen> {
                               style: TextStyle(color: AppColors.textBlack),
                               decoration: context.primaryInputDecoration
                                   .copyWith(
-                                    hintText: "Create a Password",
+                                    hintText: "Password",
                                     hintStyle: TextStyle(
                                       color: AppColors.textFieldLightGrey,
                                       fontSize: 14,
@@ -617,7 +630,7 @@ class _SignupScreenState extends State<SignupScreen> {
                               style: TextStyle(color: AppColors.textBlack),
                               decoration: context.primaryInputDecoration
                                   .copyWith(
-                                    hintText: "Confirm a Password",
+                                    hintText: "Confirm Password",
                                     hintStyle: TextStyle(
                                       color: AppColors.textFieldLightGrey,
                                       fontSize: 14,

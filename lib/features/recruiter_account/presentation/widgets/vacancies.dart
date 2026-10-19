@@ -34,7 +34,7 @@ class Vacancy extends StatelessWidget {
         },
         autovalidateMode: AutovalidateMode.onUserInteraction,
         decoration: context.primaryInputDecoration.copyWith(
-          hintText: _vacanciesTEController.text,
+          hintText: 'Number of Vacancies',
           suffixIcon: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             mainAxisSize: MainAxisSize.min,

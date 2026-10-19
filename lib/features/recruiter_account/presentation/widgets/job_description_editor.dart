@@ -12,7 +12,7 @@ class JobDescriptionEditor extends StatelessWidget {
     super.key,
     required this.controller,
     this.minHeight = 220,
-    this.placeholder = 'Describe the job role...',
+    this.placeholder = 'Job Description',
   });
 
   @override

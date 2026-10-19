@@ -26,7 +26,7 @@ class CompanyDropdown extends StatelessWidget {
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
         ),
         hint: const Text(
-          'Select Company',
+          'Company',
           style: TextStyle(
             color: Color(0xFF787878),
             fontSize: 14,

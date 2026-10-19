@@ -537,7 +537,7 @@ class _ElevatorResumeScreenState extends State<ElevatorResumeScreen> {
                     controller: controller.firstNameController,
                     decoration: const InputDecoration(
                       border: OutlineInputBorder(),
-                      hintText: 'Enter your first name',
+                      hintText: 'First Name',
                     ),
                     validator: (value) => FormValidation.text(
                       value,
@@ -557,7 +557,7 @@ class _ElevatorResumeScreenState extends State<ElevatorResumeScreen> {
                     controller: controller.surnameController,
                     decoration: const InputDecoration(
                       border: OutlineInputBorder(),
-                      hintText: 'Enter your surname',
+                      hintText: 'Surname',
                     ),
                     validator: (value) => FormValidation.text(
                       value,
@@ -580,7 +580,7 @@ class _ElevatorResumeScreenState extends State<ElevatorResumeScreen> {
                   Obx(
                     () => location.SearchableDropdownField(
                       label: 'Country',
-                      hintText: 'Select Country',
+                      hintText: 'Country',
                       isRequired: true,
                       items: controller.countries.toList(),
                       value: controller.selectedCountry.value,
@@ -595,7 +595,7 @@ class _ElevatorResumeScreenState extends State<ElevatorResumeScreen> {
                   const SizedBox(height: 6),
                   Obx(
                     () => SearchableDropdown(
-                      hint: 'Select City',
+                      hint: 'City',
                       items: controller.cities.toList(),
                       value: controller.selectedCity.value,
                       onChanged: (value) {
@@ -614,7 +614,7 @@ class _ElevatorResumeScreenState extends State<ElevatorResumeScreen> {
                     keyboardType: TextInputType.emailAddress,
                     decoration: InputDecoration(
                       border: const OutlineInputBorder(),
-                      hintText: 'Enter your email',
+                      hintText: 'Email Address',
                       filled: true,
                       fillColor: Colors.grey.shade100,
                     ),
@@ -671,7 +671,7 @@ class _ElevatorResumeScreenState extends State<ElevatorResumeScreen> {
                       keyboardType: TextInputType.url,
                       decoration: const InputDecoration(
                         labelText: 'LinkedIn URL',
-                        hintText: 'https://www.linkedin.com/your-profile',
+                        hintText: 'LinkedIn URL',
                         border: OutlineInputBorder(),
                       ),
                       validator: (value) =>
@@ -685,7 +685,7 @@ class _ElevatorResumeScreenState extends State<ElevatorResumeScreen> {
                       keyboardType: TextInputType.url,
                       decoration: const InputDecoration(
                         labelText: 'Twitter URL',
-                        hintText: 'https://www.twitter.com/your-profile',
+                        hintText: 'Twitter URL',
                         border: OutlineInputBorder(),
                       ),
                       validator: (value) =>
@@ -699,7 +699,7 @@ class _ElevatorResumeScreenState extends State<ElevatorResumeScreen> {
                       keyboardType: TextInputType.url,
                       decoration: const InputDecoration(
                         labelText: 'Facebook URL',
-                        hintText: 'https://facebook.com/your-profile',
+                        hintText: 'Facebook URL',
                         border: OutlineInputBorder(),
                       ),
                       validator: (value) =>
@@ -713,7 +713,7 @@ class _ElevatorResumeScreenState extends State<ElevatorResumeScreen> {
                       keyboardType: TextInputType.url,
                       decoration: const InputDecoration(
                         labelText: 'TikTok URL',
-                        hintText: 'https://www.tiktok.com/@your-handle',
+                        hintText: 'TikTok URL',
                         border: OutlineInputBorder(),
                       ),
                       validator: (value) =>
@@ -727,7 +727,7 @@ class _ElevatorResumeScreenState extends State<ElevatorResumeScreen> {
                       keyboardType: TextInputType.url,
                       decoration: const InputDecoration(
                         labelText: 'Instagram URL',
-                        hintText: 'https://www.instagram.com/your-profile',
+                        hintText: 'Instagram URL',
                         border: OutlineInputBorder(),
                       ),
                       validator: (value) =>
@@ -741,7 +741,7 @@ class _ElevatorResumeScreenState extends State<ElevatorResumeScreen> {
                       keyboardType: TextInputType.url,
                       decoration: const InputDecoration(
                         labelText: 'Upwork URL',
-                        hintText: 'https://www.upwork.com/your-profile',
+                        hintText: 'Upwork URL',
                         border: OutlineInputBorder(),
                       ),
                       validator: (value) =>
@@ -755,7 +755,7 @@ class _ElevatorResumeScreenState extends State<ElevatorResumeScreen> {
                       keyboardType: TextInputType.url,
                       decoration: const InputDecoration(
                         labelText: 'Fiverr URL',
-                        hintText: 'https://www.fiverr.com/your-username',
+                        hintText: 'Fiverr URL',
                         border: OutlineInputBorder(),
                       ),
                       validator: (value) =>
@@ -769,7 +769,7 @@ class _ElevatorResumeScreenState extends State<ElevatorResumeScreen> {
                       keyboardType: TextInputType.url,
                       decoration: const InputDecoration(
                         labelText: 'Portfolio Website URL',
-                        hintText: 'https://your-website.com',
+                        hintText: 'Portfolio Website URL',
                         border: OutlineInputBorder(),
                       ),
                       validator: (value) =>
@@ -909,7 +909,7 @@ class _ElevatorResumeScreenState extends State<ElevatorResumeScreen> {
                                     .certificationController, // Assuming controller has this or similar
                                 decoration: InputDecoration(
                                   hintText:
-                                      'e.g. AWS Certified Solutions Architect',
+                                      'Add Certification',
                                   hintStyle: TextStyle(
                                     color: Colors.grey[400],
                                     fontSize: 14,
@@ -1019,7 +1019,7 @@ class _ElevatorResumeScreenState extends State<ElevatorResumeScreen> {
                         children: [
                           Expanded(
                             child: SearchableDropdown(
-                              hint: 'Select a language',
+                              hint: 'Add Language',
                               items: controller.availableLanguages.toList(),
                               value: null,
                               onChanged: (value) {

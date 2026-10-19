@@ -179,7 +179,7 @@ class _SecurityQuestionsScreenState extends State<SecurityQuestionsScreen> {
             child: DropdownButtonFormField<String>(
               value: _selectedQuestions[index],
               hint: const Text(
-                "Select a security question",
+                "Security Question",
                 style: TextStyle(color: AppColors.textGrey, fontSize: 14),
               ),
               isExpanded: true,
@@ -233,7 +233,7 @@ class _SecurityQuestionsScreenState extends State<SecurityQuestionsScreen> {
             onChanged: (val) => setState(() {}),
             decoration: InputDecoration(
               labelText: "Answer *",
-              hintText: "Write here (text only, max 50 characters)",
+              hintText: "Answer",
               hintStyle: const TextStyle(
                 color: AppColors.textGrey,
                 fontSize: 14,

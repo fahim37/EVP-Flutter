@@ -74,7 +74,7 @@ class CreateJobPostingScreen extends StatelessWidget {
                 child: Obx(() {
                   return SearchableDropdownField(
                     label: "Job Category",
-                    hintText: 'Select job category',
+                    hintText: 'Job Category',
                     items: categoryController.categories
                         .map((c) => c.name)
                         .toList(),
@@ -92,7 +92,7 @@ class CreateJobPostingScreen extends StatelessWidget {
                 child: Obx(() {
                   return SearchableDropdownField(
                     label: "Job Role",
-                    hintText: 'Select role',
+                    hintText: 'Job Role',
                     items: categoryController.roles,
                     value: categoryController.selectedRole.value,
                     onChanged: (value) {
@@ -116,7 +116,7 @@ class CreateJobPostingScreen extends StatelessWidget {
           CustomTextField(
             label: "Job Title",
             maxLength: 100,
-            hintText: "Enter job title",
+            hintText: "Job Title",
             controller: controller.jobTitleController,
             isRequired: true,
             // onChanged: (text) {
@@ -134,7 +134,7 @@ class CreateJobPostingScreen extends StatelessWidget {
           CustomTextField(
             label: "Department (Optional)",
             maxLength: 100,
-            hintText: "Enter department",
+            hintText: "Department",
             controller: controller.departmentController,
             isRequired: false,
           ),
@@ -156,7 +156,7 @@ class CreateJobPostingScreen extends StatelessWidget {
               Expanded(
                 child: CustomDropdownJobField(
                   label: "Employment Type",
-                  hintText: 'Select employment type',
+                  hintText: 'Employment Type',
                   items: [
                     "Full-time",
                     "Part-time",
@@ -174,7 +174,7 @@ class CreateJobPostingScreen extends StatelessWidget {
               Expanded(
                 child: CustomDropdownJobField(
                   label: "Experience Level",
-                  hintText: 'Select experience level',
+                  hintText: 'Experience Level',
                   items: [
                     "Entry Level",
                     "Mid Level",
@@ -195,7 +195,7 @@ class CreateJobPostingScreen extends StatelessWidget {
             label: "Compensation (Optional)",
             isNumeric: true,
             maxLength: 50,
-            hintText: "Enter compensation details",
+            hintText: "Compensation",
             controller: controller.compensationController,
           ),
 

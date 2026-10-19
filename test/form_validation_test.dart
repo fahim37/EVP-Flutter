@@ -35,6 +35,102 @@ String? candidate({
 );
 
 void main() {
+  group('Contact subjects', () {
+    test(
+      'accept six words, reject seven, and preserve required/minimum rules',
+      () {
+        expect(FormValidation.contactSubject(words(6)), isNull);
+        expect(
+          FormValidation.contactSubject(
+            ' one\ttwo\nthree\u00a0four  five six ',
+          ),
+          isNull,
+        );
+        for (final value in [
+          words(7),
+          words(100),
+          words(7).replaceAll(' ', '\n\t\u00a0'),
+        ]) {
+          expect(
+            FormValidation.contactSubject(value),
+            FormValidation.contactSubjectLimitMessage,
+          );
+        }
+        for (final value in [null, '', ' \t ', 'ab']) {
+          expect(FormValidation.contactSubject(value), isNotNull);
+        }
+      },
+    );
+
+    test(
+      'formatter rejects paste/IME overflow and permits replacement/deletion',
+      () {
+        final formatter = ContactSubjectWordLimitFormatter();
+        final limit = TextEditingValue(text: words(6));
+        for (final text in [
+          words(7),
+          words(100),
+          words(7).replaceAll(' ', '\t\u00a0'),
+        ]) {
+          final overflow = TextEditingValue(
+            text: text,
+            composing: const TextRange(start: 0, end: 4),
+          );
+          expect(formatter.formatEditUpdate(limit, overflow), limit);
+          expect(
+            formatter.formatEditUpdate(TextEditingValue.empty, overflow),
+            TextEditingValue.empty,
+          );
+        }
+        final replacement = TextEditingValue(text: '${words(5)} changed');
+        expect(formatter.formatEditUpdate(limit, replacement), replacement);
+        final shorter = TextEditingValue(text: words(5));
+        expect(formatter.formatEditUpdate(limit, shorter), shorter);
+        final repair = TextEditingValue(text: words(7));
+        expect(
+          formatter.formatEditUpdate(TextEditingValue(text: words(8)), repair),
+          repair,
+        );
+        expect(
+          FormValidation.contactSubject(repair.text),
+          FormValidation.contactSubjectLimitMessage,
+        );
+      },
+    );
+
+    for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+      testWidgets('subject input stays at six words on $platform', (
+        tester,
+      ) async {
+        final controller = TextEditingController();
+        addTearDown(controller.dispose);
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: ThemeData(platform: platform),
+            home: Scaffold(
+              body: TextFormField(
+                controller: controller,
+                inputFormatters: [ContactSubjectWordLimitFormatter()],
+                validator: FormValidation.contactSubject,
+                autovalidateMode: AutovalidateMode.onUserInteraction,
+              ),
+            ),
+          ),
+        );
+        await tester.enterText(find.byType(TextFormField), words(6));
+        expect(FormValidation.wordCount(controller.text), 6);
+        await tester.enterText(find.byType(TextFormField), words(7));
+        expect(FormValidation.wordCount(controller.text), 6);
+        controller.text = words(7);
+        await tester.pump();
+        expect(
+          find.text(FormValidation.contactSubjectLimitMessage),
+          findsOneWidget,
+        );
+      });
+    }
+  });
+
   group('Contact messages', () {
     test(
       'allow 50 words, reject 51 and preserve required/minimum validation',

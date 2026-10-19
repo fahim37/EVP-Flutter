@@ -157,7 +157,7 @@ class _JobDetailsStepState extends State<JobDetailsStep> {
                             ? null
                             : controller.selectedCategory.value,
                         hint: const Text(
-                          '  Select category',
+                          'Job Category',
                           style: TextStyle(color: Colors.grey),
                         ),
                         // Use custom decoration with error-aware borders
@@ -266,7 +266,7 @@ class _JobDetailsStepState extends State<JobDetailsStep> {
                             ? null
                             : controller.selectedRole.value,
                         hint: const Text(
-                          '  Select role',
+                          'Role',
                           style: TextStyle(color: Colors.grey),
                         ),
                         decoration: _dropdownDecoration().copyWith(
@@ -346,7 +346,7 @@ class _JobDetailsStepState extends State<JobDetailsStep> {
                 textInputAction: TextInputAction.next,
                 decoration: context.primaryInputDecoration.copyWith(
                   hintText:
-                      "Enter job title", // Keep your leading spaces in hint if desired
+                      "Job Title", // Keep your leading spaces in hint if desired
                   hintStyle: const TextStyle(
                     color: Color(0xFF787878),
                     fontSize: 16,
@@ -426,7 +426,7 @@ class _JobDetailsStepState extends State<JobDetailsStep> {
                   inputFormatters: vacancyInputFormatters,
                   keyboardType: TextInputType.number,
                   decoration: context.primaryInputDecoration.copyWith(
-                    hintText: _vacanciesTEController.text,
+                    hintText: 'Number of Vacancies',
                     suffixIcon: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       mainAxisSize: MainAxisSize.min,
@@ -538,7 +538,7 @@ class _JobDetailsStepState extends State<JobDetailsStep> {
                       ? employeeController.selectedEmploymentType.value
                       : null,
                   decoration: context.primaryInputDecoration.copyWith(
-                    hintText: '  Select employment type',
+                    hintText: 'Employment Type',
                     hintStyle: const TextStyle(
                       color: Color(0xFF787878),
                       fontSize: 16,
@@ -604,7 +604,7 @@ class _JobDetailsStepState extends State<JobDetailsStep> {
                       ? experienceLevelController.selectedExperienceLevel.value
                       : null,
                   decoration: InputDecoration(
-                    hintText: '  Select experience level',
+                    hintText: 'Experience Level',
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
                     ),
@@ -667,7 +667,7 @@ class _JobDetailsStepState extends State<JobDetailsStep> {
                       ? locationTypeController.selectedLocationType.value
                       : null,
                   decoration: InputDecoration(
-                    hintText: '  Select location type',
+                    hintText: 'Location Type',
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
                     ),
@@ -731,7 +731,7 @@ class _JobDetailsStepState extends State<JobDetailsStep> {
                       ? careerStageController.selectedCareerStage.value
                       : null,
                   decoration: InputDecoration(
-                    hintText: '  Select career stage',
+                    hintText: 'Career Stage',
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
                     ),
@@ -812,7 +812,7 @@ class _JobDetailsStepState extends State<JobDetailsStep> {
                     child: DropdownButtonFormField<GetCurrencyResponseModel>(
                       isExpanded: true,
                       value: controller.selectedCurrency.value,
-                      hint: const Text('Select currency'),
+                      hint: const Text('Currency'),
                       decoration: _dropdownDecoration().copyWith(
                         contentPadding: const EdgeInsets.fromLTRB(
                           8,
@@ -861,7 +861,7 @@ class _JobDetailsStepState extends State<JobDetailsStep> {
                       fontSize: 16,
                       fontWeight: FontWeight.w500,
                     ),
-                    hintText: "e.g., 50,000",
+                    hintText: "Compensation",
                     hintStyle: const TextStyle(
                       color: Color(0xFF787878),
                       fontSize: 16,
@@ -894,8 +894,7 @@ class _JobDetailsStepState extends State<JobDetailsStep> {
                             .selectedJobPostingExpiration
                             .value,
                   decoration: InputDecoration(
-                    hintText:
-                        jobPostingExpirationController.jobPostingExpiration[2],
+                    hintText: 'Job Posting Expiration (Days)',
                     hintStyle: const TextStyle(
                       color: Colors.black,
                       fontSize: 16,
@@ -960,7 +959,7 @@ class _JobDetailsStepState extends State<JobDetailsStep> {
                 onChanged: (value) => controller.companyWebsite.value = value,
                 textInputAction: TextInputAction.next,
                 decoration: context.primaryInputDecoration.copyWith(
-                  hintText: "https://example.com",
+                  hintText: "Company Website",
                   hintStyle: const TextStyle(
                     color: Color(0xFF787878),
                     fontSize: 16,

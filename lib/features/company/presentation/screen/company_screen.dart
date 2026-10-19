@@ -343,7 +343,7 @@ class _CreateCompanyAccountPageState extends State<CreateCompanyAccountPage> {
                       controller: controller.companyNameController,
 
                       isRequired: true,
-                      hintText: "Enter your company name",
+                      hintText: "Company Name",
                     ),
                     const SizedBox(height: 8),
                     Row(
@@ -353,7 +353,7 @@ class _CreateCompanyAccountPageState extends State<CreateCompanyAccountPage> {
                           child: Obx(
                             () => SearchableDropdownField(
                               label: "Country",
-                              hintText: "Select country",
+                              hintText: "Country",
                               items: jobController.filteredCountries,
                               value: jobController.selectedCountry.value,
                               onChanged: (value) {
@@ -374,7 +374,7 @@ class _CreateCompanyAccountPageState extends State<CreateCompanyAccountPage> {
                           child: Obx(
                             () => SearchableDropdownField(
                               label: "City",
-                              hintText: "Select city",
+                              hintText: "City",
                               items: jobController.filteredCities,
                               value: jobController.selectedCity.value,
                               onChanged: (value) {
@@ -397,7 +397,7 @@ class _CreateCompanyAccountPageState extends State<CreateCompanyAccountPage> {
                             maxLength: 20,
                             controller:
                                 controller.postalCodeController, // ✅ bind
-                            hintText: "Enter postal code",
+                            hintText: "Postal Code",
                             isRequired: false,
                           ),
                         ),
@@ -407,7 +407,7 @@ class _CreateCompanyAccountPageState extends State<CreateCompanyAccountPage> {
                             label: "Email",
                             maxLength: 100,
                             controller: controller.emailController, // ✅ bind
-                            hintText: "Enter your email",
+                            hintText: "Email",
                             isRequired: true,
                             readOnly: true,
                             backgroundColor: const Color(0xFFF3F4F6),
@@ -440,7 +440,7 @@ class _CreateCompanyAccountPageState extends State<CreateCompanyAccountPage> {
                     CustomTextField(
                       label: 'Industry',
                       maxLength: 100,
-                      hintText: "Select Industry",
+                      hintText: "Industry",
                       isRequired: true,
                       readOnly: true,
                       controller: controller
@@ -554,7 +554,7 @@ class _CreateCompanyAccountPageState extends State<CreateCompanyAccountPage> {
                         Expanded(
                           child: CustomTextField(
                             label: "Service",
-                            hintText: "Add Service",
+                            hintText: "Service",
                             controller: controller.serviceControllers[0],
                             isRequired: false,
                           ),
@@ -613,7 +613,7 @@ class _CreateCompanyAccountPageState extends State<CreateCompanyAccountPage> {
                                   Expanded(
                                     child: CustomTextField(
                                       label: "",
-                                      hintText: "Enter service",
+                                      hintText: "Service",
                                       controller:
                                           controller.serviceControllers[index],
                                       // isRequired: true,
@@ -663,7 +663,7 @@ class _CreateCompanyAccountPageState extends State<CreateCompanyAccountPage> {
                               // ← Prevents keyboard from opening
                               child: CustomTextField(
                                 label: "Add Profiles of Recruiters",
-                                hintText: "Tap to select recruiter",
+                                hintText: "Add Profiles of Recruiters",
                                 controller: controller.employeeControllers[0],
                                 // isRequired: true,
                                 readOnly: true, // keep it
@@ -729,7 +729,7 @@ class _CreateCompanyAccountPageState extends State<CreateCompanyAccountPage> {
                                           label: index == 0
                                               ? "Add Profiles of Recruiters"
                                               : "Recruiter ${index + 1}",
-                                          hintText: "Tap to select recruiter",
+                                          hintText: index == 0 ? "Add Profiles of Recruiters" : "Recruiter ${index + 1}",
                                           controller: controller
                                               .employeeControllers[index],
                                           readOnly: true,
@@ -850,7 +850,7 @@ class _CreateCompanyAccountPageState extends State<CreateCompanyAccountPage> {
 
                                         CustomTextField(
                                           label: "Award Title",
-                                          hintText: "e.g. Employee of the Year",
+                                          hintText: "Award Title",
                                           controller: fields['title'],
                                           isRequired: false,
                                         ),
@@ -859,7 +859,7 @@ class _CreateCompanyAccountPageState extends State<CreateCompanyAccountPage> {
                                         CustomTextField(
                                           label: "Program Name",
                                           hintText:
-                                              "e.g. Company Recognition Program",
+                                              "Program Name",
                                           controller: fields['issuer'],
                                           isRequired: false,
                                         ),
@@ -962,7 +962,7 @@ class _CreateCompanyAccountPageState extends State<CreateCompanyAccountPage> {
                                         CustomTextField(
                                           label: "Award Short Description",
                                           hintText:
-                                              "Briefly describe the award and what you achieved",
+                                              "Award Short Description",
                                           controller: fields['description'],
                                           isRequired: false,
                                           maxLines: 4,
@@ -1266,7 +1266,7 @@ class SocialLink extends StatelessWidget {
                         keyboardType: TextInputType.url,
                         textInputAction: TextInputAction.next,
                         decoration: context.primaryInputDecoration.copyWith(
-                          hintText: "Enter URL here",
+                          hintText: "LinkedIn URL",
                           hintStyle: TextStyle(
                             color: Color(0xFF787878),
                             fontSize: 14,
@@ -1293,7 +1293,7 @@ class SocialLink extends StatelessWidget {
                         keyboardType: TextInputType.url,
                         textInputAction: TextInputAction.next,
                         decoration: context.primaryInputDecoration.copyWith(
-                          hintText: "Enter URL here",
+                          hintText: "Twitter URL",
                           hintStyle: TextStyle(
                             color: Color(0xFF787878),
                             fontSize: 14,
@@ -1320,7 +1320,7 @@ class SocialLink extends StatelessWidget {
                         keyboardType: TextInputType.url,
                         textInputAction: TextInputAction.next,
                         decoration: context.primaryInputDecoration.copyWith(
-                          hintText: "Enter URL here",
+                          hintText: "Upwork URL",
                           hintStyle: TextStyle(
                             color: Color(0xFF787878),
                             fontSize: 14,
@@ -1347,7 +1347,7 @@ class SocialLink extends StatelessWidget {
                         keyboardType: TextInputType.url,
                         textInputAction: TextInputAction.next,
                         decoration: context.primaryInputDecoration.copyWith(
-                          hintText: "Enter URL here",
+                          hintText: "Facebook URL",
                           hintStyle: TextStyle(
                             color: Color(0xFF787878),
                             fontSize: 14,
@@ -1374,7 +1374,7 @@ class SocialLink extends StatelessWidget {
                         keyboardType: TextInputType.url,
                         textInputAction: TextInputAction.next,
                         decoration: context.primaryInputDecoration.copyWith(
-                          hintText: "Enter URL here",
+                          hintText: "TikTok URL",
                           hintStyle: TextStyle(
                             color: Color(0xFF787878),
                             fontSize: 14,
@@ -1401,7 +1401,7 @@ class SocialLink extends StatelessWidget {
                         keyboardType: TextInputType.url,
                         textInputAction: TextInputAction.next,
                         decoration: context.primaryInputDecoration.copyWith(
-                          hintText: "Enter URL here",
+                          hintText: "Instagram URL",
                           hintStyle: TextStyle(
                             color: Color(0xFF787878),
                             fontSize: 14,
@@ -1427,7 +1427,7 @@ class SocialLink extends StatelessWidget {
                         keyboardType: TextInputType.url,
                         textInputAction: TextInputAction.next,
                         decoration: context.primaryInputDecoration.copyWith(
-                          hintText: "Enter URL here",
+                          hintText: "Fiverr URL",
                           hintStyle: TextStyle(
                             color: Color(0xFF787878),
                             fontSize: 14,
@@ -1453,7 +1453,7 @@ class SocialLink extends StatelessWidget {
                         keyboardType: TextInputType.url,
                         textInputAction: TextInputAction.next,
                         decoration: context.primaryInputDecoration.copyWith(
-                          hintText: "Enter URL here",
+                          hintText: "Company Website URL",
                           hintStyle: TextStyle(
                             color: Color(0xFF787878),
                             fontSize: 14,

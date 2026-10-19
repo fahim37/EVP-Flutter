@@ -276,7 +276,7 @@ class _JobDetailEditScreenState extends State<JobDetailEditScreen> {
                   initialValue: controller.jobTitle.value,
                   onChanged: (v) => controller.jobTitle.value = v,
                   decoration: context.primaryInputDecoration.copyWith(
-                    hintText: "Enter job title",
+                    hintText: "Job Title",
                   ),
                   validator: (value) => FormValidation.text(value, 'Job title'),
                   autovalidateMode: AutovalidateMode.onUserInteraction,
@@ -292,7 +292,7 @@ class _JobDetailEditScreenState extends State<JobDetailEditScreen> {
                   value: controller.selectedCategory.value.isEmpty
                       ? null
                       : controller.selectedCategory.value,
-                  hint: const Text("Select category"),
+                  hint: const Text("Category"),
                   decoration: InputDecoration(
                     contentPadding: const EdgeInsets.symmetric(
                       horizontal: 12,
@@ -341,7 +341,7 @@ class _JobDetailEditScreenState extends State<JobDetailEditScreen> {
                   value: controller.selectedRole.value.isEmpty
                       ? null
                       : controller.selectedRole.value,
-                  hint: const Text("Select role"),
+                  hint: const Text("Role"),
                   decoration: InputDecoration(
                     contentPadding: const EdgeInsets.symmetric(
                       horizontal: 12,
@@ -394,7 +394,7 @@ class _JobDetailEditScreenState extends State<JobDetailEditScreen> {
                   onChanged: (v) => controller.vacancies.value = v,
                   inputFormatters: vacancyInputFormatters,
                   decoration: context.primaryInputDecoration.copyWith(
-                    hintText: "1",
+                    hintText: "Number of Vacancies",
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -407,7 +407,7 @@ class _JobDetailEditScreenState extends State<JobDetailEditScreen> {
                   ),
                   onChanged: (v) => controller.compensation.value = v,
                   decoration: context.primaryInputDecoration.copyWith(
-                    hintText: "e.g. 50,000",
+                    hintText: "Compensation",
                   ),
                   validator: (value) =>
                       FormValidation.amount(value, maxLength: null),
@@ -451,7 +451,7 @@ class _JobDetailEditScreenState extends State<JobDetailEditScreen> {
                 const SizedBox(height: 6),
                 JobDescriptionEditor(
                   controller: controller.jobDescriptionQuillController,
-                  placeholder: "Describe the job...",
+                  placeholder: "Job Description",
                 ),
 
                 const SizedBox(height: 20),
@@ -593,7 +593,7 @@ class _JobDetailEditScreenState extends State<JobDetailEditScreen> {
                     child: TextFormField(
                       initialValue: q,
                       decoration: InputDecoration(
-                        hintText: "Enter question",
+                        hintText: "Custom Questions",
                         contentPadding: EdgeInsets.symmetric(
                           horizontal: 12,
                           vertical: 10,
@@ -629,12 +629,12 @@ class _JobDetailEditScreenState extends State<JobDetailEditScreen> {
 
                 const SizedBox(height: 40),
 
-                const Text("Company Website)"),
+                const Text("Company Website"),
                 TextFormField(
                   initialValue: controller.companyWebsite.value,
                   onChanged: (v) => controller.companyWebsite.value = v,
                   decoration: context.primaryInputDecoration.copyWith(
-                    hintText: "company website",
+                    hintText: "Company Website",
                   ),
                   validator: (value) => FormValidation.url(value),
                   autovalidateMode: AutovalidateMode.onUserInteraction,
@@ -712,7 +712,7 @@ class _JobDetailEditScreenState extends State<JobDetailEditScreen> {
             // Guard against a saved value that isn't one of the items (e.g.
             // "mid"), which would otherwise crash DropdownButton's assertion.
             value: items.contains(obs.value) ? obs.value : null,
-            hint: Text("Select $label".toLowerCase()),
+            hint: Text(label.replaceAll('*', '').trim()),
             decoration: _dropdownDecoration(),
             items: items
                 .map((e) => DropdownMenuItem(value: e, child: Text(e)))

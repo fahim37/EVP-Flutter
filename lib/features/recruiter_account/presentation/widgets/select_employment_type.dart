@@ -19,7 +19,7 @@ class SelectEmploymentType extends StatelessWidget {
           ? null
           : employeeController.selectedEmploymentType.value,
       decoration: context.primaryInputDecoration.copyWith(
-        hintText: 'Select employment type',
+        hintText: 'Employment Type',
         hintStyle: const TextStyle(
           color: Color(0xFF787878),
           fontSize: 16,

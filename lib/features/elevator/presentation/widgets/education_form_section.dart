@@ -44,7 +44,7 @@ class EducationFormSection extends StatelessWidget {
               allUniversities.sort();
 
               return SearchableDropdown(
-                hint: 'Select University/College/High School',
+                hint: 'Institution Name',
                 items: allUniversities,
                 value: edu['institution'],
                 onChanged: (val) =>
@@ -68,7 +68,7 @@ class EducationFormSection extends StatelessWidget {
                   isExpanded: true,
                   value: (controller.educationList[index]['degree'] as String?)?.isNotEmpty == true ? controller.educationList[index]['degree'] : null,
                   hint: const Text(
-                    'Select a qualification',
+                    'Qualification',
                     style: TextStyle(color: Colors.grey),
                   ),
                   items: QualificationCatalogService.options(controller.educationList[index]['degree'] as String?).map((option) {
@@ -88,7 +88,7 @@ class EducationFormSection extends StatelessWidget {
           _buildLabel('Field Of Study'),
           const SizedBox(height: 8),
           _buildTextField(
-            hint: 'e.g. Computer Science/Medicine/Civil Engineering',
+            hint: 'Field Of Study',
             onChanged: (val) =>
                 controller.updateEducationField(index, 'fieldOfStudy', val),
           ),
@@ -98,7 +98,7 @@ class EducationFormSection extends StatelessWidget {
           const SizedBox(height: 8),
           Obx(
             () => SearchableDropdown(
-              hint: 'Select Country',
+              hint: 'Country',
               items: controller.countries.toList(),
               value: controller.educationList[index]['country'],
               onChanged: (val) {
@@ -113,7 +113,7 @@ class EducationFormSection extends StatelessWidget {
           const SizedBox(height: 8),
           Obx(
             () => SearchableDropdown(
-              hint: 'Select City',
+              hint: 'City',
               items: controller.citiesForCountry(controller.educationList[index]['country']),
               value: controller.educationList[index]['city'],
               onChanged: (val) {

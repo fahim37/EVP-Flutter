@@ -81,16 +81,16 @@ void main() {
             void expectEmptyCity() {
               expect(tester.takeException(), isNull);
               expect(find.byType(ErrorWidget), findsNothing);
-              final dynamic city = tester.widget(dropdown('Select City'));
+              final dynamic city = tester.widget(dropdown('City'));
               expect(city.items, isEmpty);
               expect(
-                tester.widget<TextField>(input('Select City')).controller!.text,
+                tester.widget<TextField>(input('City')).controller!.text,
                 isEmpty,
               );
               expect(
                 find.descendant(
-                  of: dropdown('Select City'),
-                  matching: find.text('Select City'),
+                  of: dropdown('City'),
+                  matching: find.text('City'),
                 ),
                 findsOneWidget,
               );
@@ -118,11 +118,11 @@ void main() {
               await tester.pumpAndSettle();
             }
 
-            await select('Select Country', 'Nigeria');
-            await select('Select City', 'Abuja');
+            await select('Country', 'Nigeria');
+            await select('City', 'Abuja');
             expect(controller.educationList[0]['city'], 'Abuja');
             final clear = find.descendant(
-              of: dropdown('Select Country'),
+              of: dropdown('Country'),
               matching: find.byIcon(Icons.close),
             );
             await tester.ensureVisible(clear);
@@ -132,8 +132,8 @@ void main() {
             expect(controller.educationList[0]['city'], isNull);
             expectEmptyCity();
 
-            await select('Select Country', 'Canada');
-            await select('Select City', 'Toronto');
+            await select('Country', 'Canada');
+            await select('City', 'Toronto');
             expect(controller.educationList[0]['city'], 'Toronto');
             expect(tester.takeException(), isNull);
             await tester.pumpWidget(const SizedBox.shrink());
@@ -214,21 +214,21 @@ void main() {
                     .where((widget) => widget.hint == hint)
                     .toList();
           expect(
-            dropdowns('Select City').map((widget) => widget.items).toList(),
+            dropdowns('City').map((widget) => widget.items).toList(),
             [
               ['Lagos', 'Abuja'],
               ['Toronto'],
               ['Lagos', 'Abuja'],
             ],
           );
-          dropdowns('Select Country')[0].onChanged('Canada');
+          dropdowns('Country')[0].onChanged('Canada');
           await tester.pump();
-          expect(dropdowns('Select City')[0].items, ['Toronto']);
+          expect(dropdowns('City')[0].items, ['Toronto']);
           expect(controller.experienceList[0]['city'], isNull);
           expect(controller.educationList[0]['city'], 'Abuja');
           expect(controller.selectedCountry.value, 'United Kingdom');
           expect(controller.selectedCity.value, 'London');
-          expect(dropdowns('Select City')[2].items, ['Lagos', 'Abuja']);
+          expect(dropdowns('City')[2].items, ['Lagos', 'Abuja']);
 
           controller.countryCityMap['Nigeria'] = <String>[
             'Lagos',
@@ -236,14 +236,14 @@ void main() {
             'Ibadan',
           ];
           await tester.pump();
-          expect(dropdowns('Select City')[2].items, [
+          expect(dropdowns('City')[2].items, [
             'Lagos',
             'Abuja',
             'Ibadan',
           ]);
-          dropdowns('Select Country')[2].onChanged('Canada');
+          dropdowns('Country')[2].onChanged('Canada');
           await tester.pump();
-          expect(dropdowns('Select City')[2].items, ['Toronto']);
+          expect(dropdowns('City')[2].items, ['Toronto']);
           expect(controller.educationList[0]['city'], isNull);
           expect(controller.experienceList[1]['city'], 'Toronto');
           expect(tester.takeException(), isNull);

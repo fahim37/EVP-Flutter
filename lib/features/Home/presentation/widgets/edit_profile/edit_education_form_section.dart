@@ -44,7 +44,7 @@ class EditEducationFormSection extends StatelessWidget {
             _buildLabel('Institution Name*'),
             const SizedBox(height: 8),
             SearchableDropdown(
-              hint: 'Select University/College/High School',
+              hint: 'Institution Name',
               items: allUniversities,
               value: edu['institution'],
               onChanged: (val) {
@@ -67,7 +67,7 @@ class EditEducationFormSection extends StatelessWidget {
                   isExpanded: true,
                   value: (edu['degree'] as String?)?.isNotEmpty == true ? edu['degree'] : null,
                   hint: const Text(
-                    'Select a qualification',
+                    'Qualification',
                     style: TextStyle(color: Colors.grey),
                   ),
                   items: QualificationCatalogService.options(edu['degree'] as String?).map((option) {
@@ -88,7 +88,7 @@ class EditEducationFormSection extends StatelessWidget {
             _buildLabel('Field Of Study'),
             const SizedBox(height: 8),
             _buildTextField(
-              hint: 'e.g. Computer Science/Medicine/Civil Engineering',
+              hint: 'Field Of Study',
               initialValue: edu['fieldOfStudy'],
               onChanged: (val) => edu['fieldOfStudy'] = val,
             ),
@@ -97,7 +97,7 @@ class EditEducationFormSection extends StatelessWidget {
             _buildLabel('Country'),
             const SizedBox(height: 8),
             SearchableDropdown(
-              hint: 'Select Country',
+              hint: 'Country',
               items: controller.countries.toList(),
               value: edu['country'],
               onChanged: (val) {
@@ -111,7 +111,7 @@ class EditEducationFormSection extends StatelessWidget {
             _buildLabel('City'),
             const SizedBox(height: 8),
             SearchableDropdown(
-              hint: 'Select City',
+              hint: 'City',
               items: controller.citiesForCountry(edu['country']),
               value: edu['city'],
               onChanged: (val) {

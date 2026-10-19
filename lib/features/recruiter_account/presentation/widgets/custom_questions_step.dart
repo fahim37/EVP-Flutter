@@ -174,7 +174,7 @@ class CustomQuestionsStep extends StatelessWidget {
         TextFormField(
           controller: controller,
           decoration: InputDecoration(
-            hintText: "Write Here",
+            hintText: label,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(6),
               borderSide: const BorderSide(color: Colors.grey),

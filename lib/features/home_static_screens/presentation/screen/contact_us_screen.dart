@@ -87,7 +87,7 @@ class ContactUsScreen extends StatelessWidget {
                   Expanded(
                     child: _buildTextField(
                       label: "First Name*",
-                      hintText: "Enter your first name",
+                      hintText: "First Name",
                       controller: firstNameController,
                     ),
                   ),
@@ -95,7 +95,7 @@ class ContactUsScreen extends StatelessWidget {
                   Expanded(
                     child: _buildTextField(
                       label: "Last Name*",
-                      hintText: "Enter your last name",
+                      hintText: "Last Name",
                       controller: lastNameController,
                     ),
                   ),
@@ -106,7 +106,7 @@ class ContactUsScreen extends StatelessWidget {
               // Email
               _buildTextField(
                 label: "Email",
-                hintText: "Enter your email",
+                hintText: "Email",
                 controller: emailController,
                 keyboardType: TextInputType.emailAddress,
                 validator: FormValidation.contactEmail,
@@ -116,7 +116,7 @@ class ContactUsScreen extends StatelessWidget {
               // Phone
               _buildTextField(
                 label: "Phone Number",
-                hintText: "Enter Phone Number",
+                hintText: "Phone Number",
                 controller: phoneNumberController,
                 keyboardType: TextInputType.phone,
               ),
@@ -125,15 +125,33 @@ class ContactUsScreen extends StatelessWidget {
               // Subject
               _buildTextField(
                 label: "Subject",
-                hintText: "Enter subject",
+                hintText: "Subject",
                 controller: subjectController,
+                validator: FormValidation.contactSubject,
+                inputFormatters: [ContactSubjectWordLimitFormatter()],
+              ),
+              ValueListenableBuilder<TextEditingValue>(
+                valueListenable: subjectController,
+                builder: (context, value, child) => Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text('6 words max', style: TextStyle(fontSize: 12)),
+                      Text(
+                        '${FormValidation.wordCount(value.text)}/${FormValidation.contactSubjectWordLimit} words',
+                        style: const TextStyle(fontSize: 12),
+                      ),
+                    ],
+                  ),
+                ),
               ),
               const SizedBox(height: 16),
 
               // Message
               _buildTextField(
-                label: "Your message (50 words max)",
-                hintText: "Tell us how we can help you",
+                label: "Your Message (50 words max)",
+                hintText: "Your Message",
                 maxLines: 6,
                 controller: messageController,
                 validator: FormValidation.contactMessage,
@@ -299,7 +317,7 @@ class ContactUsScreen extends StatelessWidget {
       ),
       FormValidation.text(lastName, 'Last name', required: true, minLength: 2),
       FormValidation.contactEmail(email),
-      FormValidation.text(subject, 'Subject', required: true, minLength: 3),
+      FormValidation.contactSubject(subject),
       FormValidation.contactMessage(message),
     ].whereType<String>().firstOrNull;
     if (validationError != null) {

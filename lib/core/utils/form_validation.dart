@@ -8,6 +8,8 @@ class FormValidation {
   static const aboutLimitMessage = 'About section cannot exceed 200 words';
   static const contactMessageWordLimit = 50;
   static const contactMessageLimitMessage = 'Message cannot exceed 50 words.';
+  static const contactSubjectWordLimit = 6;
+  static const contactSubjectLimitMessage = 'Subject cannot exceed 6 words.';
 
   static int wordCount(String text) => RegExp(r'\S+').allMatches(text).length;
 
@@ -72,6 +74,14 @@ class FormValidation {
     return RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(text)
         ? null
         : 'Please enter a valid email address.';
+  }
+
+  static String? contactSubject(String? value) {
+    final error = text(value, 'Subject', required: true, minLength: 3);
+    if (error != null) return error;
+    return wordCount(value ?? '') > contactSubjectWordLimit
+        ? contactSubjectLimitMessage
+        : null;
   }
 
   static String? contactMessage(String? value) {
@@ -435,6 +445,23 @@ class ContactMessageWordLimitFormatter extends TextInputFormatter {
   ) {
     return FormValidation.wordCount(newValue.text) <=
                 FormValidation.contactMessageWordLimit ||
+            FormValidation.wordCount(newValue.text) <
+                FormValidation.wordCount(oldValue.text)
+        ? newValue
+        : oldValue;
+  }
+}
+
+/// Rejects subject typing, paste and IME edits beyond six words while allowing
+/// existing over-limit text to be shortened before submission.
+class ContactSubjectWordLimitFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    return FormValidation.wordCount(newValue.text) <=
+                FormValidation.contactSubjectWordLimit ||
             FormValidation.wordCount(newValue.text) <
                 FormValidation.wordCount(oldValue.text)
         ? newValue

@@ -166,7 +166,7 @@ class _EditProfileState extends State<EditProfile> {
                         controller: answerControllers[i],
                         onChanged: (_) => setStateDialog(() {}),
                         decoration: InputDecoration(
-                          hintText: 'Enter your answer',
+                          hintText: displayQuestions[i],
                           contentPadding: const EdgeInsets.symmetric(
                             horizontal: 12,
                             vertical: 12,
@@ -432,8 +432,8 @@ class _EditProfileState extends State<EditProfile> {
               const SizedBox(height: 60),
 
               //Editable Fields
-              _textField(controller: _nameCtrl, label: "First Name", hint: ""),
-              _textField(controller: _surnameCtrl, label: "Surname", hint: ""),
+              _textField(controller: _nameCtrl, label: "First Name", hint: "First Name"),
+              _textField(controller: _surnameCtrl, label: "Surname", hint: "Surname"),
 
               // Email field with Change button (styled like screenshot)
               Padding(
@@ -478,7 +478,7 @@ class _EditProfileState extends State<EditProfile> {
                                 contentPadding: EdgeInsets.symmetric(
                                   vertical: 12,
                                 ),
-                                hintText: '',
+                                hintText: 'Email Address',
                               ),
                             ),
                           ),
@@ -541,7 +541,7 @@ class _EditProfileState extends State<EditProfile> {
                     const SizedBox(height: 8),
                     Obx(
                       () => SearchableDropdown(
-                        hint: 'Select Country',
+                        hint: 'Country',
                         items: _ctrl.countries.toList(),
                         value: _ctrl.selectedCountry.value,
                         onChanged: (value) {
@@ -733,7 +733,7 @@ class _EditProfileState extends State<EditProfile> {
                       controller: _newEmailCtrl,
                       keyboardType: TextInputType.emailAddress,
                       decoration: InputDecoration(
-                        hintText: 'Enter your new email',
+                        hintText: 'New Email',
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: 12,
                           vertical: 12,

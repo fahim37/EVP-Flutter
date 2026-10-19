@@ -354,7 +354,7 @@ class _CompanyEditAccountPageState extends State<CompanyEditAccountPage> {
                 controller: controller.companyNameController,
 
                 isRequired: true,
-                hintText: "Enter your company name",
+                hintText: "Company Name",
               ),
               const SizedBox(height: 8),
               Row(
@@ -364,7 +364,7 @@ class _CompanyEditAccountPageState extends State<CompanyEditAccountPage> {
                     child: Obx(
                       () => SearchableDropdownField(
                         label: "Country",
-                        hintText: "Select country",
+                        hintText: "Country",
                         items: jobController.filteredCountries,
                         value: jobController.selectedCountry.value,
                         onChanged: (value) {
@@ -385,7 +385,7 @@ class _CompanyEditAccountPageState extends State<CompanyEditAccountPage> {
                     child: Obx(
                       () => SearchableDropdownField(
                         label: "City",
-                        hintText: "Select city",
+                        hintText: "City",
                         items: jobController.filteredCities,
                         value: jobController.selectedCity.value,
                         onChanged: (value) {
@@ -406,7 +406,7 @@ class _CompanyEditAccountPageState extends State<CompanyEditAccountPage> {
                     child: CustomTextField(
                       label: "Postal Code",
                       controller: controller.postalCodeController, // ✅ bind
-                      hintText: "Enter postal code",
+                      hintText: "Postal Code",
                       isRequired: false,
                     ),
                   ),
@@ -415,7 +415,7 @@ class _CompanyEditAccountPageState extends State<CompanyEditAccountPage> {
                     child: CustomTextField(
                       label: "Email",
                       controller: controller.emailController, // ✅ bind
-                      hintText: "Enter your email",
+                      hintText: "Email",
                       readOnly: true,
                       backgroundColor: const Color(0xFFF3F4F6),
                       // isRequired: false,
@@ -481,7 +481,7 @@ class _CompanyEditAccountPageState extends State<CompanyEditAccountPage> {
                                   textInputAction: TextInputAction.next,
                                   decoration: context.primaryInputDecoration
                                       .copyWith(
-                                        hintText: "Enter URL here",
+                                        hintText: "LinkedIn URL",
                                         hintStyle: TextStyle(
                                           color: Color(0xFF787878),
                                           fontSize: 14,
@@ -511,7 +511,7 @@ class _CompanyEditAccountPageState extends State<CompanyEditAccountPage> {
                                   textInputAction: TextInputAction.next,
                                   decoration: context.primaryInputDecoration
                                       .copyWith(
-                                        hintText: "Enter URL here",
+                                        hintText: "Twitter URL",
                                         hintStyle: TextStyle(
                                           color: Color(0xFF787878),
                                           fontSize: 14,
@@ -541,7 +541,7 @@ class _CompanyEditAccountPageState extends State<CompanyEditAccountPage> {
                                   textInputAction: TextInputAction.next,
                                   decoration: context.primaryInputDecoration
                                       .copyWith(
-                                        hintText: "Enter URL here",
+                                        hintText: "Upwork URL",
                                         hintStyle: TextStyle(
                                           color: Color(0xFF787878),
                                           fontSize: 14,
@@ -571,7 +571,7 @@ class _CompanyEditAccountPageState extends State<CompanyEditAccountPage> {
                                   textInputAction: TextInputAction.next,
                                   decoration: context.primaryInputDecoration
                                       .copyWith(
-                                        hintText: "Enter URL here",
+                                        hintText: "Facebook URL",
                                         hintStyle: TextStyle(
                                           color: Color(0xFF787878),
                                           fontSize: 14,
@@ -601,7 +601,7 @@ class _CompanyEditAccountPageState extends State<CompanyEditAccountPage> {
                                   textInputAction: TextInputAction.next,
                                   decoration: context.primaryInputDecoration
                                       .copyWith(
-                                        hintText: "Enter URL here",
+                                        hintText: "TikTok URL",
                                         hintStyle: TextStyle(
                                           color: Color(0xFF787878),
                                           fontSize: 14,
@@ -631,7 +631,7 @@ class _CompanyEditAccountPageState extends State<CompanyEditAccountPage> {
                                   textInputAction: TextInputAction.next,
                                   decoration: context.primaryInputDecoration
                                       .copyWith(
-                                        hintText: "Enter URL here",
+                                        hintText: "Instagram URL",
                                         hintStyle: TextStyle(
                                           color: Color(0xFF787878),
                                           fontSize: 14,
@@ -660,7 +660,7 @@ class _CompanyEditAccountPageState extends State<CompanyEditAccountPage> {
                                   textInputAction: TextInputAction.next,
                                   decoration: context.primaryInputDecoration
                                       .copyWith(
-                                        hintText: "Enter URL here",
+                                        hintText: "Fiverr URL",
                                         hintStyle: TextStyle(
                                           color: Color(0xFF787878),
                                           fontSize: 14,
@@ -689,7 +689,7 @@ class _CompanyEditAccountPageState extends State<CompanyEditAccountPage> {
                                   textInputAction: TextInputAction.next,
                                   decoration: context.primaryInputDecoration
                                       .copyWith(
-                                        hintText: "Enter URL here",
+                                        hintText: "Company Website URL",
                                         hintStyle: TextStyle(
                                           color: Color(0xFF787878),
                                           fontSize: 14,
@@ -715,7 +715,7 @@ class _CompanyEditAccountPageState extends State<CompanyEditAccountPage> {
 
               CustomTextField(
                 label: 'Industry',
-                hintText: "Select Industry",
+                hintText: "Industry",
                 isRequired: true,
                 readOnly: true,
                 controller:
@@ -823,7 +823,7 @@ class _CompanyEditAccountPageState extends State<CompanyEditAccountPage> {
                   Expanded(
                     child: CustomTextField(
                       label: "Service",
-                      hintText: "Add Service",
+                      hintText: "Service",
                       controller: controller.serviceControllers[0],
                       // isRequired: false,
                     ),
@@ -882,7 +882,7 @@ class _CompanyEditAccountPageState extends State<CompanyEditAccountPage> {
                             Expanded(
                               child: CustomTextField(
                                 label: "",
-                                hintText: "Enter service",
+                                hintText: "Service",
                                 controller:
                                     controller.serviceControllers[index],
                                 // isRequired: true,
@@ -927,7 +927,7 @@ class _CompanyEditAccountPageState extends State<CompanyEditAccountPage> {
                         // ← Prevents keyboard from opening
                         child: CustomTextField(
                           label: "Add Profiles of Recruiters",
-                          hintText: "Add Here",
+                          hintText: "Add Profiles of Recruiters",
                           controller: _recruiterPickerController,
                           readOnly: true,
                         ),
@@ -1119,7 +1119,7 @@ class _CompanyEditAccountPageState extends State<CompanyEditAccountPage> {
 
                                 CustomTextField(
                                   label: "Award Title",
-                                  hintText: "e.g. Employee of the Year",
+                                  hintText: "Award Title",
                                   controller: fields['title'],
                                   isRequired: false,
                                 ),
@@ -1127,7 +1127,7 @@ class _CompanyEditAccountPageState extends State<CompanyEditAccountPage> {
 
                                 CustomTextField(
                                   label: "Program Name",
-                                  hintText: "e.g. Company Recognition Program",
+                                  hintText: "Program Name",
                                   controller: fields['issuer'],
                                   isRequired: false,
                                 ),
@@ -1219,7 +1219,7 @@ class _CompanyEditAccountPageState extends State<CompanyEditAccountPage> {
                                 CustomTextField(
                                   label: "Award Short Description",
                                   hintText:
-                                      "Briefly describe the award and what you achieved",
+                                      "Award Short Description",
                                   controller: fields['description'],
                                   isRequired: false,
                                   maxLines: 4,

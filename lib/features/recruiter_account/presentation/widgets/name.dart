@@ -38,7 +38,7 @@ class Name extends StatelessWidget {
                 keyboardType: TextInputType.name,
                 textInputAction: TextInputAction.next,
                 decoration: context.primaryInputDecoration.copyWith(
-                  hintText: "Enter your first name",
+                  hintText: "First Name",
                   hintStyle: TextStyle(
                     color: Color(0xFF787878),
                     fontSize: 14,
@@ -72,7 +72,7 @@ class Name extends StatelessWidget {
                 focusNode: _surNameFocusNode,
                 textInputAction: TextInputAction.next,
                 decoration: context.primaryInputDecoration.copyWith(
-                  hintText: "Enter your surname",
+                  hintText: "Surname",
                   hintStyle: TextStyle(
                     color: Color(0xFF787878),
                     fontSize: 14,

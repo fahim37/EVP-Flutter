@@ -45,7 +45,7 @@ class ExperienceFormSection extends StatelessWidget {
         children: [
           // Job Title
           TextFormField(
-            decoration: _inputDecoration('Job Title', 'e.g. Software Engineer'),
+            decoration: _inputDecoration('Job Title', 'Job Title'),
             onChanged: (v) {
               exp['jobTitle'] = v;
               controller.experienceList.refresh();
@@ -59,7 +59,7 @@ class ExperienceFormSection extends StatelessWidget {
 
           // Company Name
           TextFormField(
-            decoration: _inputDecoration('Company Name', 'e.g. IBM'),
+            decoration: _inputDecoration('Company Name', 'Company Name'),
             onChanged: (v) {
               exp['companyName'] = v;
               controller.experienceList.refresh();
@@ -75,7 +75,7 @@ class ExperienceFormSection extends StatelessWidget {
           const Text('Country'),
           const SizedBox(height: 6),
           SearchableDropdown(
-            hint: 'Select Country',
+            hint: 'Country',
             items: controller.countries.toList(),
             value: selectedCountry,
             onChanged: (value) {
@@ -90,7 +90,7 @@ class ExperienceFormSection extends StatelessWidget {
           const Text('City'),
           const SizedBox(height: 6),
           SearchableDropdown(
-            hint: 'Select City',
+            hint: 'City',
             items: controller.citiesForCountry(selectedCountry),
             value: selectedCity,
             onChanged: (value) {
@@ -203,7 +203,7 @@ class ExperienceFormSection extends StatelessWidget {
             maxLines: 4,
             minLines: 4,
             decoration: InputDecoration(
-              hintText: 'Describe your responsibilities and achievements',
+              hintText: 'Job Description',
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8),
               ),

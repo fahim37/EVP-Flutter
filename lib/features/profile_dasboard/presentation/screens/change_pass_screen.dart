@@ -71,7 +71,7 @@ class ChangePasswordScreen extends StatelessWidget {
               /// Fields
               Obx(
                 () => _passwordField(
-                  hint: "Enter Current Password",
+                  hint: "Current Password",
                   controller: currentCtrl,
                   onChanged: (val) => controller.currentPassword.value = val,
                   hasError: controller.hasError.value,
@@ -237,7 +237,7 @@ class ChangePasswordScreen extends StatelessWidget {
                   isObscure.value = !isObscure.value;
                 },
               ),
-              hintText: hint ?? "Enter password",
+              hintText: hint ?? "Password",
               hintStyle: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w400,

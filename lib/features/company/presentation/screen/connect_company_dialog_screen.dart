@@ -184,7 +184,7 @@ class _RecruiterField extends StatelessWidget {
           label: index == 0
               ? "Add Profiles of Recruiters"
               : "Recruiter ${index + 1}",
-          hintText: "Tap to select recruiter",
+          hintText: index == 0 ? "Add Profiles of Recruiters" : "Recruiter ${index + 1}",
           controller: controller.employeeControllers[index],
           isRequired: index == 0,
           readOnly: true,

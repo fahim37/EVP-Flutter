@@ -283,7 +283,7 @@ class PersonalInfoScreen extends StatelessWidget {
                       ],
                       obscureText: true,
                       decoration: InputDecoration(
-                        hintText: 'Enter your password',
+                        hintText: 'Password',
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(6),
                         ),
@@ -451,7 +451,7 @@ class PersonalInfoScreen extends StatelessWidget {
                       ],
                       obscureText: true,
                       decoration: InputDecoration(
-                        hintText: 'Enter your password',
+                        hintText: 'Password',
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(6),
                         ),

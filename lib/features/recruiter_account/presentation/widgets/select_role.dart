@@ -45,7 +45,7 @@ class SearchableRoleDropdown extends StatelessWidget {
             isExpanded: true,
             value: selectedValue.value.isEmpty ? null : selectedValue.value,
             hint: Text(
-              'Select $title',
+              title,
               style: const TextStyle(color: Colors.grey),
             ),
             decoration: decoration,

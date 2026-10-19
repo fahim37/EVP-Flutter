@@ -54,7 +54,7 @@ class Bio extends StatelessWidget {
           decoration: InputDecoration(
             filled: true,
             fillColor: const Color(0xFFFAFAFA),
-            hintText: 'Write your description (max 200 words)',
+            hintText: label.replaceAll('*', '').trim(),
             hintStyle: const TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w400,

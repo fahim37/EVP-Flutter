@@ -71,32 +71,32 @@ class _JobDetailsPageState extends State<JobDetailsPage> {
             /// Job Information Fields
             JobTextField(
               label: "Job Title",
-              hint: "Senior Product Designer",
+              hint: "Job Title",
               value: controller.jobTitle,
             ),
             JobTextField(
               label: "Description (Optional)",
-              hint: "Design & User Experience",
+              hint: "Description",
               value: controller.description,
             ),
             JobTextField(
               label: "Location",
-              hint: "London, UK",
+              hint: "Location",
               value: controller.location,
             ),
             JobTextField(
               label: "Employment Type",
-              hint: "Full-time",
+              hint: "Employment Type",
               value: controller.employmentType,
             ),
             JobTextField(
               label: "Compensation (Optional)",
-              hint: "\$65,000 - \$75,000 annual base",
+              hint: "Compensation",
               value: controller.compensation,
             ),
             JobTextField(
               label: "Experience (Optional)",
-              hint: "5+ years",
+              hint: "Experience",
               value: controller.experience,
             ),
 
@@ -123,7 +123,7 @@ class _JobDetailsPageState extends State<JobDetailsPage> {
               child: HtmlEditor(
                 controller: _jobDescriptionController,
                 htmlEditorOptions: HtmlEditorOptions(
-                  hint: "Write the full job description here...",
+                  hint: "Job Description",
                   shouldEnsureVisible: true,
                 ),
                 htmlToolbarOptions: HtmlToolbarOptions(
@@ -479,8 +479,7 @@ class _JobDetailsPageState extends State<JobDetailsPage> {
 
                       CustomTextField(
                         label: "",
-                        hintText:
-                            "What excites you most about this role and our company?",
+                        hintText: "Ask a question",
                       ),
                       const SizedBox(height: 10),
 

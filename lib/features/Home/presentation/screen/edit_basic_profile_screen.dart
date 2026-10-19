@@ -77,19 +77,19 @@ class _EditBasicProfileScreenState extends State<EditBasicProfileScreen> {
               _buildTextField(
                 label: 'First Name',
                 controller: controller.firstNameController,
-                hintText: 'Enter first name',
+                hintText: 'First Name',
               ),
               const SizedBox(height: 16),
               _buildTextField(
                 label: 'Last Name',
                 controller: controller.lastNameController,
-                hintText: 'Enter last name',
+                hintText: 'Last Name',
               ),
               const SizedBox(height: 16),
               _buildTextField(
                 label: 'Email Address',
                 controller: controller.emailController,
-                hintText: 'Enter email',
+                hintText: 'Email Address',
                 enabled: false,
               ),
               const SizedBox(height: 16),
@@ -208,7 +208,7 @@ class _EditBasicProfileScreenState extends State<EditBasicProfileScreen> {
           return DropdownButtonFormField<String>(
             isExpanded: true,
             value: controller.selectedCountry.value,
-            hint: const Text('Select Country'),
+            hint: const Text('Country'),
             items: controller.countries.map((country) {
               return DropdownMenuItem(
                 value: country,
@@ -257,7 +257,7 @@ class _EditBasicProfileScreenState extends State<EditBasicProfileScreen> {
           return DropdownButtonFormField<String>(
             isExpanded: true,
             value: controller.selectedCity.value,
-            hint: const Text('Select City'),
+            hint: const Text('City'),
             items: controller.cities.map((city) {
               return DropdownMenuItem(
                 value: city,

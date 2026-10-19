@@ -30,7 +30,7 @@ class AwardsFormSection extends StatelessWidget {
           TextFormField(
             decoration: const InputDecoration(
               labelText: 'Award Title*',
-              hintText: 'Write here',
+              hintText: 'Award Title',
               border: OutlineInputBorder(),
             ),
             onChanged: (value) {
@@ -52,7 +52,7 @@ class AwardsFormSection extends StatelessWidget {
                 child: TextFormField(
                   decoration: const InputDecoration(
                     labelText: 'Program Name*',
-                    hintText: 'Write here',
+                    hintText: 'Program Name',
                     border: OutlineInputBorder(),
                   ),
                   onChanged: (value) {
@@ -80,7 +80,7 @@ class AwardsFormSection extends StatelessWidget {
                     child: TextField(
                       decoration: InputDecoration(
                         labelText: 'Program Date*',
-                        hintText: 'Select date',
+                        hintText: 'Program Date',
                         suffixIcon: const Icon(Icons.calendar_today, size: 20),
                         border: const OutlineInputBorder(),
                       ),
@@ -99,7 +99,7 @@ class AwardsFormSection extends StatelessWidget {
           TextFormField(
             maxLines: 5,
             decoration: const InputDecoration(
-              hintText: 'Write here',
+              hintText: 'Award Short Description',
               border: OutlineInputBorder(),
             ),
             onChanged: (value) {

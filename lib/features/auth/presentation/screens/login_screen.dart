@@ -178,7 +178,7 @@ class _LoginScreenState extends State<LoginScreen>
                           ),
                           decoration: context.primaryInputDecoration.copyWith(
                             labelText: "Email *",
-                            hintText: "Enter your email",
+                            hintText: "Email",
                             prefixIcon: Icon(
                               Icons.email_outlined,
                               color: AppColors.textFieldLightGrey,
@@ -212,7 +212,7 @@ class _LoginScreenState extends State<LoginScreen>
                               decoration: context.primaryInputDecoration
                                   .copyWith(
                                     labelText: "Password *",
-                                    hintText: "Enter your password",
+                                    hintText: "Password",
                                     prefixIcon: Icon(
                                       Icons.lock_open_outlined,
                                       color: AppColors.textFieldLightGrey,

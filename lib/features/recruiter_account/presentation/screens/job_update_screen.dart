@@ -179,7 +179,7 @@ class _JobUpdateScreenState extends State<JobUpdateScreen> {
                         ? null
                         : controller.selectedCategory.value,
                     hint: const Text(
-                      'Select category',
+                      'Job Category',
                       style: TextStyle(color: Colors.grey),
                     ),
                     decoration: _dropdownDecoration(),
@@ -236,7 +236,7 @@ class _JobUpdateScreenState extends State<JobUpdateScreen> {
                         ? null
                         : controller.selectedRole.value,
                     hint: const Text(
-                      'Select role',
+                      'Role',
                       style: TextStyle(color: Colors.grey),
                     ),
                     decoration: _dropdownDecoration(),
@@ -268,7 +268,7 @@ class _JobUpdateScreenState extends State<JobUpdateScreen> {
               onChanged: (value) => controller.jobTitle.value = value,
               textInputAction: TextInputAction.next,
               decoration: context.primaryInputDecoration.copyWith(
-                hintText: "Enter job title",
+                hintText: "Job Title",
                 hintStyle: const TextStyle(
                   color: Color(0xFF787878),
                   fontSize: 16,
@@ -292,7 +292,7 @@ class _JobUpdateScreenState extends State<JobUpdateScreen> {
               onChanged: (value) => controller.department.value = value,
               textInputAction: TextInputAction.next,
               decoration: context.primaryInputDecoration.copyWith(
-                hintText: "Enter department",
+                hintText: "Department",
                 hintStyle: const TextStyle(
                   color: Color(0xFF787878),
                   fontSize: 16,
@@ -325,7 +325,7 @@ class _JobUpdateScreenState extends State<JobUpdateScreen> {
                 inputFormatters: vacancyInputFormatters,
                 keyboardType: TextInputType.number,
                 decoration: context.primaryInputDecoration.copyWith(
-                  hintText: vacanciesTEController.text,
+                  hintText: 'Number of Vacancies',
                   suffixIcon: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     mainAxisSize: MainAxisSize.min,
@@ -434,7 +434,7 @@ class _JobUpdateScreenState extends State<JobUpdateScreen> {
                     ? null
                     : employeeController.selectedEmploymentType.value,
                 decoration: context.primaryInputDecoration.copyWith(
-                  hintText: 'Select employment type',
+                  hintText: 'Employment Type',
                   hintStyle: const TextStyle(
                     color: Color(0xFF787878),
                     fontSize: 16,
@@ -481,7 +481,7 @@ class _JobUpdateScreenState extends State<JobUpdateScreen> {
                     ? experienceLevelController.selectedExperienceLevel.value
                     : null,
                 decoration: InputDecoration(
-                  hintText: 'Select experience level',
+                  hintText: 'Experience Level',
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
                   ),
@@ -527,7 +527,7 @@ class _JobUpdateScreenState extends State<JobUpdateScreen> {
                     ? null
                     : locationTypeController.selectedLocationType.value,
                 decoration: InputDecoration(
-                  hintText: 'Select location type',
+                  hintText: 'Location Type',
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
                   ),
@@ -573,7 +573,7 @@ class _JobUpdateScreenState extends State<JobUpdateScreen> {
                     ? null
                     : careerStageController.selectedCareerStage.value,
                 decoration: InputDecoration(
-                  hintText: 'Select career stage',
+                  hintText: 'Career Stage',
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
                   ),
@@ -639,7 +639,7 @@ class _JobUpdateScreenState extends State<JobUpdateScreen> {
                   child: DropdownButtonFormField<GetCurrencyResponseModel>(
                     isExpanded: true,
                     value: controller.selectedCurrency.value,
-                    hint: const Text('Select currency'),
+                    hint: const Text('Currency'),
                     decoration: _dropdownDecoration(),
                     items: controller.currencies.map((currency) {
                       return DropdownMenuItem(
@@ -681,7 +681,7 @@ class _JobUpdateScreenState extends State<JobUpdateScreen> {
                     fontSize: 16,
                     fontWeight: FontWeight.w500,
                   ),
-                  hintText: "e.g., 50,000",
+                  hintText: "Compensation",
                   hintStyle: const TextStyle(
                     color: Color(0xFF787878),
                     fontSize: 16,
@@ -717,8 +717,7 @@ class _JobUpdateScreenState extends State<JobUpdateScreen> {
                           .selectedJobPostingExpiration
                           .value,
                 decoration: context.primaryInputDecoration.copyWith(
-                  hintText:
-                      jobPostingExpirationController.jobPostingExpiration[2],
+                  hintText: 'Job Posting Expiration (Days)',
                   hintStyle: const TextStyle(
                     color: Colors.black,
                     fontSize: 16,
@@ -762,7 +761,7 @@ class _JobUpdateScreenState extends State<JobUpdateScreen> {
               onChanged: (value) => controller.companyWebsite.value = value,
               textInputAction: TextInputAction.next,
               decoration: context.primaryInputDecoration.copyWith(
-                hintText: "https://example.com",
+                hintText: "Company Website",
                 hintStyle: const TextStyle(
                   color: Color(0xFF787878),
                   fontSize: 16,
@@ -1169,7 +1168,7 @@ class _JobUpdateScreenState extends State<JobUpdateScreen> {
         TextFormField(
           controller: controller,
           decoration: InputDecoration(
-            hintText: "Write Here",
+            hintText: label,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(6),
               borderSide: const BorderSide(color: Colors.grey),

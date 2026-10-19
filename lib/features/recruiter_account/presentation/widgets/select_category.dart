@@ -36,7 +36,7 @@ class SearchableDropdown extends StatelessWidget {
           isExpanded: true,
           value: selectedValue.isEmpty ? null : selectedValue,
           hint: Text(
-            'Select $title',
+            title,
             style: const TextStyle(color: Colors.grey),
           ),
           decoration: decoration,

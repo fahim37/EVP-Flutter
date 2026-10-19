@@ -23,7 +23,7 @@ class CountryCitySelector extends StatelessWidget {
               Expanded(
                 child: SearchableDropdownField(
                   label: "Country",
-                  hintText: "Select country",
+                  hintText: "Country",
                   items: controller.filteredCountries,
                   value: controller.selectedCountry.value.isEmpty
                       ? null
@@ -42,9 +42,7 @@ class CountryCitySelector extends StatelessWidget {
               Expanded(
                 child: SearchableDropdownField(
                   label: "City",
-                  hintText: controller.selectedCountry.value.isEmpty
-                      ? "Select city"
-                      : "Select city",
+                  hintText: "City",
                   items: controller.filteredCities,
                   value: controller.selectedCity.value.isEmpty
                       ? null

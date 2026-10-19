@@ -361,7 +361,7 @@ class _CandidateProfileScreenState extends State<CandidateProfileScreen> {
                       ],
                       obscureText: true,
                       decoration: _dialogInputDecoration(
-                        hintText: 'Enter your password',
+                        hintText: 'Password',
                       ),
                     ),
                   ],
@@ -513,7 +513,7 @@ class _CandidateProfileScreenState extends State<CandidateProfileScreen> {
                       ],
                       obscureText: true,
                       decoration: _dialogInputDecoration(
-                        hintText: 'Enter your password',
+                        hintText: 'Password',
                       ),
                     ),
                   ],

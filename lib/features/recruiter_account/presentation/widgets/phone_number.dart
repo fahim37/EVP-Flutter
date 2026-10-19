@@ -35,7 +35,7 @@ class PhoneNumberAndEmail extends StatelessWidget {
                 keyboardType: TextInputType.emailAddress,
                 textInputAction: TextInputAction.next,
                 decoration: context.primaryInputDecoration.copyWith(
-                  hintText: "Enter your email",
+                  hintText: "Email Address",
                   hintStyle: TextStyle(
                     color: Color(0xFF787878),
                     fontSize: 14,
