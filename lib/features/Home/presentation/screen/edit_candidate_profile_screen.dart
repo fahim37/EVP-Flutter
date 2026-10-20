@@ -673,6 +673,7 @@ class EditCandidateProfileScreen extends StatelessWidget {
         const SizedBox(height: 6),
         TextFormField(
           controller: ctrl,
+          maxLength: FormValidation.fieldLimit(label),
           decoration: InputDecoration(
             border: const OutlineInputBorder(),
             hintText: label,
@@ -683,7 +684,12 @@ class EditCandidateProfileScreen extends StatelessWidget {
           ),
           validator: (value) => label == 'Email'
               ? FormValidation.email(value)
-              : FormValidation.text(value, label, required: true),
+              : FormValidation.text(
+                  value,
+                  FormValidation.fieldLabel(label),
+                  required: true,
+                  maxLength: FormValidation.fieldLimit(label),
+                ),
           autovalidateMode: AutovalidateMode.onUserInteraction,
         ),
       ],
@@ -705,6 +711,7 @@ class EditCandidateProfileScreen extends StatelessWidget {
         const SizedBox(height: 6),
         TextFormField(
           controller: ctrl,
+          maxLength: FormValidation.fieldLimit(label),
           decoration: InputDecoration(
             prefixIcon: _buildSocialIcon(icon),
             border: const OutlineInputBorder(),

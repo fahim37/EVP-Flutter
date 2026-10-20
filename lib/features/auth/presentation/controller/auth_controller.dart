@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/utils/form_validation.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -288,11 +289,20 @@ class AuthController extends BaseController {
     setLoading(true);
     setError('');
 
+    final nameError = FormValidation.registrationName(firstName, company: role == 'company') ??
+        FormValidation.registrationName(surname, company: role == 'company', surname: true);
+    if (nameError != null || (role == 'company' && '$firstName $surname'.trim().length > 160)) {
+      setError(nameError ?? 'Company Name can be at most 160 characters including its suffix.');
+      setLoading(false);
+      return;
+    }
     // Merge firstName and surname to create full name
     final String fullName = '$firstName $surname'.trim();
 
     final request = RegisterRequestModel(
       name: fullName,
+      firstName: role == 'company' ? null : firstName.trim(),
+      lastName: role == 'company' ? null : surname.trim(),
       email: email,
       password: password,
       phoneNum: phoneNumber,

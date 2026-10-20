@@ -62,7 +62,6 @@ class _RecruiterPageScreenState extends State<RecruiterPageScreen> {
   Widget build(BuildContext context) {
     return AppScaffold(
       drawer: const AppDrawer(),
-      
 
       appBar: AppBar(
         title: const Text(
@@ -143,7 +142,7 @@ class _RecruiterPageScreenState extends State<RecruiterPageScreen> {
                                 ? DecorationImage(
                                     image: NetworkImage(user.photo),
                                     fit: BoxFit.cover,
-                                )
+                                  )
                                 : null,
                           ),
                           alignment: Alignment.center,
@@ -230,31 +229,33 @@ class _RecruiterPageScreenState extends State<RecruiterPageScreen> {
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 8),
                     child: Wrap(
-                    spacing: 12,
-                    runSpacing: 12,
-                    children: socialLinks.map((link) {
-                      return GestureDetector(
-                        onTap: () async {
-                          final uri = Uri.parse(link.url!.trim());
-                          if (await canLaunchUrl(uri)) {
-                            await launchUrl(
-                              uri,
-                              mode: LaunchMode.externalApplication,
-                            );
-                          } else {
-                            Get.snackbar(
-                              "Error",
-                              "Could not open ${link.label}",
-                              snackPosition: SnackPosition.BOTTOM,
-                            );
-                          }
-                        },
-                        child: Tooltip(
-                          message: link.label ?? '',
-                          child: SocialMedia(image: _getSocialIcon(link.label)),
-                        ),
-                      );
-                    }).toList(),
+                      spacing: 12,
+                      runSpacing: 12,
+                      children: socialLinks.map((link) {
+                        return GestureDetector(
+                          onTap: () async {
+                            final uri = Uri.parse(link.url!.trim());
+                            if (await canLaunchUrl(uri)) {
+                              await launchUrl(
+                                uri,
+                                mode: LaunchMode.externalApplication,
+                              );
+                            } else {
+                              Get.snackbar(
+                                "Error",
+                                "Could not open ${link.label}",
+                                snackPosition: SnackPosition.BOTTOM,
+                              );
+                            }
+                          },
+                          child: Tooltip(
+                            message: link.label ?? '',
+                            child: SocialMedia(
+                              image: _getSocialIcon(link.label),
+                            ),
+                          ),
+                        );
+                      }).toList(),
                     ),
                   ),
 
@@ -393,7 +394,7 @@ class _RecruiterPageScreenState extends State<RecruiterPageScreen> {
                 //           // HEADER ROW
                 //         Row(
                 //           children: const [
-                //             SizedBox(width: 200, child: Text("Job Title", style: TextStyle(fontWeight: FontWeight.bold))),
+                //             SizedBox(width: 200, child: Text("Job Title (100 characters max)", style: TextStyle(fontWeight: FontWeight.bold))),
                 //             SizedBox(width: 100, child: Text("Status", style: TextStyle(fontWeight: FontWeight.bold))),
                 //             SizedBox(width: 140, child: Text("Ordered", style: TextStyle(fontWeight: FontWeight.bold))),
                 //             SizedBox(width: 140, child: Text("Published", style: TextStyle(fontWeight: FontWeight.bold))),
@@ -513,10 +514,10 @@ class _RecruiterPageScreenState extends State<RecruiterPageScreen> {
   }
 
   String _initials(String firstName, String surname) {
-    final parts = [firstName, surname]
-        .map((value) => value.trim())
-        .where((value) => value.isNotEmpty)
-        .toList();
+    final parts = [
+      firstName,
+      surname,
+    ].map((value) => value.trim()).where((value) => value.isNotEmpty).toList();
     final value = parts.map((part) => part[0]).join().toUpperCase();
     if (value.isEmpty) return 'EV';
     return value.length > 2 ? value.substring(0, 2) : value;

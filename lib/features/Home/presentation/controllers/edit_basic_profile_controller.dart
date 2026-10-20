@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/utils/form_validation.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -291,6 +292,12 @@ class EditBasicProfileController extends GetxController {
   Future<void> updateProfile() async {
     if (isDeletingImage.value || isUpdating.value) return;
     try {
+      final nameError = FormValidation.text(firstNameController.text, 'First Name', maxLength: 20) ??
+          FormValidation.text(lastNameController.text, 'Last Name', maxLength: 40);
+      if (nameError != null) {
+        Get.snackbar('Validation Error', nameError);
+        return;
+      }
       // Validate fields
       if (firstNameController.text.trim().isEmpty) {
         Get.snackbar('Error', 'First name is required', 

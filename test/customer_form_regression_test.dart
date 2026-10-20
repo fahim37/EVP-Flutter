@@ -100,6 +100,14 @@ void main() {
           'Subject',
           'Your Message',
         ]);
+        for (final entry in {0: 20, 1: 40}.entries) {
+          final field = find.byType(TextFormField).at(entry.key);
+          await tester.ensureVisible(field);
+          await tester.enterText(field, 'A' * (entry.value + 50));
+          expect(fields[entry.key].controller!.text.length, entry.value);
+        }
+        screen.firstNameController.text = 'Alex';
+        screen.lastNameController.text = 'Smith';
         final subject = find.byType(TextFormField).at(4);
         final sixWords = List.filled(6, 'word').join(' ');
         await tester.ensureVisible(subject);
@@ -156,6 +164,8 @@ void main() {
           await tester.tap(button);
           await tester.pumpAndSettle();
           expect(fields().first.controller!.text, 'Alex');
+          expect(fields().first.maxLength, role == 'Company' ? 160 : 20);
+          expect(fields()[1].maxLength, role == 'Company' ? 160 : 40);
           expect(fields().take(3).map((field) => field.decoration?.hintText), [
             role == 'Company' ? 'Company Name' : 'First Name',
             role == 'Company' ? 'Company Suffix' : 'Surname',

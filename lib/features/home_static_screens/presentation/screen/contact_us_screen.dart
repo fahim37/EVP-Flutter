@@ -312,10 +312,17 @@ class ContactUsScreen extends StatelessWidget {
       FormValidation.text(
         firstName,
         'First name',
+        maxLength: 20,
         required: true,
         minLength: 2,
       ),
-      FormValidation.text(lastName, 'Last name', required: true, minLength: 2),
+      FormValidation.text(
+        lastName,
+        'Last name',
+        required: true,
+        minLength: 2,
+        maxLength: 40,
+      ),
       FormValidation.contactEmail(email),
       FormValidation.contactSubject(subject),
       FormValidation.contactMessage(message),
@@ -387,7 +394,9 @@ class ContactUsScreen extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          label == 'Phone Number' || label.contains('*') ? label : '$label *',
+          FormValidation.fieldLabel(
+            label == 'Phone Number' || label.contains('*') ? label : '$label *',
+          ),
           style: const TextStyle(
             color: Color(0xFF2A2A2A),
             fontSize: 13,
@@ -397,6 +406,7 @@ class ContactUsScreen extends StatelessWidget {
         const SizedBox(height: 8),
         TextFormField(
           controller: controller,
+          maxLength: FormValidation.fieldLimit(label),
           keyboardType: keyboardType,
           style: const TextStyle(
             color: Color(0xFF1A1A1A),
@@ -433,6 +443,7 @@ class ContactUsScreen extends StatelessWidget {
                   label.replaceAll('*', ''),
                   required: true,
                   minLength: label == 'Subject' ? 3 : 2,
+                  maxLength: FormValidation.fieldLimit(label),
                 );
               },
           autovalidateMode: AutovalidateMode.onUserInteraction,

@@ -781,6 +781,7 @@ class RecruiterController extends BaseController {
   ) async {
     final validationError = FormValidation.recruiter(
       firstName: firstName,
+      surname: surname,
       title: title,
       country: country,
       bio: description,
@@ -962,6 +963,7 @@ class RecruiterController extends BaseController {
   }) async {
     final validationError = FormValidation.recruiter(
       firstName: firstName,
+      surname: surname,
       title: title,
       country: country,
       bio: description,

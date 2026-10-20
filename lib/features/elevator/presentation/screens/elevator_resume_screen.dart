@@ -531,9 +531,10 @@ class _ElevatorResumeScreenState extends State<ElevatorResumeScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // First Name
-                  Text('First Name*'),
+                  Text('First Name (20 characters max)*'),
                   const SizedBox(height: 6),
                   TextFormField(
+                    maxLength: 20,
                     controller: controller.firstNameController,
                     decoration: const InputDecoration(
                       border: OutlineInputBorder(),
@@ -543,17 +544,18 @@ class _ElevatorResumeScreenState extends State<ElevatorResumeScreen> {
                       value,
                       'First name',
                       required: true,
-                      maxLength: 50,
+                      maxLength: 20,
                     ),
                     autovalidateMode: AutovalidateMode.onUserInteraction,
-                    inputFormatters: FormValidation.limit(50),
+                    inputFormatters: FormValidation.limit(20),
                   ),
                   const SizedBox(height: 12),
 
                   // Surname
-                  Text('Surname*'),
+                  Text('Surname (40 characters max)*'),
                   const SizedBox(height: 6),
                   TextFormField(
+                    maxLength: 40,
                     controller: controller.surnameController,
                     decoration: const InputDecoration(
                       border: OutlineInputBorder(),
@@ -563,10 +565,10 @@ class _ElevatorResumeScreenState extends State<ElevatorResumeScreen> {
                       value,
                       'Last name',
                       required: true,
-                      maxLength: 50,
+                      maxLength: 40,
                     ),
                     autovalidateMode: AutovalidateMode.onUserInteraction,
-                    inputFormatters: FormValidation.limit(50),
+                    inputFormatters: FormValidation.limit(40),
                   ),
                   const SizedBox(height: 12),
 
@@ -908,8 +910,7 @@ class _ElevatorResumeScreenState extends State<ElevatorResumeScreen> {
                                 controller: controller
                                     .certificationController, // Assuming controller has this or similar
                                 decoration: InputDecoration(
-                                  hintText:
-                                      'Add Certification',
+                                  hintText: 'Add Certification',
                                   hintStyle: TextStyle(
                                     color: Colors.grey[400],
                                     fontSize: 14,

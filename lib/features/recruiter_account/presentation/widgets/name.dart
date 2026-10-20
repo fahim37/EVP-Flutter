@@ -28,11 +28,12 @@ class Name extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'First Name*',
+                'First Name (20 characters max)*',
                 style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
               ),
               SizedBox(height: 6),
               TextFormField(
+                maxLength: 20,
                 controller: _firstNameTEController,
                 focusNode: _firstNameFocusNode,
                 keyboardType: TextInputType.name,
@@ -62,11 +63,12 @@ class Name extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Surname (Optional)',
+                'Surname (40 characters max, optional)',
                 style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
               ),
               SizedBox(height: 6),
               TextFormField(
+                maxLength: 40,
                 controller: _surNameTEController,
                 keyboardType: TextInputType.name,
                 focusNode: _surNameFocusNode,

@@ -886,7 +886,7 @@ class ElevatorResumeController extends GetxController {
   void addSkill(String skill) {
     final s = skill.trim();
     final validationError =
-        FormValidation.text(s, 'Each skill', maxLength: 50) ??
+        FormValidation.text(s, 'Each skill', maxLength: 100) ??
         (skillsList.length >= 30 && !skillsList.contains(s)
             ? 'You can add at most 30 skills'
             : null);

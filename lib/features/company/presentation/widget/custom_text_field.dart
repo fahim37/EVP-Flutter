@@ -98,11 +98,11 @@ class _CustomTextFieldState extends State<CustomTextField> {
         children: [
           Text(
             (widget.isRequired ||
-                    widget.keyboardType == TextInputType.emailAddress ||
-                    widget.label == 'Email') &&
-                !widget.label.contains('*')
-                ? "${widget.label} *"
-                : widget.label,
+                        widget.keyboardType == TextInputType.emailAddress ||
+                        widget.label == 'Email') &&
+                    !widget.label.contains('*')
+                ? "${FormValidation.fieldLabel(widget.label)} *"
+                : FormValidation.fieldLabel(widget.label),
             style: TextStyle(
               fontSize: widget.fontSize,
               fontWeight: FontWeight.w400,
@@ -125,7 +125,9 @@ class _CustomTextFieldState extends State<CustomTextField> {
                 ? FormValidation.amountFormatters(
                     maxLength: widget.maxLength ?? 50,
                   )
-                : FormValidation.limit(widget.maxLength),
+                : FormValidation.limit(
+                    FormValidation.fieldLimit(widget.label) ?? widget.maxLength,
+                  ),
             validator: (value) => widget.isNumeric
                 ? FormValidation.amount(
                     value,
@@ -133,12 +135,19 @@ class _CustomTextFieldState extends State<CustomTextField> {
                   )
                 : widget.keyboardType == TextInputType.emailAddress ||
                       widget.label == 'Email'
-                ? FormValidation.email(value, maxLength: widget.maxLength)
+                ? FormValidation.email(
+                    value,
+                    maxLength:
+                        FormValidation.fieldLimit(widget.label) ??
+                        widget.maxLength,
+                  )
                 : FormValidation.text(
                     value,
                     widget.label,
                     required: widget.isRequired,
-                    maxLength: widget.maxLength,
+                    maxLength:
+                        FormValidation.fieldLimit(widget.label) ??
+                        widget.maxLength,
                   ),
 
             style: TextStyle(

@@ -2,8 +2,39 @@ import 'package:flutter/services.dart';
 
 /// Rules copied from evpitch-frontend's form schemas. Free text stays free text:
 /// names are character-restricted only on registration, and postal codes may
-/// contain letters. Limits specific to create forms are not imposed on edits.
+/// contain letters. Shared identity/title limits also apply when editing.
 class FormValidation {
+  static int? fieldLimit(String label) {
+    final key = label.replaceAll(RegExp(r'[^a-zA-Z]'), '').toLowerCase();
+    return const <String, int>{
+      'firstname': 20,
+      'lastname': 40,
+      'surname': 40,
+      'surename': 40,
+      'companyname': 160,
+      'company': 160,
+      'jobtitle': 100,
+      'currentposition': 100,
+      'position': 100,
+    }[key];
+  }
+
+  static String fieldLabel(String label) {
+    final limit = fieldLimit(label);
+    if (limit == null) return label;
+    final name = label
+        .replaceAll('*', '')
+        .trim()
+        .split(' ')
+        .map(
+          (word) => word.isEmpty
+              ? word
+              : '${word[0].toUpperCase()}${word.substring(1)}',
+        )
+        .join(' ');
+    return '$name ($limit characters max)${label.contains('*') ? ' *' : ''}';
+  }
+
   static const aboutWordLimit = 200;
   static const aboutLimitMessage = 'About section cannot exceed 200 words';
   static const contactMessageWordLimit = 50;
@@ -60,7 +91,19 @@ class FormValidation {
           ? 'Please enter a valid surname.'
           : 'Please enter a valid first name.';
     }
-    return null;
+    return FormValidation.text(
+      text,
+      company
+          ? 'Company Name'
+          : surname
+          ? 'Surname'
+          : 'First Name',
+      maxLength: company
+          ? 160
+          : surname
+          ? 40
+          : 20,
+    );
   }
 
   static String? registrationEmail(String? value) =>
@@ -164,14 +207,16 @@ class FormValidation {
 
   static String? recruiter({
     required String firstName,
+    String surname = '',
     required String title,
     required String country,
     required String bio,
     required List<String> socialUrls,
     String? emailAddress,
   }) => <String?>[
-    text(firstName, 'First name', required: true),
-    text(title, 'Current position', required: true),
+    text(firstName, 'First name', required: true, maxLength: 20),
+    text(surname, 'Surname', maxLength: 40),
+    text(title, 'Current position', required: true, maxLength: 100),
     text(country, 'Country', required: true),
     if (emailAddress != null) email(emailAddress),
     about(bio),
@@ -189,12 +234,7 @@ class FormValidation {
     required String aboutUs,
     required List<String> socialUrls,
   }) => <String?>[
-    text(
-      name,
-      'Company name',
-      required: true,
-      maxLength: creating ? 100 : null,
-    ),
+    text(name, 'Company name', required: true, maxLength: 160),
     email(emailAddress, maxLength: creating ? 100 : null),
     text(country, 'Country', required: true, maxLength: creating ? 50 : null),
     text(city, 'City', required: true, maxLength: creating ? 50 : null),
@@ -223,12 +263,7 @@ class FormValidation {
     String? country,
     String? city,
   }) => <String?>[
-    text(
-      title,
-      'Job title',
-      required: creating,
-      maxLength: creating ? 100 : null,
-    ),
+    text(title, 'Job title', required: creating, maxLength: 100),
     text(department, 'Department', maxLength: creating ? 100 : null),
     text(
       category,
@@ -296,18 +331,8 @@ class FormValidation {
     required List<Map<String, dynamic>> awards,
   }) {
     final errors = <String?>[
-      text(
-        firstName,
-        'First name',
-        required: true,
-        maxLength: creating ? 50 : null,
-      ),
-      text(
-        lastName,
-        'Last name',
-        required: true,
-        maxLength: creating ? 50 : null,
-      ),
+      text(firstName, 'First name', required: true, maxLength: 20),
+      text(lastName, 'Last name', required: true, maxLength: 40),
       email(emailAddress, maxLength: creating ? 254 : null),
       text(
         country,
@@ -332,7 +357,7 @@ class FormValidation {
         countLimit(certifications.length, 50, 'certifications'),
         countLimit(languages.length, 20, 'languages'),
         for (final value in skills)
-          text(value, 'Each skill', required: true, maxLength: 50),
+          text(value, 'Each skill', required: true, maxLength: 100),
         for (final value in certifications)
           text(value, 'Each certification', maxLength: 100),
         for (final value in languages)
@@ -343,6 +368,8 @@ class FormValidation {
     for (final exp in experiences) {
       final company = (exp['companyName'] ?? '').toString();
       final position = (exp['jobTitle'] ?? '').toString();
+      errors.add(text(company, 'Company Name', maxLength: 160));
+      errors.add(text(position, 'Job Title', maxLength: 100));
       final current = exp['presentlyWorkHere'] == true;
       final end = (exp['endDate'] ?? '').toString();
       if (company.isNotEmpty &&
@@ -358,7 +385,7 @@ class FormValidation {
       }
       if (creating) {
         for (final entry in {
-          'companyName': 100,
+          'companyName': 160,
           'jobTitle': 100,
           'country': 100,
           'city': 100,

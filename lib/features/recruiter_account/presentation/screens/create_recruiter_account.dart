@@ -435,7 +435,7 @@ class _CreateRecruiterAccountState extends State<CreateRecruiterAccount> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Current Position*',
+                              'Current Position (100 characters max)*',
                               style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w500,
@@ -443,6 +443,7 @@ class _CreateRecruiterAccountState extends State<CreateRecruiterAccount> {
                             ),
                             SizedBox(height: 6),
                             TextFormField(
+                              maxLength: 100,
                               controller: _currentPositionTEController,
                               focusNode: _currentPositionFocusNode,
                               keyboardType: TextInputType.text,

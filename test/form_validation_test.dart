@@ -342,8 +342,8 @@ void main() {
         isNull,
       ); // Education and work experience are optional.
       expect(candidate(skills: []), 'At least one skill is required');
-      expect(candidate(firstName: 'a' * 50), isNull);
-      expect(candidate(firstName: 'a' * 51), isNotNull);
+      expect(candidate(firstName: 'a' * 20), isNull);
+      expect(candidate(firstName: 'a' * 21), isNotNull);
       expect(candidate(email: 'invalid'), 'Invalid email address');
       expect(
         candidate(skills: List.generate(31, (i) => 'Skill $i')),
@@ -358,11 +358,11 @@ void main() {
       expect(
         candidate(
           creating: false,
-          firstName: 'a' * 51,
+          firstName: 'a' * 21,
           about: 'One',
           skills: [],
         ),
-        isNull,
+        isNotNull,
       );
       expect(
         candidate(creating: false, education: List.generate(21, (_) => {})),
@@ -550,8 +550,8 @@ void main() {
         website: '',
         questions: ['a' * 501],
       ),
-      isNull,
-    ); // The web job edit form has no text-length caps.
+      isNotNull,
+    ); // Job titles use the same limit when editing.
   });
 
   testWidgets('OTP input accepts only six digits, including pasted text', (

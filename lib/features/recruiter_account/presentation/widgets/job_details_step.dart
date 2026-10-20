@@ -334,12 +334,13 @@ class _JobDetailsStepState extends State<JobDetailsStep> {
 
               // ---------------- Job Title ----------------
               const Text(
-                'Job Title *',
+                'Job Title (100 characters max) *',
                 style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
               ),
               const SizedBox(height: 6),
 
               TextFormField(
+                maxLength: 100,
                 controller: _jobTitleTEController,
                 focusNode: _jobTitleFocusNode,
                 onChanged: (value) => controller.jobTitle.value = value,

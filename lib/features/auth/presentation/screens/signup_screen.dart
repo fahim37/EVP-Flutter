@@ -196,6 +196,17 @@ class _SignupScreenState extends State<SignupScreen> {
         '${dobDate.month.toString().padLeft(2, '0')}-'
         '${dobDate.day.toString().padLeft(2, '0')}';
 
+    if (_selectedRole.value == 'company' &&
+        '${_firstNameTEController.text.trim()} ${_surnameTEController.text.trim()}'
+                .trim()
+                .length >
+            160) {
+      Get.snackbar(
+        'Validation Error',
+        'Company Name can be at most 160 characters including its suffix.',
+      );
+      return;
+    }
     _authController.register(
       firstName: _firstNameTEController.text.trim(),
       surname: _surnameTEController.text.trim(),
@@ -262,7 +273,9 @@ class _SignupScreenState extends State<SignupScreen> {
                         ValueListenableBuilder<String>(
                           valueListenable: _selectedRole,
                           builder: (context, role, _) => Text(
-                            role == 'company' ? 'Company Name *' : 'First Name *',
+                            role == 'company'
+                                ? 'Company Name (160 characters max) *'
+                                : 'First Name (20 characters max) *',
                             style: TextStyle(
                               color: AppColors.textBlack,
                               fontSize: 14,
@@ -274,6 +287,7 @@ class _SignupScreenState extends State<SignupScreen> {
                         ValueListenableBuilder<String>(
                           valueListenable: _selectedRole,
                           builder: (context, role, _) => TextFormField(
+                            maxLength: role == 'company' ? 160 : 20,
                             controller: _firstNameTEController,
                             focusNode: _firstNameFocus,
                             keyboardType: TextInputType.text,
@@ -284,7 +298,9 @@ class _SignupScreenState extends State<SignupScreen> {
                               color: AppColors.textBlack,
                             ),
                             decoration: context.primaryInputDecoration.copyWith(
-                              hintText: role == 'company' ? 'Company Name' : 'First Name',
+                              hintText: role == 'company'
+                                  ? 'Company Name'
+                                  : 'First Name',
                               hintStyle: TextStyle(
                                 color: AppColors.textFieldLightGrey,
                                 fontSize: 14,
@@ -295,10 +311,11 @@ class _SignupScreenState extends State<SignupScreen> {
                                 color: AppColors.textFieldLightGrey,
                               ),
                             ),
-                            validator: (value) => FormValidation.registrationName(
-                              value,
-                              company: _selectedRole.value == 'company',
-                            ),
+                            validator: (value) =>
+                                FormValidation.registrationName(
+                                  value,
+                                  company: _selectedRole.value == 'company',
+                                ),
                             inputFormatters: [
                               TextInputFormatter.withFunction(
                                 (oldValue, newValue) =>
@@ -317,7 +334,7 @@ class _SignupScreenState extends State<SignupScreen> {
                           builder: (context, role, _) => Text(
                             role == 'company'
                                 ? 'Company Suffix (optional)'
-                                : 'Surname *',
+                                : 'Surname (40 characters max) *',
                             style: TextStyle(
                               color: AppColors.textBlack,
                               fontSize: 14,
@@ -329,6 +346,7 @@ class _SignupScreenState extends State<SignupScreen> {
                         ValueListenableBuilder<String>(
                           valueListenable: _selectedRole,
                           builder: (context, role, _) => TextFormField(
+                            maxLength: role == 'company' ? 160 : 40,
                             controller: _surnameTEController,
                             focusNode: _surnameFocus,
                             keyboardType: TextInputType.text,
@@ -339,7 +357,9 @@ class _SignupScreenState extends State<SignupScreen> {
                               color: AppColors.textBlack,
                             ),
                             decoration: context.primaryInputDecoration.copyWith(
-                              hintText: role == 'company' ? 'Company Suffix' : 'Surname',
+                              hintText: role == 'company'
+                                  ? 'Company Suffix'
+                                  : 'Surname',
                               hintStyle: TextStyle(
                                 color: AppColors.textFieldLightGrey,
                                 fontSize: 14,
@@ -350,11 +370,12 @@ class _SignupScreenState extends State<SignupScreen> {
                                 color: AppColors.textFieldLightGrey,
                               ),
                             ),
-                            validator: (value) => FormValidation.registrationName(
-                              value,
-                              company: _selectedRole.value == 'company',
-                              surname: true,
-                            ),
+                            validator: (value) =>
+                                FormValidation.registrationName(
+                                  value,
+                                  company: _selectedRole.value == 'company',
+                                  surname: true,
+                                ),
                             inputFormatters: [
                               TextInputFormatter.withFunction(
                                 (oldValue, newValue) =>
@@ -420,11 +441,13 @@ class _SignupScreenState extends State<SignupScreen> {
                         Gap.h16,
 
                         //* <-----------------Country----------------->*//
-        Obx(() => CountryLoadStatus(
-          loading: jobController.isLoadingCountries.value,
-          error: jobController.countryLoadError.value,
-          onRetry: jobController.fetchCountriesAndCities,
-        )),
+                        Obx(
+                          () => CountryLoadStatus(
+                            loading: jobController.isLoadingCountries.value,
+                            error: jobController.countryLoadError.value,
+                            onRetry: jobController.fetchCountriesAndCities,
+                          ),
+                        ),
                         Obx(
                           () => SearchableDropdownField(
                             label: "Country",

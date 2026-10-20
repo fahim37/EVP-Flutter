@@ -269,10 +269,11 @@ class _JobDetailEditScreenState extends State<JobDetailEditScreen> {
                 // Job Title
                 // Job Title
                 const Text(
-                  "Job Title *",
+                  "Job Title (100 characters max) *",
                   style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
                 ),
                 TextFormField(
+                  maxLength: 100,
                   initialValue: controller.jobTitle.value,
                   onChanged: (v) => controller.jobTitle.value = v,
                   decoration: context.primaryInputDecoration.copyWith(

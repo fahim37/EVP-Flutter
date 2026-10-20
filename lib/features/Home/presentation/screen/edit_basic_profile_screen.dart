@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/utils/form_validation.dart';
 import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
@@ -57,19 +58,23 @@ class _EditBasicProfileScreenState extends State<EditBasicProfileScreen> {
           return ListView(
             padding: const EdgeInsets.all(18),
             children: [
-              Obx(() => CroppedImagePickerCard(
-                onTap: controller.pickBanner,
-                onDelete: controller.deleteBanner,
-                deleteLabel: 'Delete banner',
-                isBusy: controller.isDeletingImage.value ||
-                    controller.isUpdating.value,
-                file: controller.bannerPath.value == null
-                    ? null : File(controller.bannerPath.value!),
-                imageUrl: controller.networkBannerUrl.value,
-                placeholderTitle: 'Profile banner',
-                placeholderSubtitle: 'Cropped to 1584 x 396',
-                editLabel: 'Change banner',
-              )),
+              Obx(
+                () => CroppedImagePickerCard(
+                  onTap: controller.pickBanner,
+                  onDelete: controller.deleteBanner,
+                  deleteLabel: 'Delete banner',
+                  isBusy:
+                      controller.isDeletingImage.value ||
+                      controller.isUpdating.value,
+                  file: controller.bannerPath.value == null
+                      ? null
+                      : File(controller.bannerPath.value!),
+                  imageUrl: controller.networkBannerUrl.value,
+                  placeholderTitle: 'Profile banner',
+                  placeholderSubtitle: 'Cropped to 1584 x 396',
+                  editLabel: 'Change banner',
+                ),
+              ),
               const SizedBox(height: 16),
               // Profile Photo Section
               _buildProfilePhotoSection(),
@@ -100,7 +105,8 @@ class _EditBasicProfileScreenState extends State<EditBasicProfileScreen> {
               SizedBox(
                 height: 48,
                 child: ElevatedButton(
-                  onPressed: controller.isUpdating.value ||
+                  onPressed:
+                      controller.isUpdating.value ||
                           controller.isDeletingImage.value
                       ? null
                       : () => controller.updateProfile(),
@@ -148,9 +154,11 @@ class _EditBasicProfileScreenState extends State<EditBasicProfileScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          label == 'First Name' || label == 'Last Name' || label == 'Email Address'
-              ? '$label *'
-              : label,
+          label == 'First Name' ||
+                  label == 'Last Name' ||
+                  label == 'Email Address'
+              ? '${FormValidation.fieldLabel(label)} *'
+              : FormValidation.fieldLabel(label),
           style: const TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w600,
@@ -160,13 +168,11 @@ class _EditBasicProfileScreenState extends State<EditBasicProfileScreen> {
         const SizedBox(height: 8),
         TextFormField(
           controller: controller,
+          maxLength: FormValidation.fieldLimit(label),
           enabled: enabled,
           decoration: InputDecoration(
             hintText: hintText,
-            hintStyle: const TextStyle(
-              fontSize: 14,
-              color: Color(0xFF8A8A8A),
-            ),
+            hintStyle: const TextStyle(fontSize: 14, color: Color(0xFF8A8A8A)),
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 14,
               vertical: 12,
@@ -210,10 +216,7 @@ class _EditBasicProfileScreenState extends State<EditBasicProfileScreen> {
             value: controller.selectedCountry.value,
             hint: const Text('Country'),
             items: controller.countries.map((country) {
-              return DropdownMenuItem(
-                value: country,
-                child: Text(country),
-              );
+              return DropdownMenuItem(value: country, child: Text(country));
             }).toList(),
             onChanged: (value) {
               if (value != null) {
@@ -259,10 +262,7 @@ class _EditBasicProfileScreenState extends State<EditBasicProfileScreen> {
             value: controller.selectedCity.value,
             hint: const Text('City'),
             items: controller.cities.map((city) {
-              return DropdownMenuItem(
-                value: city,
-                child: Text(city),
-              );
+              return DropdownMenuItem(value: city, child: Text(city));
             }).toList(),
             onChanged: (value) {
               if (value != null) {
@@ -295,7 +295,7 @@ class _EditBasicProfileScreenState extends State<EditBasicProfileScreen> {
         children: [
           Obx(() {
             String? displayImage;
-            
+
             // Determine which image to show
             if (controller.photoPath.value != null) {
               displayImage = controller.photoPath.value;
@@ -308,7 +308,8 @@ class _EditBasicProfileScreenState extends State<EditBasicProfileScreen> {
               child: Stack(
                 children: [
                   // Profile Photo
-                  if (displayImage != null && controller.photoPath.value != null)
+                  if (displayImage != null &&
+                      controller.photoPath.value != null)
                     ClipOval(
                       child: Image.file(
                         File(displayImage),
@@ -317,7 +318,8 @@ class _EditBasicProfileScreenState extends State<EditBasicProfileScreen> {
                         fit: BoxFit.cover,
                       ),
                     )
-                  else if (displayImage != null && controller.networkPhotoUrl.value != null)
+                  else if (displayImage != null &&
+                      controller.networkPhotoUrl.value != null)
                     ClipOval(
                       child: CachedNetworkImage(
                         imageUrl: displayImage,
@@ -351,7 +353,11 @@ class _EditBasicProfileScreenState extends State<EditBasicProfileScreen> {
                         shape: BoxShape.circle,
                         color: Color(0xFFEDEDED),
                       ),
-                      child: const Icon(Icons.person, size: 54, color: Color(0xFF8E8E8E)),
+                      child: const Icon(
+                        Icons.person,
+                        size: 54,
+                        color: Color(0xFF8E8E8E),
+                      ),
                     ),
                   // Edit Button
                   Positioned(
@@ -376,13 +382,17 @@ class _EditBasicProfileScreenState extends State<EditBasicProfileScreen> {
                       right: 0,
                       child: IconButton.filled(
                         tooltip: 'Delete profile photo',
-                        style: IconButton.styleFrom(backgroundColor: Colors.red),
-                        onPressed: controller.isDeletingImage.value ||
+                        style: IconButton.styleFrom(
+                          backgroundColor: Colors.red,
+                        ),
+                        onPressed:
+                            controller.isDeletingImage.value ||
                                 controller.isUpdating.value
                             ? null
                             : controller.deletePhoto,
                         icon: const Icon(
-                          Icons.delete_outline, color: Colors.white,
+                          Icons.delete_outline,
+                          color: Colors.white,
                         ),
                       ),
                     ),
@@ -393,10 +403,7 @@ class _EditBasicProfileScreenState extends State<EditBasicProfileScreen> {
           const SizedBox(height: 12),
           const Text(
             'Tap to change profile photo',
-            style: TextStyle(
-              fontSize: 12,
-              color: Color(0xFF8A8A8A),
-            ),
+            style: TextStyle(fontSize: 12, color: Color(0xFF8A8A8A)),
           ),
         ],
       ),

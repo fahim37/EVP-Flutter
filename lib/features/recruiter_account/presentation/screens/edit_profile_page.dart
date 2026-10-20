@@ -46,7 +46,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
   final RecruiterController reCruiController = Get.find<RecruiterController>();
 
   final ImageController imagePickerController = ImageController();
-  final CompanyImageController companyImageController = CompanyImageController();
+  final CompanyImageController companyImageController =
+      CompanyImageController();
 
   final FocusNode _firstNameFocusNode = FocusNode();
   final FocusNode _surNameFocusNode = FocusNode();
@@ -450,7 +451,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'First Name*',
+                              'First Name (20 characters max)*',
                               style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w500,
@@ -458,6 +459,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                             ),
                             SizedBox(height: 6),
                             TextFormField(
+                              maxLength: 20,
                               controller: _firstNameTEController,
                               focusNode: _firstNameFocusNode,
                               keyboardType: TextInputType.name,
@@ -497,6 +499,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                             ),
                             SizedBox(height: 6),
                             TextFormField(
+                              maxLength: 40,
                               controller: _surNameTEController,
                               keyboardType: TextInputType.name,
                               focusNode: _surNameFocusNode,
@@ -889,10 +892,12 @@ class _EditProfilePageState extends State<EditProfilePage> {
                                         _instaTEController.text,
                                         _fiverrTEController.text,
                                         _companyTEController.text,
-                                        removePhoto:
-                                            imagePickerController.isRemoved.value,
-                                        removeBanner:
-                                            companyImageController.isRemoved.value,
+                                        removePhoto: imagePickerController
+                                            .isRemoved
+                                            .value,
+                                        removeBanner: companyImageController
+                                            .isRemoved
+                                            .value,
                                       );
 
                                       if (reCruiController
