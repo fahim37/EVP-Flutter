@@ -113,7 +113,7 @@ class JobApplicationScreen extends StatelessWidget {
                       padding: const EdgeInsets.only(bottom: 16.0),
                       child: CustomQuestionField(
                         label: '$questionText *',
-                        hintText: 'Response',
+                        hintText: 'Answer?',
                         controller: textCtrl,
                       ),
                     );
