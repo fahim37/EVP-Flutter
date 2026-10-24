@@ -1,3 +1,4 @@
+import 'package:giveandtake/features/elevator/presentation/widgets/skills_section.dart';
 import 'package:giveandtake/core/common/widgets/about_word_counter.dart';
 import 'package:giveandtake/core/utils/form_validation.dart';
 import 'package:giveandtake/features/create_job/presentation/widgets/searchable_widgets.dart'
@@ -571,13 +572,11 @@ class EditCandidateProfileScreen extends StatelessWidget {
 
   Widget _buildSkillsSection(EditCandidateProfileController controller) {
     return Obx(
-      () => _buildApiTagsSection(
-        hint: 'Skills',
-        options: controller.availableSkills.toList(),
-        tags: controller.skillsList.toList(),
-        onSelectedAdd: (value) => controller.addSkill(value),
+      () => CandidateSkillsPicker(
+        selectedSkills: controller.skillsList.toList(),
+        loadSkills: controller.loadSkillOptions,
+        onAdd: controller.addSkill,
         onRemove: controller.removeSkill,
-        emptyMessage: 'No skill options available from API',
       ),
     );
   }
@@ -711,7 +710,7 @@ class EditCandidateProfileScreen extends StatelessWidget {
         const SizedBox(height: 6),
         TextFormField(
           controller: ctrl,
-          maxLength: FormValidation.fieldLimit(label),
+          maxLength: FormValidation.candidateUrlLimit,
           decoration: InputDecoration(
             prefixIcon: _buildSocialIcon(icon),
             border: const OutlineInputBorder(),
@@ -721,7 +720,7 @@ class EditCandidateProfileScreen extends StatelessWidget {
               vertical: 14,
             ),
           ),
-          validator: (value) => FormValidation.url(value),
+          validator: (value) => FormValidation.candidateSocialUrl(value, label),
           autovalidateMode: AutovalidateMode.onUserInteraction,
           keyboardType: TextInputType.url,
         ),

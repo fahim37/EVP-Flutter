@@ -8,15 +8,43 @@ import 'package:get/get.dart';
 
 import '../controller/elevator_resume_controller.dart';
 
-class SkillsSection extends StatefulWidget {
+class SkillsSection extends StatelessWidget {
   const SkillsSection({super.key, this.loadSkills});
   final Future<List<String>> Function()? loadSkills;
 
   @override
-  State<SkillsSection> createState() => _SkillsSectionState();
+  Widget build(BuildContext context) {
+    final controller = Get.find<ElevatorResumeController>();
+    return Obx(
+      () => CandidateSkillsPicker(
+        loadSkills: loadSkills,
+        selectedSkills: controller.skillsList.toList(),
+        onAdd: controller.addSkill,
+        onRemove: (skill) =>
+            controller.removeSkill(controller.skillsList.indexOf(skill)),
+      ),
+    );
+  }
 }
 
-class _SkillsSectionState extends State<SkillsSection> {
+class CandidateSkillsPicker extends StatefulWidget {
+  const CandidateSkillsPicker({
+    super.key,
+    this.loadSkills,
+    required this.selectedSkills,
+    required this.onAdd,
+    required this.onRemove,
+  });
+  final Future<List<String>> Function()? loadSkills;
+  final List<String> selectedSkills;
+  final ValueChanged<String> onAdd;
+  final ValueChanged<String> onRemove;
+
+  @override
+  State<CandidateSkillsPicker> createState() => _SkillsSectionState();
+}
+
+class _SkillsSectionState extends State<CandidateSkillsPicker> {
   final TextEditingController _skillController = TextEditingController();
   final FocusNode _focusNode = FocusNode();
 
@@ -59,7 +87,21 @@ class _SkillsSectionState extends State<SkillsSection> {
     }
   }
 
-  List<String> _filteredSkills = [];
+  List<String> get _filteredSkills {
+    final query = _skillController.text.trim().toLowerCase();
+    if (query.isEmpty) return [];
+    return _allSkills
+        .where(
+          (skill) =>
+              skill.toLowerCase().contains(query) &&
+              !widget.selectedSkills.any(
+                (selected) => selected.toLowerCase() == skill.toLowerCase(),
+              ),
+        )
+        .take(8)
+        .toList();
+  }
+
   bool _showSuggestions = false;
 
   @override
@@ -83,34 +125,14 @@ class _SkillsSectionState extends State<SkillsSection> {
     super.dispose();
   }
 
-  void _onTextChanged(String value, ElevatorResumeController controller) {
-    final query = value.trim().toLowerCase();
-    if (_allSkills.isNotEmpty) _error = null;
-
-    if (query.isEmpty) {
-      setState(() {
-        _filteredSkills = [];
-        _showSuggestions = false;
-      });
-      return;
-    }
-
-    final selected = controller.skillsList;
-
+  void _onTextChanged(String value) {
     setState(() {
-      _filteredSkills = _allSkills
-          .where(
-            (s) =>
-                s.toLowerCase().contains(query) &&
-                !selected.contains(s), // already selected hole dekhabo na
-          )
-          .take(8)
-          .toList();
-      _showSuggestions = _filteredSkills.isNotEmpty;
+      if (!_loading && _allSkills.isNotEmpty) _error = null;
+      _showSuggestions = value.trim().isNotEmpty;
     });
   }
 
-  void _addSkillFromInput(ElevatorResumeController controller, String value) {
+  void _addSkillFromInput(String value) {
     final text = value.trim();
     if (text.isEmpty) return;
 
@@ -121,11 +143,10 @@ class _SkillsSectionState extends State<SkillsSection> {
       setState(() => _error = 'Please select a skill from the list.');
       return;
     }
-    controller.addSkill(matches.first);
+    widget.onAdd(matches.first);
     _error = null;
     _skillController.clear();
     setState(() {
-      _filteredSkills = [];
       _showSuggestions = false;
     });
   }
@@ -133,133 +154,136 @@ class _SkillsSectionState extends State<SkillsSection> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final controller = Get.find<ElevatorResumeController>();
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // label "Skills*"
-        Text(
-          'Skills*',
-          style: theme.textTheme.bodyMedium?.copyWith(
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-        const SizedBox(height: 6),
-
-        // search & add field
-        TextField(
-          controller: _skillController,
-          focusNode: _focusNode,
-          textInputAction: TextInputAction.done,
-          onChanged: (value) => _onTextChanged(value, controller),
-          onSubmitted: (value) => _addSkillFromInput(controller, value),
-          decoration: InputDecoration(
-            prefixIcon: Icon(Icons.search, color: Colors.grey[500]),
-            hintText:
-                'Search and add skills (e.g., Java, Python, React, JavaScript)',
-            hintStyle: TextStyle(color: Colors.grey[500], fontSize: 14),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: BorderSide(color: Colors.grey.shade300),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: BorderSide(color: Colors.grey.shade300),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: const BorderSide(color: Color(0xFF2563EB)),
-            ),
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 12,
-              vertical: 12,
+    return TextFieldTapRegion(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // label "Skills*"
+          Text(
+            'Skills*',
+            style: theme.textTheme.bodyMedium?.copyWith(
+              fontWeight: FontWeight.w500,
             ),
           ),
-        ),
+          const SizedBox(height: 6),
 
-        const SizedBox(height: 4),
-        if (_loading) const Text('Loading skills...'),
-        if (_error != null)
-          Text(_error!, style: const TextStyle(color: Colors.red)),
-        if (!_loading && _allSkills.isEmpty)
-          TextButton(
-            onPressed: () {
-              setState(() => _loading = true);
-              _loadSkills();
-            },
-            child: const Text('Retry loading skills'),
-          ),
-        if (!_loading &&
-            _error == null &&
-            _skillController.text.trim().isNotEmpty &&
-            _filteredSkills.isEmpty)
-          const Text(
-            'No matching skills. Please select a skill from the list.',
-          ),
-
-        // suggestion list (textfield er niche)
-        if (_showSuggestions && _filteredSkills.isNotEmpty)
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxHeight: 200),
-            child: Material(
-              elevation: 2,
-              borderRadius: BorderRadius.circular(8),
-              child: ListView.builder(
-                shrinkWrap: true,
-                itemCount: _filteredSkills.length,
-                itemBuilder: (context, index) {
-                  final skill = _filteredSkills[index];
-                  return ListTile(
-                    dense: true,
-                    title: Text(skill),
-                    onTap: () {
-                      controller.addSkill(skill);
-                      _skillController.clear();
-                      setState(() {
-                        _filteredSkills = [];
-                        _showSuggestions = false;
-                      });
-                    },
-                  );
-                },
+          // search & add field
+          TextField(
+            controller: _skillController,
+            focusNode: _focusNode,
+            textInputAction: TextInputAction.done,
+            onChanged: _onTextChanged,
+            onSubmitted: _addSkillFromInput,
+            onEditingComplete: () {},
+            onTap: () => setState(() => _showSuggestions = true),
+            decoration: InputDecoration(
+              prefixIcon: Icon(Icons.search, color: Colors.grey[500]),
+              hintText:
+                  'Search and add skills (e.g., Java, Python, React, JavaScript)',
+              hintStyle: TextStyle(color: Colors.grey[500], fontSize: 14),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: BorderSide(color: Colors.grey.shade300),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: BorderSide(color: Colors.grey.shade300),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: const BorderSide(color: Color(0xFF2563EB)),
+              ),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 12,
               ),
             ),
           ),
 
-        const SizedBox(height: 8),
+          const SizedBox(height: 4),
+          if (_loading) const Text('Loading skills...'),
+          if (_error != null)
+            Text(_error!, style: const TextStyle(color: Colors.red)),
+          if (!_loading && _allSkills.isEmpty)
+            TextButton(
+              onPressed: () {
+                setState(() => _loading = true);
+                _loadSkills();
+              },
+              child: const Text('Retry loading skills'),
+            ),
+          if (!_loading &&
+              _error == null &&
+              _skillController.text.trim().isNotEmpty &&
+              _filteredSkills.isEmpty)
+            const Text(
+              'No matching skills. Please select a skill from the list.',
+            ),
 
-        // chips / empty message
-        Obx(() {
-          if (controller.skillsList.isEmpty) {
-            return Text(
-              'No skills selected. Start typing to search and add skills.',
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: Colors.grey[600],
-              ),
-            );
-          }
-
-          return Wrap(
-            spacing: 8,
-            runSpacing: 4,
-            children: List.generate(controller.skillsList.length, (index) {
-              final skill = controller.skillsList[index];
-              return Chip(
-                label: Text(skill),
-                shape: const StadiumBorder(),
-                backgroundColor: const Color(0xFFE5F0FF),
-                labelStyle: const TextStyle(
-                  color: Color(0xFF2563EB),
-                  fontWeight: FontWeight.w500,
+          // suggestion list (textfield er niche)
+          if (_showSuggestions && _filteredSkills.isNotEmpty)
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 200),
+              child: Material(
+                elevation: 2,
+                borderRadius: BorderRadius.circular(8),
+                child: ListView.builder(
+                  shrinkWrap: true,
+                  itemCount: _filteredSkills.length,
+                  itemBuilder: (context, index) {
+                    final skill = _filteredSkills[index];
+                    return ListTile(
+                      dense: true,
+                      title: Text(skill),
+                      onTap: () {
+                        widget.onAdd(skill);
+                        _skillController.clear();
+                        setState(() {
+                          _showSuggestions = false;
+                        });
+                      },
+                    );
+                  },
                 ),
-                deleteIcon: const Icon(Icons.close, size: 16),
-                onDeleted: () => controller.removeSkill(index),
+              ),
+            ),
+
+          const SizedBox(height: 8),
+
+          // chips / empty message
+          Builder(
+            builder: (context) {
+              if (widget.selectedSkills.isEmpty) {
+                return Text(
+                  'No skills selected. Start typing to search and add skills.',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: Colors.grey[600],
+                  ),
+                );
+              }
+
+              return Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                children: List.generate(widget.selectedSkills.length, (index) {
+                  final skill = widget.selectedSkills[index];
+                  return Chip(
+                    label: Text(skill),
+                    shape: const StadiumBorder(),
+                    backgroundColor: const Color(0xFFE5F0FF),
+                    labelStyle: const TextStyle(
+                      color: Color(0xFF2563EB),
+                      fontWeight: FontWeight.w500,
+                    ),
+                    deleteIcon: const Icon(Icons.close, size: 16),
+                    onDeleted: () => widget.onRemove(skill),
+                  );
+                }),
               );
-            }),
-          );
-        }),
-      ],
+            },
+          ),
+        ],
+      ),
     );
   }
 }

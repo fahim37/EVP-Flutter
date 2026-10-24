@@ -376,6 +376,10 @@ void main() {
         getUserProfileUseCase: GetUserProfileUseCase(_Profiles()),
         submitJobApplicationUseCase: SubmitJobApplicationUseCase(applications),
         getJobDetailsUseCase: GetJobDetailsUseCase(repository),
+        loadRequirements: () async => {
+          'profileComplete': true,
+          'pitchReady': true,
+        },
       );
       controller.jobData.value = liveJob();
       controller.agreeToShareCV.value = true;
@@ -405,6 +409,10 @@ void main() {
         getUserProfileUseCase: GetUserProfileUseCase(_Profiles()),
         submitJobApplicationUseCase: SubmitJobApplicationUseCase(applications),
         getJobDetailsUseCase: GetJobDetailsUseCase(repository),
+        loadRequirements: () async => {
+          'profileComplete': true,
+          'pitchReady': true,
+        },
       );
       controller.jobData.value = liveJob();
       controller.agreeToShareCV.value = true;
@@ -438,6 +446,10 @@ void main() {
         getUserProfileUseCase: GetUserProfileUseCase(_Profiles()),
         submitJobApplicationUseCase: SubmitJobApplicationUseCase(applications),
         getJobDetailsUseCase: GetJobDetailsUseCase(repository),
+        loadRequirements: () async => {
+          'profileComplete': true,
+          'pitchReady': true,
+        },
       );
       controller.initializeJob(data);
       await tester.pumpAndSettle();

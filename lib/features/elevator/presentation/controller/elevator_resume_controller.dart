@@ -155,8 +155,6 @@ class ElevatorResumeController extends GetxController {
     'Engineering',
   ];
 
-
-
   /// ================== FORM CONTROLLERS ==================
   final firstNameController = TextEditingController();
   final surnameController = TextEditingController();
@@ -1080,11 +1078,7 @@ class ElevatorResumeController extends GetxController {
               )
               .toList(),
           educationList: educationList
-              .where(
-                (edu) =>
-                    (edu['institution'] ?? '').toString().trim().isNotEmpty ||
-                    (edu['degree'] ?? '').toString().trim().isNotEmpty,
-              )
+              .where((edu) => FormValidation.hasEducationContent(edu))
               .map(
                 (edu) => CandidateEducationInput(
                   university: (edu['institution'] ?? '').toString(),
@@ -1380,6 +1374,7 @@ class ElevatorResumeController extends GetxController {
     country: selectedCountry.value ?? '',
     city: selectedCity.value ?? '',
     aboutUs: aboutMeController.text,
+    socialPlatforms: FormValidation.candidateSocialPlatforms,
     socialUrls: [
       linkedinController.text,
       twitterController.text,

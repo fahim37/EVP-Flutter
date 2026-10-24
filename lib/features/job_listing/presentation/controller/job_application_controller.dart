@@ -27,12 +27,14 @@ class JobApplicationController extends GetxController {
   final GetUserProfileUseCase _getUserProfileUseCase;
   final SubmitJobApplicationUseCase _submitJobApplicationUseCase;
   final GetJobDetailsUseCase _getJobDetailsUseCase;
+  final Future<Map<String, dynamic>?> Function()? loadRequirements;
   final JobApplicationRepository _jobApplicationRepository = Get.find();
 
   JobApplicationController({
     required GetUserProfileUseCase getUserProfileUseCase,
     required SubmitJobApplicationUseCase submitJobApplicationUseCase,
     required GetJobDetailsUseCase getJobDetailsUseCase,
+    this.loadRequirements,
   }) : _getUserProfileUseCase = getUserProfileUseCase,
        _submitJobApplicationUseCase = submitJobApplicationUseCase,
        _getJobDetailsUseCase = getJobDetailsUseCase;
@@ -379,6 +381,17 @@ class JobApplicationController extends GetxController {
     }
   }
 
+  Future<Map<String, dynamic>?> _fetchRequirements() async {
+    final requirementsResult = await ApiClient().get(
+      '${ApiConstants.baseUrl}/applied-jobs/me/requirements',
+      fromJsonT: (json) => json as Map<String, dynamic>,
+    );
+    return requirementsResult.fold<Map<String, dynamic>?>((failure) {
+      Get.snackbar('Unable to check profile', failure.message);
+      return null;
+    }, (success) => success.data);
+  }
+
   Future<void> submitApplication(String jobId, {String? resumeId}) async {
     if (isSubmittingApplication.value) return;
     isSubmittingApplication.value = true;
@@ -412,16 +425,9 @@ class JobApplicationController extends GetxController {
         Get.snackbar('Applications closed', availability.message!);
         return;
       }
-      final requirementsResult = await ApiClient().get(
-        '${ApiConstants.baseUrl}/applied-jobs/me/requirements',
-        fromJsonT: (json) => json as Map<String, dynamic>,
-      );
-      final requirements = requirementsResult.fold<Map<String, dynamic>?>((
-        failure,
-      ) {
-        Get.snackbar('Unable to check profile', failure.message);
-        return null;
-      }, (success) => success.data);
+      final requirements = loadRequirements != null
+          ? await loadRequirements!()
+          : await _fetchRequirements();
       if (requirements == null) return;
       if (requirements['profileComplete'] != true ||
           requirements['pitchReady'] != true) {

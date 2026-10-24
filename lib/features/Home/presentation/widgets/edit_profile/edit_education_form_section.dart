@@ -45,6 +45,8 @@ class EditEducationFormSection extends StatelessWidget {
             const SizedBox(height: 8),
             SearchableDropdown(
               hint: 'Institution Name',
+                allowCustom: true,
+                maxLength: 150,
               items: allUniversities,
               value: edu['institution'],
               onChanged: (val) {

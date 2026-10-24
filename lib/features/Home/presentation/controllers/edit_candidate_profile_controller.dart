@@ -88,8 +88,6 @@ class EditCandidateProfileController extends GetxController {
   String _resumeTitle = '';
   String _zipCode = '';
 
-
-
   @override
   void onInit() {
     super.onInit();
@@ -119,7 +117,6 @@ class EditCandidateProfileController extends GetxController {
     await Future.wait([
       loadCountriesAndCities(),
       _loadLanguageOptions(),
-      _loadSkillOptions(),
       _loadUniversities(),
     ]);
   }
@@ -286,29 +283,22 @@ class EditCandidateProfileController extends GetxController {
     } catch (_) {}
   }
 
-  Future<void> _loadSkillOptions() async {
-    try {
-      final token = await Get.find<AuthStorageService>().getAccessToken();
-      final response = await http.get(
-        Uri.parse('${ApiConstants.baseUrl}/skill'),
-        headers: {'Authorization': 'Bearer $token'},
-      );
-
-      if (response.statusCode != 200) return;
-
-      final decoded = jsonDecode(response.body);
-      final data = decoded['data'] as List<dynamic>? ?? [];
-
-      final options =
-          data
-              .map((item) => (item['name'] ?? '').toString().trim())
-              .where((name) => name.isNotEmpty)
-              .toSet()
-              .toList()
-            ..sort();
-
-      availableSkills.assignAll(options);
-    } catch (_) {}
+  Future<List<String>> loadSkillOptions() async {
+    final response = await http
+        .get(Uri.parse('${ApiConstants.baseUrl}/skill'))
+        .timeout(const Duration(seconds: 15));
+    if (response.statusCode != 200) throw Exception('Could not load skills');
+    final data = jsonDecode(response.body)['data'] as List;
+    final options =
+        data
+            .whereType<Map>()
+            .map((item) => (item['name'] ?? '').toString().trim())
+            .where((name) => name.isNotEmpty)
+            .toSet()
+            .toList()
+          ..sort();
+    availableSkills.assignAll(options);
+    return options;
   }
 
   Future<void> _loadUniversities() async {
@@ -527,7 +517,12 @@ class EditCandidateProfileController extends GetxController {
   }
 
   void addSkill(String skill) {
-    if (skill.isNotEmpty && !skillsList.contains(skill)) {
+    skill = skill.trim();
+    if (skill.length > 100 ||
+        (skillsList.length >= 30 && !skillsList.contains(skill)))
+      return;
+    if (skill.isNotEmpty &&
+        !skillsList.any((item) => item.toLowerCase() == skill.toLowerCase())) {
       skillsList.add(skill);
     }
   }
@@ -568,6 +563,7 @@ class EditCandidateProfileController extends GetxController {
       country: selectedCountry.value ?? '',
       city: selectedCity.value ?? '',
       aboutUs: aboutMeController.text,
+      socialPlatforms: FormValidation.candidateSocialPlatforms,
       socialUrls: [
         linkedinController.text,
         twitterController.text,
@@ -653,22 +649,28 @@ class EditCandidateProfileController extends GetxController {
             ),
           ],
           educationList: [
-            ...educationList.map(
-              (edu) => CandidateEducationInput(
-                id: edu['_id']?.toString(),
-                mutation: edu['_id'] == null
-                    ? WebMutationType.create
-                    : WebMutationType.update,
-                university: (edu['institution'] ?? '').toString(),
-                degree: (edu['degree'] ?? '').toString(),
-                fieldOfStudy: (edu['fieldOfStudy'] ?? '').toString(),
-                country: (edu['country'] ?? '').toString(),
-                city: (edu['city'] ?? '').toString(),
-                startDate: edu['startDate']?.toString(),
-                graduationDate: edu['graduationDate']?.toString(),
-                currentlyStudying: edu['presentlyAttendHere'] == true,
-              ),
-            ),
+            ...educationList
+                .where(
+                  (edu) =>
+                      edu['_id'] != null ||
+                      FormValidation.hasEducationContent(edu),
+                )
+                .map(
+                  (edu) => CandidateEducationInput(
+                    id: edu['_id']?.toString(),
+                    mutation: edu['_id'] == null
+                        ? WebMutationType.create
+                        : WebMutationType.update,
+                    university: (edu['institution'] ?? '').toString(),
+                    degree: (edu['degree'] ?? '').toString(),
+                    fieldOfStudy: (edu['fieldOfStudy'] ?? '').toString(),
+                    country: (edu['country'] ?? '').toString(),
+                    city: (edu['city'] ?? '').toString(),
+                    startDate: edu['startDate']?.toString(),
+                    graduationDate: edu['graduationDate']?.toString(),
+                    currentlyStudying: edu['presentlyAttendHere'] == true,
+                  ),
+                ),
             ...removedEducationIds.map(
               (id) => CandidateEducationInput(
                 id: id,

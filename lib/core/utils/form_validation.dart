@@ -141,6 +141,63 @@ class FormValidation {
     company ? RegExp(r"[A-Za-z0-9&.,' -]") : RegExp(r"[A-Za-z' -]"),
   );
 
+  static const candidateUrlLimit = 160;
+  static const candidateSocialPlatforms = [
+    'LinkedIn',
+    'Twitter',
+    'Facebook',
+    'TikTok',
+    'Instagram',
+    'Upwork',
+    'Fiverr',
+    'Portfolio',
+  ];
+
+  static String? candidateSocialUrl(String? value, String platform) {
+    if (value == null || value.isEmpty) return null;
+    final error = url(value, maxLength: candidateUrlLimit);
+    if (error != null) return error;
+    final uri = Uri.parse(value.trim());
+    if (!['http', 'https'].contains(uri.scheme.toLowerCase()) ||
+        uri.host.isEmpty ||
+        uri.userInfo.isNotEmpty) {
+      return 'Please enter a valid HTTP or HTTPS URL';
+    }
+    const hosts = <String, List<String>>{
+      'linkedin': ['linkedin.com'],
+      'twitter': ['twitter.com', 'x.com'],
+      'x': ['twitter.com', 'x.com'],
+      'facebook': ['facebook.com', 'fb.com'],
+      'tiktok': ['tiktok.com'],
+      'instagram': ['instagram.com'],
+      'upwork': ['upwork.com'],
+      'fiverr': ['fiverr.com'],
+    };
+    final allowed =
+        hosts[platform.trim().toLowerCase().replaceFirst(
+          RegExp(r'\s+url$'),
+          '',
+        )];
+    final host = uri.host.toLowerCase().replaceFirst(RegExp(r'\.$'), '');
+    if (allowed != null &&
+        !allowed.any((domain) => host == domain || host.endsWith('.$domain'))) {
+      return 'Please enter a valid $platform URL';
+    }
+    return null;
+  }
+
+  static bool hasEducationContent(Map<String, dynamic> edu) =>
+      [
+        'institution',
+        'degree',
+        'fieldOfStudy',
+        'country',
+        'city',
+        'startDate',
+        'graduationDate',
+      ].any((key) => (edu[key] ?? '').toString().trim().isNotEmpty) ||
+      edu['presentlyAttendHere'] == true;
+
   static String? url(String? value, {int? maxLength}) {
     if (value == null || value.isEmpty) return null;
     final text = value.trim();
@@ -323,6 +380,7 @@ class FormValidation {
     required String city,
     required String aboutUs,
     required List<String> socialUrls,
+    List<String> socialPlatforms = const [],
     required List<String> skills,
     required List<String> languages,
     required List<String> certifications,
@@ -342,9 +400,16 @@ class FormValidation {
       ),
       text(city, 'City', required: creating, maxLength: creating ? 100 : null),
       about(aboutUs),
-      for (final value in socialUrls)
-        url(value, maxLength: creating ? 2048 : null),
-      if (creating && skills.isEmpty) 'At least one skill is required',
+      for (var i = 0; i < socialUrls.length; i++)
+        candidateSocialUrl(
+          socialUrls[i],
+          i < socialPlatforms.length ? socialPlatforms[i] : 'Website',
+        ),
+      if (skills.isEmpty || skills.every((skill) => skill.trim().isEmpty))
+        'At least one skill is required',
+      countLimit(skills.length, 30, 'skills'),
+      for (final skill in skills)
+        text(skill, 'Each skill', required: true, maxLength: 100),
       if (creating) ...[
         countLimit(skills.length, 30, 'skills'),
         countLimit(
@@ -402,6 +467,15 @@ class FormValidation {
       }
     }
     for (final edu in education) {
+      if (!hasEducationContent(edu) && edu['_id'] == null) continue;
+      errors.add(
+        text(
+          edu['institution']?.toString(),
+          'Institution name',
+          required: true,
+          maxLength: 150,
+        ),
+      );
       if ((edu['institution'] ?? '').toString().isNotEmpty &&
           (edu['startDate'] ?? '').toString().isNotEmpty &&
           edu['presentlyAttendHere'] != true &&

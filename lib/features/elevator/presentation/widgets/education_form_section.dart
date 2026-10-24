@@ -45,6 +45,8 @@ class EducationFormSection extends StatelessWidget {
 
               return SearchableDropdown(
                 hint: 'Institution Name',
+                allowCustom: true,
+                maxLength: 150,
                 items: allUniversities,
                 value: edu['institution'],
                 onChanged: (val) =>

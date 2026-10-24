@@ -240,7 +240,7 @@ void main() {
       }
     });
 
-    test('job URLs cap at 200 and candidate create URLs at 2048', () {
+    test('generic URL helpers accept their caller-specified limits', () {
       const base = 'https://example.com/';
       for (final max in [200, 2048]) {
         final value = base + 'a' * (max - base.length);
