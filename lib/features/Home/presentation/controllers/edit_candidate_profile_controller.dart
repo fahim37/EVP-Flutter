@@ -519,8 +519,9 @@ class EditCandidateProfileController extends GetxController {
   void addSkill(String skill) {
     skill = skill.trim();
     if (skill.length > 100 ||
-        (skillsList.length >= 30 && !skillsList.contains(skill)))
+        (skillsList.length >= 30 && !skillsList.contains(skill))) {
       return;
+    }
     if (skill.isNotEmpty &&
         !skillsList.any((item) => item.toLowerCase() == skill.toLowerCase())) {
       skillsList.add(skill);
