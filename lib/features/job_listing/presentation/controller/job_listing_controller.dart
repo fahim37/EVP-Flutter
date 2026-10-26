@@ -1,9 +1,11 @@
+import 'package:flutter/widgets.dart';
+import '../../../../core/services/job_catalog_updates.dart';
 import 'package:get/get.dart';
 import 'package:giveandtake/features/job_listing/domain/usecases/get_jobs_usecase.dart';
 import 'package:giveandtake/features/job_listing/presentation/screens/job_details_screen.dart';
 import 'package:giveandtake/core/network/services/auth_storage_service.dart';
 
-class JobListingController extends GetxController {
+class JobListingController extends GetxController with WidgetsBindingObserver {
   final GetJobsUseCase _getJobsUseCase;
 
   JobListingController({required GetJobsUseCase getJobsUseCase})
@@ -20,10 +22,20 @@ class JobListingController extends GetxController {
   final RxString errorMessage = ''.obs;
   final role = RxnString();
   bool get isCandidate => role.value?.trim().toLowerCase() == 'candidate';
+  bool get canApply =>
+      !['recruiter', 'company'].contains(role.value?.trim().toLowerCase());
+
+  Worker? _jobsWorker;
+  int _jobsRequest = 0;
 
   @override
   void onInit() {
     super.onInit();
+    WidgetsBinding.instance.addObserver(this);
+    _jobsWorker = ever(
+      JobCatalogUpdates.revision,
+      (_) => fetchJobs(showLoading: false),
+    );
     _loadRole();
     fetchJobs();
   }
@@ -34,19 +46,21 @@ class JobListingController extends GetxController {
         .toLowerCase();
   }
 
-  void fetchJobs() async {
-    isLoading.value = true;
+  Future<void> fetchJobs({bool showLoading = true}) async {
+    final request = ++_jobsRequest;
+    isLoading.value = showLoading && jobs.isEmpty;
     errorMessage.value = '';
 
     final result = await _getJobsUseCase(limit: 100);
 
+    if (isClosed || request != _jobsRequest) return;
     result.fold(
       (failure) {
-        errorMessage.value = failure.message;
+        errorMessage.value = jobs.isEmpty ? failure.message : '';
         isLoading.value = false;
         Get.snackbar(
           'Error',
-          errorMessage.value,
+          failure.message,
           snackPosition: SnackPosition.BOTTOM,
         );
       },
@@ -58,10 +72,23 @@ class JobListingController extends GetxController {
           return map;
         }).toList();
         jobs.assignAll(jobMaps);
-        filteredJobs.assignAll(jobMaps);
+        applyFilters();
         isLoading.value = false;
       },
     );
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) fetchJobs(showLoading: false);
+  }
+
+  @override
+  void onClose() {
+    _jobsRequest++;
+    _jobsWorker?.dispose();
+    WidgetsBinding.instance.removeObserver(this);
+    super.onClose();
   }
 
   void toggleFilter(String filter) {
@@ -129,7 +156,9 @@ class JobListingController extends GetxController {
 
   void onJobTap(Map<String, dynamic> job) {
     // Navigate to job details screen
-    Get.to(() => JobDetailsScreen(jobData: job));
+    Get.to(
+      () => JobDetailsScreen(jobData: job),
+    )?.then((_) => fetchJobs(showLoading: false));
   }
 
   void onEasyApply(Map<String, dynamic> job) {

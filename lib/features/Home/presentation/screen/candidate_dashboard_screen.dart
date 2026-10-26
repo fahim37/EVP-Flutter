@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/utils/candidate_display.dart';
 import 'package:giveandtake/core/common/widgets/profile_education_entry.dart';
 import 'package:giveandtake/core/services/qualification_catalog_service.dart';
 import 'dart:async';
@@ -243,6 +244,17 @@ class _CandidateDashboardScreenState extends State<CandidateDashboardScreen>
                     ),
                   ),
 
+                  if (candidateHeadline(resume?.title) != null)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 4,
+                      ),
+                      child: Text(
+                        candidateHeadline(resume?.title)!,
+                        style: const TextStyle(color: Colors.grey),
+                      ),
+                    ),
                   const SizedBox(height: 16),
 
                   // ==================== SOCIAL MEDIA SECTION ====================

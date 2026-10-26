@@ -1,3 +1,4 @@
+import 'package:giveandtake/features/job_listing/presentation/controllers/job_details_controller.dart';
 import 'package:giveandtake/core/utils/form_validation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -28,6 +29,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen>
   late final TabController _tabController;
   late final TextEditingController _searchField;
   bool _isCandidate = false;
+  bool _canApply = true;
 
   static const Color _accent = Color(0xFF2B7FD0);
 
@@ -44,7 +46,13 @@ class _SearchResultsScreenState extends State<SearchResultsScreen>
   Future<void> _loadRole() async {
     final role = await Get.find<AuthStorageService>().getUserRole();
     if (!mounted) return;
-    setState(() => _isCandidate = role?.trim().toLowerCase() == 'candidate');
+    setState(() {
+      _isCandidate = role?.trim().toLowerCase() == 'candidate';
+      _canApply = ![
+        'company',
+        'recruiter',
+      ].contains(role?.trim().toLowerCase());
+    });
   }
 
   @override
@@ -301,8 +309,11 @@ class _SearchResultsScreenState extends State<SearchResultsScreen>
         ],
       ),
       subtitle: Text(
-        user.address.isNotEmpty ? user.address : 'N/A',
-        maxLines: 1,
+        [
+          if (user.position?.isNotEmpty == true) user.position!,
+          user.address.isNotEmpty ? user.address : 'N/A',
+        ].join('\n'),
+        maxLines: 3,
         overflow: TextOverflow.ellipsis,
       ),
     );
@@ -366,6 +377,8 @@ class _SearchResultsScreenState extends State<SearchResultsScreen>
               key: ValueKey(job.id),
               jobId: job.id,
               showJobFit: _isCandidate,
+              canApply: _canApply,
+              availabilityData: job.toJson(),
               isApplied: appliedJobStatus.isApplied(job.id),
               isApplyStatusLoading: appliedJobStatus.isLoading.value,
               title: job.title,
@@ -374,9 +387,22 @@ class _SearchResultsScreenState extends State<SearchResultsScreen>
               duration: job.employementType,
               salary: job.salaryRange,
               timePosted: job.timePostedFormatted,
+              applicantCount: job.toDisplayMap()['applicantCount'] as int?,
+              description: job.description,
+              locationType: job.locationType,
+              datePosted: job.cardDate,
               logoUrl: job.companyId?.clogo,
-              onTap: () =>
-                  Get.to(() => JobDetailsScreen(jobData: job.toDisplayMap())),
+              onEasyApply: appliedJobStatus.isApplied(job.id)
+                  ? null
+                  : () {
+                      final details = Get.isRegistered<JobDetailsController>()
+                          ? Get.find<JobDetailsController>()
+                          : Get.put(JobDetailsController());
+                      details.checkResumeAndApply(job.toDisplayMap());
+                    },
+              onTap: () => Get.to(
+                () => JobDetailsScreen(jobData: job.toDisplayMap()),
+              )?.then((_) => controller.refreshVisibleJobs()),
             );
           },
         ),

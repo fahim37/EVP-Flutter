@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import '../../../../core/services/job_catalog_updates.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/constants/api_constants.dart';
 import '../../../Home/presentation/screen/candidate_dashboard_screen.dart';
@@ -612,6 +613,7 @@ class JobApplicationController extends GetxController {
           if (Get.isRegistered<AppliedJobStatusController>()) {
             Get.find<AppliedJobStatusController>().markApplied(jobId);
           }
+          JobCatalogUpdates.applicationSaved();
 
           Get.snackbar(
             'Success',

@@ -1,15 +1,19 @@
+import '../../../../core/services/job_catalog_updates.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import '../../../../core/network/services/auth_storage_service.dart';
 import '../../data/models/job_model.dart';
 import '../../domain/usecases/get_jobs_usecase.dart';
 
-class AllJobsController extends GetxController {
+class AllJobsController extends GetxController with WidgetsBindingObserver {
   final GetJobsUseCase _getJobsUseCase;
   final AuthStorageService _authStorageService;
 
-  AllJobsController(this._getJobsUseCase, {AuthStorageService? authStorageService})
-    : _authStorageService = authStorageService ?? Get.find<AuthStorageService>();
+  AllJobsController(
+    this._getJobsUseCase, {
+    AuthStorageService? authStorageService,
+  }) : _authStorageService =
+           authStorageService ?? Get.find<AuthStorageService>();
 
   // State
   var isLoading = false.obs;
@@ -37,10 +41,15 @@ class AllJobsController extends GetxController {
   Worker? _debounceWorker;
   Worker? _sessionWorker;
   int _roleRequest = 0;
+  int _jobsRequest = 0;
+  bool _refreshingVisible = false;
+  Worker? _jobsWorker;
 
   @override
   void onInit() {
     super.onInit();
+    WidgetsBinding.instance.addObserver(this);
+    _jobsWorker = ever(JobCatalogUpdates.revision, (_) => refreshVisibleJobs());
     _sessionWorker = ever(
       _authStorageService.sessionRevision,
       (_) => refreshRole(),
@@ -74,15 +83,18 @@ class AllJobsController extends GetxController {
     _debounceWorker?.dispose();
     _sessionWorker?.dispose();
     _roleRequest++;
+    _jobsRequest++;
+    _jobsWorker?.dispose();
+    WidgetsBinding.instance.removeObserver(this);
     searchController.dispose();
     super.onClose();
   }
 
   Future<void> fetchJobs({bool isRefresh = false}) async {
+    final request = ++_jobsRequest;
     if (isRefresh) await refreshRole();
     if (isRefresh) {
       currentPage.value = 1;
-      jobList.clear();
       totalPages.value = 1;
     }
 
@@ -99,6 +111,7 @@ class AllJobsController extends GetxController {
       search: query.isEmpty ? null : query,
     );
 
+    if (isClosed || request != _jobsRequest) return;
     result.fold(
       (failure) {
         print("DEBUG: AllJobsController fetchJobs failed: ${failure.message}");
@@ -128,6 +141,49 @@ class AllJobsController extends GetxController {
 
     isLoading.value = false;
     isMoreLoading.value = false;
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) refreshVisibleJobs();
+  }
+
+  Future<void> refreshVisibleJobs() async {
+    if (isClosed ||
+        _refreshingVisible ||
+        isLoading.value ||
+        isMoreLoading.value) {
+      return;
+    }
+    if (jobList.isEmpty) return fetchJobs(isRefresh: true);
+    _refreshingVisible = true;
+    final request = ++_jobsRequest;
+    final query = searchText.value.trim();
+    final lastPage = currentPage.value;
+    final refreshed = <JobModel>[];
+    try {
+      for (var page = 1; page <= lastPage; page++) {
+        final result = await _getJobsUseCase(
+          page: page,
+          limit: itemsPerPage,
+          search: query.isEmpty ? null : query,
+        );
+        var failed = false;
+        result.fold(
+          (_) => failed = true,
+          (reply) => refreshed.addAll(reply.data.jobs),
+        );
+        if (failed ||
+            isClosed ||
+            request != _jobsRequest ||
+            query != searchText.value.trim()) {
+          return;
+        }
+      }
+      jobList.assignAll(refreshed);
+    } finally {
+      _refreshingVisible = false;
+    }
   }
 
   void loadMore() {

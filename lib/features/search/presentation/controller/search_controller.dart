@@ -1,3 +1,5 @@
+import 'package:flutter/widgets.dart';
+import '../../../../core/services/job_catalog_updates.dart';
 import 'package:dio/dio.dart';
 import 'package:get/get.dart';
 
@@ -14,7 +16,8 @@ import '../../domain/repo/search_repository.dart';
 /// rest for the results screen. Jobs: GET /jobs?title=&page=&limit= is
 /// server-paginated (infinite scroll), loaded only while the results screen is
 /// open to avoid extra calls during drawer typing.
-class GlobalSearchController extends GetxController {
+class GlobalSearchController extends GetxController
+    with WidgetsBindingObserver {
   final SearchRepository _repo;
 
   GlobalSearchController(this._repo);
@@ -38,7 +41,8 @@ class GlobalSearchController extends GetxController {
   final peopleHasMore = false.obs;
 
   // People filters (client-side)
-  final selectedRole = 'All Roles'.obs; // All Roles / candidate / recruiter / company
+  final selectedRole =
+      'All Roles'.obs; // All Roles / candidate / recruiter / company
   final isImmediate = false.obs;
 
   CancelToken? _peopleCancelToken;
@@ -63,6 +67,10 @@ class GlobalSearchController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    WidgetsBinding.instance.addObserver(this);
+    _jobsWorker = ever(JobCatalogUpdates.revision, (_) {
+      if (resultsScreenActive) refreshVisibleJobs();
+    });
     _debounceWorker = debounce<String>(
       query,
       (q) => _runSearch(q.trim()),
@@ -84,6 +92,9 @@ class GlobalSearchController extends GetxController {
       jobsHasMore.value = false;
       peopleError.value = '';
       jobsError.value = '';
+      _jobsRequest++;
+      isJobsLoading.value = false;
+      isJobsMoreLoading.value = false;
       return;
     }
     fetchPeople(q);
@@ -103,33 +114,32 @@ class GlobalSearchController extends GetxController {
     // A newer keystroke cancelled this request — it now owns the loading flag.
     if (token.isCancelled) return;
 
-    result.fold(
-      (failure) => peopleError.value = failure.message,
-      (success) {
-        final filtered = success.data.where((u) {
-          final r = u.role.toLowerCase();
-          return r != 'admin' && r != 'super-admin' && r != 'superadmin';
-        }).toList();
+    result.fold((failure) => peopleError.value = failure.message, (success) {
+      final filtered = success.data.where((u) {
+        final r = u.role.toLowerCase();
+        return r != 'admin' && r != 'super-admin' && r != 'superadmin';
+      }).toList();
 
-        // Immediately-available candidates first (stable).
-        filtered.sort((a, b) {
-          final ai = (a.immediatelyAvailable == true &&
-                  a.role.toLowerCase() == 'candidate')
-              ? 0
-              : 1;
-          final bi = (b.immediatelyAvailable == true &&
-                  b.role.toLowerCase() == 'candidate')
-              ? 0
-              : 1;
-          return ai.compareTo(bi);
-        });
+      // Immediately-available candidates first (stable).
+      filtered.sort((a, b) {
+        final ai =
+            (a.immediatelyAvailable == true &&
+                a.role.toLowerCase() == 'candidate')
+            ? 0
+            : 1;
+        final bi =
+            (b.immediatelyAvailable == true &&
+                b.role.toLowerCase() == 'candidate')
+            ? 0
+            : 1;
+        return ai.compareTo(bi);
+      });
 
-        peopleAll.assignAll(filtered);
-        suggestions.assignAll(filtered.take(8).toList());
-        _peoplePage = 1;
-        _applyPeopleFiltersAndPage();
-      },
-    );
+      peopleAll.assignAll(filtered);
+      suggestions.assignAll(filtered.take(8).toList());
+      _peoplePage = 1;
+      _applyPeopleFiltersAndPage();
+    });
     isPeopleLoading.value = false;
   }
 
@@ -188,11 +198,18 @@ class GlobalSearchController extends GetxController {
 
   void onResultsScreenClose() => resultsScreenActive = false;
 
+  Worker? _jobsWorker;
+  int _jobsRequest = 0;
+  bool _refreshingVisible = false;
+
   Future<void> fetchJobs({bool isRefresh = false}) async {
+    final request = ++_jobsRequest;
     final q = query.value.trim();
     if (q.isEmpty) {
       jobs.clear();
       jobsHasMore.value = false;
+      isJobsLoading.value = false;
+      isJobsMoreLoading.value = false;
       return;
     }
     if (isRefresh) {
@@ -208,26 +225,65 @@ class GlobalSearchController extends GetxController {
 
     final result = await _repo.searchJobs(title: q, page: _jobsPage, limit: 10);
 
-    result.fold(
-      (failure) => jobsError.value = failure.message,
-      (success) {
-        final data = success.data;
-        if (data.meta != null) {
-          _jobsPage = data.meta!.currentPage;
-          _jobsTotalPages = data.meta!.totalPages;
-          jobsTotalItems.value = data.meta!.totalItems;
-        }
-        if (_jobsPage == 1) {
-          jobs.assignAll(data.jobs);
-        } else {
-          jobs.addAll(data.jobs);
-        }
-        jobsHasMore.value = _jobsPage < _jobsTotalPages;
-      },
-    );
+    if (isClosed || request != _jobsRequest || q != query.value.trim()) return;
+    result.fold((failure) => jobsError.value = failure.message, (success) {
+      final data = success.data;
+      if (data.meta != null) {
+        _jobsPage = data.meta!.currentPage;
+        _jobsTotalPages = data.meta!.totalPages;
+        jobsTotalItems.value = data.meta!.totalItems;
+      }
+      if (_jobsPage == 1) {
+        jobs.assignAll(data.jobs);
+      } else {
+        jobs.addAll(data.jobs);
+      }
+      jobsHasMore.value = _jobsPage < _jobsTotalPages;
+    });
 
     isJobsLoading.value = false;
     isJobsMoreLoading.value = false;
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && resultsScreenActive) {
+      refreshVisibleJobs();
+    }
+  }
+
+  Future<void> refreshVisibleJobs() async {
+    if (isClosed ||
+        _refreshingVisible ||
+        isJobsLoading.value ||
+        isJobsMoreLoading.value) {
+      return;
+    }
+    final q = query.value.trim();
+    if (q.isEmpty) return;
+    if (jobs.isEmpty) return fetchJobs(isRefresh: true);
+    _refreshingVisible = true;
+    final request = ++_jobsRequest;
+    final refreshed = <JobModel>[];
+    try {
+      for (var page = 1; page <= _jobsPage; page++) {
+        final result = await _repo.searchJobs(title: q, page: page, limit: 10);
+        var failed = false;
+        result.fold(
+          (_) => failed = true,
+          (reply) => refreshed.addAll(reply.data.jobs),
+        );
+        if (failed ||
+            isClosed ||
+            request != _jobsRequest ||
+            q != query.value.trim()) {
+          return;
+        }
+      }
+      jobs.assignAll(refreshed);
+    } finally {
+      _refreshingVisible = false;
+    }
   }
 
   void loadMoreJobs() {
@@ -241,6 +297,9 @@ class GlobalSearchController extends GetxController {
   void onClose() {
     _debounceWorker?.dispose();
     _peopleCancelToken?.cancel();
+    _jobsRequest++;
+    _jobsWorker?.dispose();
+    WidgetsBinding.instance.removeObserver(this);
     super.onClose();
   }
 }

@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/utils/candidate_display.dart';
 import 'package:giveandtake/core/common/widgets/profile_education_entry.dart';
 import 'package:giveandtake/core/services/qualification_catalog_service.dart';
 
@@ -166,6 +167,11 @@ class _PublicViewCandidateScreenState extends State<PublicViewCandidateScreen> {
                           fontWeight: FontWeight.bold,
                         ),
                       ),
+                      if (candidateHeadline(resume.title) != null)
+                        Text(
+                          candidateHeadline(resume.title)!,
+                          style: const TextStyle(color: Colors.grey),
+                        ),
                       const SizedBox(height: 6),
                       Row(
                         children: [

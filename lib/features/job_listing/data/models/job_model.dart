@@ -1,3 +1,4 @@
+import '../../../../core/utils/job_card_display.dart' as display;
 import 'company_model.dart';
 import 'recruiter_model.dart';
 
@@ -8,6 +9,11 @@ class JobModel {
   final RecruiterModel? recruiterId;
   final String title;
   final String description;
+  final String? locationType;
+  final int? applicantCount;
+  final int? counter;
+  final DateTime? cardDate;
+  final Map<String, String?>? sourceDates;
   final String salaryRange;
   final String location;
   final String shift;
@@ -43,6 +49,11 @@ class JobModel {
     this.recruiterId,
     required this.title,
     required this.description,
+    this.locationType,
+    this.applicantCount,
+    this.counter,
+    this.cardDate,
+    this.sourceDates,
     required this.salaryRange,
     required this.location,
     required this.shift,
@@ -86,6 +97,18 @@ class JobModel {
           : null,
       title: json['title'] ?? '',
       description: json['description'] ?? '',
+      locationType: json['location_Type'] as String?,
+      applicantCount: display.applicantCount([json['applicantCount']]),
+      counter: display.applicantCount([json['counter']]),
+      cardDate: display.jobCardDateValue([
+        json['updatedAt'],
+        json['publishDate'],
+        json['createdAt'],
+      ]),
+      sourceDates: {
+        for (final field in ['updatedAt', 'publishDate', 'createdAt'])
+          field: display.jobCardDateValue([json[field]])?.toIso8601String(),
+      },
       salaryRange: json['salaryRange'] ?? '',
       location: json['location'] ?? '',
       shift: json['shift'] ?? '',
@@ -130,7 +153,7 @@ class JobModel {
           : null,
       employementType: json['employement_Type'] ?? '',
       createdAt: json['createdAt'] != null
-          ? DateTime.parse(json['createdAt'])
+          ? DateTime.tryParse(json['createdAt'].toString()) ?? DateTime.now()
           : DateTime.now(),
       updatedAt:
           DateTime.tryParse((json['updatedAt'] ?? '').toString()) ??
@@ -148,6 +171,9 @@ class JobModel {
       'recruiterId': recruiterId?.toJson(),
       'title': title,
       'description': description,
+      'location_Type': locationType,
+      if (applicantCount != null) 'applicantCount': applicantCount,
+      if (counter != null) 'counter': counter,
       'salaryRange': salaryRange,
       'location': location,
       'shift': shift,
@@ -173,10 +199,16 @@ class JobModel {
       'customQuestion': customQuestion.map((e) => e.toJson()).toList(),
       'jobApprove': jobApprove,
       'adminApprove': adminApprove,
-      'publishDate': publishDate?.toIso8601String(),
+      'publishDate': sourceDates == null
+          ? publishDate?.toIso8601String()
+          : sourceDates!['publishDate'],
       'employement_Type': employementType,
-      'createdAt': createdAt.toIso8601String(),
-      'updatedAt': updatedAt.toIso8601String(),
+      'createdAt': sourceDates == null
+          ? createdAt.toIso8601String()
+          : sourceDates!['createdAt'],
+      'updatedAt': sourceDates == null
+          ? updatedAt.toIso8601String()
+          : sourceDates!['updatedAt'],
     };
   }
 
@@ -197,11 +229,14 @@ class JobModel {
       'postedBySlug': companyId?.slug ?? recruiterId?.slug ?? '',
       'postedByType': companyId != null ? 'company' : 'recruiter',
       'location': location,
-      'duration': employementType.replaceAll('-', ' ').toUpperCase(),
+      'duration': employementType,
       'salary': salaryRange,
       'timePosted': _calculateTimePosted(),
       'type': employementType,
-      'datePosted': updatedAt,
+      'datePosted': cardDate,
+      'description': description,
+      'locationType': locationType,
+      'applicantCount': display.applicantCount([applicantCount, counter]),
       'logoUrl': logoUrl,
       'raw': toJson(),
     };
@@ -209,22 +244,7 @@ class JobModel {
 
   String get timePostedFormatted => _calculateTimePosted();
 
-  String _calculateTimePosted() {
-    // Website job cards display updatedAt, including renewed/reapproved jobs.
-    final date = updatedAt;
-    final now = DateTime.now();
-    final difference = now.difference(date);
-
-    if (difference.inDays > 0) {
-      return '${difference.inDays} day${difference.inDays > 1 ? 's' : ''} ago';
-    } else if (difference.inHours > 0) {
-      return '${difference.inHours} hour${difference.inHours > 1 ? 's' : ''} ago';
-    } else if (difference.inMinutes > 0) {
-      return '${difference.inMinutes} minute${difference.inMinutes > 1 ? 's' : ''} ago';
-    } else {
-      return 'Just now';
-    }
-  }
+  String _calculateTimePosted() => display.jobCardDate(cardDate);
 }
 
 class ApplicationRequirementModel {

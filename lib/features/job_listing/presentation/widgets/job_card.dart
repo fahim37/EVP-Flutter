@@ -1,3 +1,5 @@
+import '../../../../core/utils/job_card_display.dart';
+import 'job_description_preview.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
@@ -13,6 +15,10 @@ class JobCard extends StatelessWidget {
   final String duration;
   final String salary;
   final String timePosted;
+  final int? applicantCount;
+  final String? description;
+  final String? locationType;
+  final DateTime? datePosted;
   final String? logoUrl;
   final VoidCallback? onTap;
   final VoidCallback? onEasyApply;
@@ -34,6 +40,10 @@ class JobCard extends StatelessWidget {
     required this.duration,
     required this.salary,
     required this.timePosted,
+    this.applicantCount,
+    this.description,
+    this.locationType,
+    this.datePosted,
     this.logoUrl,
     this.onTap,
     this.onEasyApply,
@@ -63,7 +73,7 @@ class JobCard extends StatelessWidget {
         border: Border.all(color: Colors.grey.shade200),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -72,145 +82,10 @@ class JobCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header: Logo, Title, Apply
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: logoUrl != null && logoUrl!.isNotEmpty
-                    ? Image.network(
-                        logoUrl!,
-                        width: 40,
-                        height: 40,
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) =>
-                            const Icon(
-                              Icons.business,
-                              size: 40,
-                              color: Colors.grey,
-                            ),
-                      )
-                    : const Icon(Icons.business, size: 40, color: Colors.grey),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.black87,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    GestureDetector(
-                      onTap: onCompanyTap,
-                      child: Text(
-                        company,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          color: AppColors.primaryBlue,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  if (canApply) ...[
-                    OutlinedButton(
-                      onPressed:
-                          isApplied ||
-                              isApplyStatusLoading ||
-                              !availability.canApply
-                          ? null
-                          : onEasyApply,
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: isApplied
-                            ? Colors.green
-                            : Colors.black,
-                        disabledForegroundColor: isApplied
-                            ? Colors.green.shade700
-                            : Colors.black54,
-                        backgroundColor: isApplied
-                            ? Colors.green.shade50
-                            : Colors.transparent,
-                        side: BorderSide(
-                          color: isApplied ? Colors.green : Colors.grey,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 0,
-                        ),
-                        minimumSize: const Size(0, 32),
-                      ),
-                      child: Text(
-                        isApplied
-                            ? "Applied"
-                            : !availability.canApply
-                            ? availability.closedButtonLabel
-                            : isApplyStatusLoading
-                            ? "Checking..."
-                            : "Apply",
-                        style: const TextStyle(fontSize: 12),
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                  ],
-                  GestureDetector(
-                    onTap: onTap,
-                    child: const Text(
-                      "View details",
-                      style: TextStyle(
-                        color: AppColors.primaryBlue,
-                        fontSize: 12,
-                        decoration: TextDecoration.underline,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-
+          _header(context, availability),
           const SizedBox(height: 16),
 
-          // Description
-          Text(
-            "We are looking for a knowledgeable and patient $title to join our academic team.", // Dynamic description
-            style: const TextStyle(
-              fontSize: 13,
-              color: Colors.black87,
-              height: 1.4,
-            ),
-            maxLines: 3,
-            overflow: TextOverflow.ellipsis,
-          ),
-          GestureDetector(
-            onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.only(top: 4.0),
-              child: const Text(
-                "See more",
-                style: TextStyle(
-                  color: AppColors.primaryBlue,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                  decoration: TextDecoration.underline,
-                ),
-              ),
-            ),
-          ),
+          JobDescriptionPreview(description: description),
 
           const SizedBox(height: 16),
 
@@ -226,9 +101,13 @@ class JobCard extends StatelessWidget {
             children: [
               _buildChip(Icons.location_on_outlined, location),
               _buildChip(null, salary),
-              _buildChip(null, "Remote"), // Mock data for now
-              _buildChip(null, duration), // Full-Time
-              _buildChip(Icons.people_outline, "0 applicants"), // Mock
+              _buildChip(null, locationTypeLabel(locationType)),
+              _buildChip(null, employmentTypeLabel(duration)),
+              if (applicantCount != null)
+                _buildChip(
+                  Icons.people_outline,
+                  applicantLabel(applicantCount)!,
+                ),
             ],
           ),
 
@@ -236,7 +115,14 @@ class JobCard extends StatelessWidget {
 
           // Footer Date
           Text(
-            timePosted.contains("ago") ? timePosted : "Posted on $timePosted",
+            jobCardDate(
+              datePosted ??
+                  jobCardDateValue([
+                    availabilityData?["updatedAt"],
+                    availabilityData?["publishDate"],
+                    availabilityData?["createdAt"],
+                  ]),
+            ),
             style: const TextStyle(
               color: Colors.green,
               fontWeight: FontWeight.bold,
@@ -245,6 +131,140 @@ class JobCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _header(BuildContext context, JobAvailability availability) {
+    final image = ClipRRect(
+      borderRadius: BorderRadius.circular(8),
+      child: logoUrl != null && logoUrl!.isNotEmpty
+          ? Image.network(
+              logoUrl!,
+              width: 40,
+              height: 40,
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) =>
+                  const Icon(Icons.business, size: 40, color: Colors.grey),
+            )
+          : const Icon(Icons.business, size: 40, color: Colors.grey),
+    );
+    final info = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+            color: Colors.black87,
+          ),
+        ),
+        const SizedBox(height: 4),
+        GestureDetector(
+          onTap: onCompanyTap,
+          child: Text(
+            company,
+            style: const TextStyle(
+              fontSize: 14,
+              color: AppColors.primaryBlue,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ),
+      ],
+    );
+    final actions = <Widget>[
+      if (canApply)
+        OutlinedButton(
+          onPressed: isApplied || isApplyStatusLoading || !availability.canApply
+              ? null
+              : onEasyApply,
+          style: OutlinedButton.styleFrom(
+            foregroundColor: isApplied ? Colors.green : Colors.black,
+            disabledForegroundColor: isApplied
+                ? Colors.green.shade700
+                : Colors.black54,
+            backgroundColor: isApplied
+                ? Colors.green.shade50
+                : Colors.transparent,
+            side: BorderSide(color: isApplied ? Colors.green : Colors.grey),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            minimumSize: const Size(0, 32),
+          ),
+          child: Text(
+            isApplied
+                ? 'Applied'
+                : !availability.canApply
+                ? availability.closedButtonLabel
+                : isApplyStatusLoading
+                ? 'Checking...'
+                : 'Apply',
+            style: const TextStyle(fontSize: 12),
+          ),
+        ),
+      GestureDetector(
+        onTap: onTap,
+        child: const Text(
+          'View details',
+          style: TextStyle(
+            color: AppColors.primaryBlue,
+            fontSize: 12,
+            decoration: TextDecoration.underline,
+          ),
+        ),
+      ),
+    ];
+    return LayoutBuilder(
+      builder: (context, constraints) {
+      if (constraints.maxWidth < 320 ||
+          (constraints.maxWidth < 480 && MediaQuery.textScalerOf(context).scale(1) > 1.2)) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  image,
+                  const SizedBox(width: 12),
+                  Expanded(child: info),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Align(
+                alignment: Alignment.centerRight,
+                child: Wrap(
+                  spacing: 12,
+                  runSpacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: actions,
+                ),
+              ),
+            ],
+          );
+        }
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            image,
+            const SizedBox(width: 12),
+            Expanded(child: info),
+            const SizedBox(width: 8),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                for (final action in actions)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 4),
+                    child: action,
+                  ),
+              ],
+            ),
+          ],
+        );
+      },
     );
   }
 
@@ -262,9 +282,11 @@ class JobCard extends StatelessWidget {
             Icon(icon, size: 14, color: Colors.black54),
             const SizedBox(width: 4),
           ],
-          Text(
-            label,
-            style: const TextStyle(fontSize: 12, color: Colors.black87),
+          Flexible(
+            child: Text(
+              label,
+              style: const TextStyle(fontSize: 12, color: Colors.black87),
+            ),
           ),
         ],
       ),

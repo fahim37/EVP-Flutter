@@ -56,7 +56,7 @@ class EditBasicProfileController extends GetxController {
   final Rx<String?> networkPhotoUrl = Rx<String?>(null); // For existing URL
   final Rx<String?> bannerPath = Rx<String?>(null);
   final Rx<String?> networkBannerUrl = Rx<String?>(null);
-  
+
   final MediaCropService _mediaCropService = Get.find<MediaCropService>();
 
   String _resumeId = '';
@@ -66,7 +66,7 @@ class EditBasicProfileController extends GetxController {
     super.onInit();
     _loadCountriesAndCities();
     _loadFreshResumeData(); // Fetch fresh data instead of relying on stale arguments
-    
+
     // Listen to text controller changes
     firstNameController.addListener(() {
       firstNameValue.value = firstNameController.text;
@@ -91,7 +91,7 @@ class EditBasicProfileController extends GetxController {
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
         final List<dynamic> countryList = data['data'] ?? [];
-        
+
         final loaded = <String>[];
         countryCityMap.clear();
 
@@ -120,12 +120,14 @@ class EditBasicProfileController extends GetxController {
     try {
       // Wait a bit for countries to load
       await Future.delayed(const Duration(milliseconds: 500));
-      
+
       // Try to get fresh data from dashboard controller first
       try {
         final dashboardController = Get.find<CandidateDashboardController>();
         if (dashboardController.resumeData.value != null) {
-          print('📝 [EditBasicProfile] Using fresh data from dashboard controller');
+          print(
+            '📝 [EditBasicProfile] Using fresh data from dashboard controller',
+          );
           populateData(dashboardController.resumeData.value!.resume);
           return;
         }
@@ -198,7 +200,9 @@ class EditBasicProfileController extends GetxController {
         bannerUrl = data.banner?.toString();
       }
 
-      print('📝 [EditBasicProfile] Populating - Name: $firstName $lastName, Email: $email, Country: $country');
+      print(
+        '📝 [EditBasicProfile] Populating - Name: $firstName $lastName, Email: $email, Country: $country',
+      );
 
       _resumeId = id;
       firstNameController.text = firstName;
@@ -212,14 +216,14 @@ class EditBasicProfileController extends GetxController {
       bannerPath.value = null;
       _hasSavedPhoto = photoUrl?.isNotEmpty == true;
       _hasSavedBanner = bannerUrl?.isNotEmpty == true;
-      
+
       // Trigger reactive values
       firstNameValue.value = firstName;
       lastNameValue.value = lastName;
       emailValue.value = email;
-      
+
       print('✅ [EditBasicProfile] Data populated successfully');
-      
+
       // Store the saved location; apply it deterministically once both the
       // country list and the resume data are ready (whichever finishes last
       // calls _applyPendingLocation). No arbitrary 500ms race, and the saved
@@ -292,21 +296,38 @@ class EditBasicProfileController extends GetxController {
   Future<void> updateProfile() async {
     if (isDeletingImage.value || isUpdating.value) return;
     try {
-      final nameError = FormValidation.text(firstNameController.text, 'First Name', maxLength: 20) ??
-          FormValidation.text(lastNameController.text, 'Last Name', maxLength: 40);
+      final nameError =
+          FormValidation.text(
+            firstNameController.text,
+            'First Name',
+            maxLength: 20,
+          ) ??
+          FormValidation.text(
+            lastNameController.text,
+            'Last Name',
+            maxLength: 40,
+          );
       if (nameError != null) {
         Get.snackbar('Validation Error', nameError);
         return;
       }
       // Validate fields
       if (firstNameController.text.trim().isEmpty) {
-        Get.snackbar('Error', 'First name is required', 
-          backgroundColor: const Color(0xFFE53935), colorText: Colors.white);
+        Get.snackbar(
+          'Error',
+          'First name is required',
+          backgroundColor: const Color(0xFFE53935),
+          colorText: Colors.white,
+        );
         return;
       }
       if (lastNameController.text.trim().isEmpty) {
-        Get.snackbar('Error', 'Last name is required', 
-          backgroundColor: const Color(0xFFE53935), colorText: Colors.white);
+        Get.snackbar(
+          'Error',
+          'Last name is required',
+          backgroundColor: const Color(0xFFE53935),
+          colorText: Colors.white,
+        );
         return;
       }
 
@@ -333,7 +354,6 @@ class EditBasicProfileController extends GetxController {
               ? selectedCity.value!
               : cityController.text.trim(),
           // Keep other fields as they were
-          title: '',
           zip: '',
           aboutUs: '',
           immediatelyAvailable: false,
@@ -352,13 +372,31 @@ class EditBasicProfileController extends GetxController {
       // Use MultipartRequest for PATCH (same as edit candidate profile)
       final uri = Uri.parse(ApiConstants.resume.updateResume);
       final request = http.MultipartRequest('PATCH', uri);
-      
+
       request.headers['Authorization'] = 'Bearer $token';
       request.fields.addAll(payload.fields);
+      // This screen edits identity/location/images only. Do not blank saved
+      // career headlines, skills, biography or availability in a basic edit.
+      final resumePatch =
+          jsonDecode(request.fields['resume']!) as Map<String, dynamic>;
+      resumePatch.removeWhere(
+        (key, _) => !const {
+          '_id',
+          'type',
+          'firstName',
+          'lastName',
+          'email',
+          'country',
+          'city',
+        }.contains(key),
+      );
+      request.fields['resume'] = jsonEncode(resumePatch);
 
       for (final entry in payload.files.entries) {
         for (final file in entry.value) {
-          request.files.add(await http.MultipartFile.fromPath(entry.key, file.path));
+          request.files.add(
+            await http.MultipartFile.fromPath(entry.key, file.path),
+          );
         }
       }
 
@@ -366,15 +404,21 @@ class EditBasicProfileController extends GetxController {
       final response = await http.Response.fromStream(streamedResponse);
 
       if (response.statusCode == 200 || response.statusCode == 201) {
-        Get.snackbar('Success', 'Profile updated successfully!',
-          backgroundColor: Colors.green, colorText: Colors.white);
-        
+        Get.snackbar(
+          'Success',
+          'Profile updated successfully!',
+          backgroundColor: Colors.green,
+          colorText: Colors.white,
+        );
+
         // Refresh dashboard data AND profile data BEFORE navigating back
         try {
           final dashboardController = Get.find<CandidateDashboardController>();
           await dashboardController.fetchDashboardData();
-          print('✅ [EditBasicProfile] Dashboard data refreshed after profile update');
-          
+          print(
+            '✅ [EditBasicProfile] Dashboard data refreshed after profile update',
+          );
+
           // Also refresh profile controller if it exists
           try {
             final profileController = Get.find<ProfileController>();
@@ -386,7 +430,7 @@ class EditBasicProfileController extends GetxController {
         } catch (e) {
           print('⚠️ [EditBasicProfile] Could not refresh data: $e');
         }
-        
+
         // Navigate back to profile screen with automatic refresh
         Future.delayed(const Duration(milliseconds: 300), () {
           Get.back();
@@ -395,16 +439,28 @@ class EditBasicProfileController extends GetxController {
         try {
           final data = jsonDecode(response.body);
           final msg = data['message'] ?? 'Update failed';
-          Get.snackbar('Error', msg, 
-            backgroundColor: Colors.red, colorText: Colors.white);
+          Get.snackbar(
+            'Error',
+            msg,
+            backgroundColor: Colors.red,
+            colorText: Colors.white,
+          );
         } catch (_) {
-          Get.snackbar('Error', 'Update failed with status ${response.statusCode}', 
-            backgroundColor: Colors.red, colorText: Colors.white);
+          Get.snackbar(
+            'Error',
+            'Update failed with status ${response.statusCode}',
+            backgroundColor: Colors.red,
+            colorText: Colors.white,
+          );
         }
       }
     } catch (e) {
-      Get.snackbar('Error', 'An error occurred: $e',
-        backgroundColor: Colors.red, colorText: Colors.white);
+      Get.snackbar(
+        'Error',
+        'An error occurred: $e',
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
       print('❌ [EditBasicProfile] Update error: $e');
     } finally {
       isUpdating.value = false;

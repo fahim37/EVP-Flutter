@@ -76,7 +76,7 @@ class AllJobsScreen extends GetView<AllJobsController> {
         },
         child: RefreshIndicator(
           onRefresh: () async {
-            await controller.fetchJobs(isRefresh: true);
+            await controller.refreshVisibleJobs();
           },
           child: CustomScrollView(
             slivers: [
@@ -266,8 +266,7 @@ class AllJobsScreen extends GetView<AllJobsController> {
                       canApply: canApply,
                       availabilityData: job.toJson(),
                       isApplied: isCandidate && appliedJobIds.contains(job.id),
-                      isApplyStatusLoading:
-                          isCandidate && isApplyStatusLoading,
+                      isApplyStatusLoading: isCandidate && isApplyStatusLoading,
                       title: job.title,
                       company:
                           jobData['company']?.toString() ?? "Unknown Company",
@@ -275,6 +274,11 @@ class AllJobsScreen extends GetView<AllJobsController> {
                       duration: job.employementType,
                       salary: job.salaryRange,
                       timePosted: job.timePostedFormatted,
+                      applicantCount:
+                          job.toDisplayMap()['applicantCount'] as int?,
+                      description: job.description,
+                      locationType: job.locationType,
+                      datePosted: job.cardDate,
                       logoUrl: jobData['logoUrl'] as String?,
                       onCompanyTap: () {
                         final slug = (jobData['postedBySlug'] ?? '').toString();
@@ -297,7 +301,9 @@ class AllJobsScreen extends GetView<AllJobsController> {
                         Get.to(() => RecruiterPublicViewScreen(slug: slug));
                       },
                       onTap: () {
-                        Get.to(() => JobDetailsScreen(jobData: jobData));
+                        Get.to(
+                          () => JobDetailsScreen(jobData: jobData),
+                        )?.then((_) => controller.refreshVisibleJobs());
                       },
                       onEasyApply: isCandidate && appliedJobIds.contains(job.id)
                           ? null

@@ -1,3 +1,4 @@
+import 'package:giveandtake/features/job_listing/presentation/controllers/job_details_controller.dart';
 import 'package:giveandtake/core/utils/form_validation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -7,7 +8,6 @@ import '../controller/job_listing_controller.dart';
 import '../controllers/applied_job_status_controller.dart';
 import '../../../recruiter_account/presentation/screens/recruiter_public_view.dart';
 import '../widgets/job_card.dart';
-import 'job_application_screen.dart';
 
 class JobListingScreen extends StatelessWidget {
   const JobListingScreen({super.key});
@@ -128,52 +128,67 @@ class JobListingScreen extends StatelessWidget {
                 );
               }
 
-              return ListView.builder(
-                padding: const EdgeInsets.only(top: 8, bottom: 20),
-                itemCount: jobs.length,
-                itemBuilder: (context, index) {
-                  final job = jobs[index];
-                  final jobId = (job['id'] ?? job['_id'] ?? '').toString();
-                  return JobCard(
-                    key: ValueKey(jobId),
-                    jobId: jobId,
-                    showJobFit: controller.isCandidate,
-                    isApplied: appliedJobStatus.isApplied(jobId),
-                    isApplyStatusLoading: appliedJobStatus.isLoading.value,
-                    title: job['title'] ?? 'Unknown Title',
-                    company: job['company'] ?? 'Unknown Company',
-                    location: job['location'] ?? 'Unknown Location',
-                    duration: job['duration'] ?? 'Unknown Duration',
-                    salary: job['salary'] ?? 'Salary not specified',
-                    timePosted: job['timePosted'] ?? 'Unknown',
-                    logoUrl: job['logoUrl'] as String?,
-                    onCompanyTap: () {
-                      final slug = (job['postedBySlug'] ?? '').toString();
-                      final type = (job['postedByType'] ?? '').toString();
+              return RefreshIndicator(
+                onRefresh: () => controller.fetchJobs(showLoading: false),
+                child: ListView.builder(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.only(top: 8, bottom: 20),
+                  itemCount: jobs.length,
+                  itemBuilder: (context, index) {
+                    final job = jobs[index];
+                    final jobId = (job['id'] ?? job['_id'] ?? '').toString();
+                    return JobCard(
+                      key: ValueKey(jobId),
+                      jobId: jobId,
+                      showJobFit: controller.isCandidate,
+                      isApplied: appliedJobStatus.isApplied(jobId),
+                      isApplyStatusLoading: appliedJobStatus.isLoading.value,
+                      title: job['title'] ?? 'Unknown Title',
+                      company: job['company'] ?? 'Unknown Company',
+                      location: job['location'] ?? 'Unknown Location',
+                      duration: job['duration'] ?? 'Unknown Duration',
+                      salary: job['salary'] ?? 'Salary not specified',
+                      timePosted: job['timePosted'] ?? 'Unknown',
+                      applicantCount: job['applicantCount'] as int?,
+                      description: job['description'] as String?,
+                      locationType: job['locationType'] as String?,
+                      datePosted: job['datePosted'] as DateTime?,
+                      availabilityData: job['raw'] as Map<String, dynamic>?,
+                      canApply: controller.canApply,
+                      logoUrl: job['logoUrl'] as String?,
+                      onCompanyTap: () {
+                        final slug = (job['postedBySlug'] ?? '').toString();
+                        final type = (job['postedByType'] ?? '').toString();
 
-                      if (slug.isEmpty) {
-                        Get.snackbar(
-                          'Unavailable',
-                          'This public profile is not available.',
-                          snackPosition: SnackPosition.BOTTOM,
-                        );
-                        return;
-                      }
+                        if (slug.isEmpty) {
+                          Get.snackbar(
+                            'Unavailable',
+                            'This public profile is not available.',
+                            snackPosition: SnackPosition.BOTTOM,
+                          );
+                          return;
+                        }
 
-                      if (type == 'company') {
-                        Get.to(() => PublicViewSeachScreen(slug: slug));
-                        return;
-                      }
+                        if (type == 'company') {
+                          Get.to(() => PublicViewSeachScreen(slug: slug));
+                          return;
+                        }
 
-                      Get.to(() => RecruiterPublicViewScreen(slug: slug));
-                    },
-                    onTap: () => controller.onJobTap(job),
-                    onEasyApply: appliedJobStatus.isApplied(jobId)
-                        ? null
-                        : () =>
-                              Get.to(() => JobApplicationScreen(jobData: job)),
-                  );
-                },
+                        Get.to(() => RecruiterPublicViewScreen(slug: slug));
+                      },
+                      onTap: () => controller.onJobTap(job),
+                      onEasyApply: appliedJobStatus.isApplied(jobId)
+                          ? null
+                          : () {
+                              final details =
+                                  Get.isRegistered<JobDetailsController>()
+                                  ? Get.find<JobDetailsController>()
+                                  : Get.put(JobDetailsController());
+                              details.checkResumeAndApply(job);
+                            },
+                    );
+                  },
+                ),
               );
             }),
           ),

@@ -38,7 +38,6 @@ class ElevatorResumeController extends GetxController {
   var aboutMeWordCount = 0.obs;
 
   /// ================== SELECTED VALUES ==================
-  var selectedTitle = 'Mr.'.obs;
   var selectedCountry = Rx<String?>(null);
   var selectedCity = Rx<String?>(null);
 
@@ -93,7 +92,6 @@ class ElevatorResumeController extends GetxController {
   var availableLanguages = <String>[].obs; // All languages from API
 
   /// ================== DUMMY DATA ==================
-  final List<String> titles = ['Mr.', 'Mrs.', 'Ms.', 'Dr.'];
 
   // Dynamic countries and cities from API
   var countries = <String>[].obs;
@@ -1044,7 +1042,6 @@ class ElevatorResumeController extends GetxController {
           firstName: firstNameController.text.trim(),
           lastName: surnameController.text.trim(),
           email: emailController.text.trim(),
-          title: selectedTitle.value,
           country: selectedCountry.value ?? '',
           city: selectedCity.value ?? '',
           zip: '',
@@ -1337,7 +1334,6 @@ class ElevatorResumeController extends GetxController {
     aboutMeController.clear();
 
     // Reset selections
-    selectedTitle.value = 'Mr.';
     selectedCountry.value = null;
     selectedCity.value = null;
     immediatelyAvailable.value = false;

@@ -1,8 +1,9 @@
-
+import '../../../../core/utils/candidate_display.dart';
 
 class SeachAllUserResponseModel {
   final String id;
   final String name;
+  final String? position;
   final String? phoneNum;
   final String role;
   final String address;
@@ -13,6 +14,7 @@ class SeachAllUserResponseModel {
   SeachAllUserResponseModel({
     required this.id,
     required this.name,
+    this.position,
     this.phoneNum,
     required this.role,
     required this.address,
@@ -25,6 +27,9 @@ class SeachAllUserResponseModel {
     return SeachAllUserResponseModel(
       id: json['_id'] ?? '',
       name: json['name'] ?? '',
+      position: json['role'] == 'candidate'
+          ? candidateHeadline(json['position'])
+          : json['position'] as String?,
       phoneNum: json['phoneNum'],
       role: json['role'] ?? '',
       address: json['address'] ?? '',

@@ -85,7 +85,6 @@ class EditCandidateProfileController extends GetxController {
   final MediaCropService _mediaCropService = Get.find<MediaCropService>();
   String _resumeId = '';
   String _resumeType = 'candidate';
-  String _resumeTitle = '';
   String _zipCode = '';
 
   @override
@@ -143,7 +142,6 @@ class EditCandidateProfileController extends GetxController {
 
     _resumeId = resume.id ?? '';
     _resumeType = resume.type ?? 'candidate';
-    _resumeTitle = resume.title ?? '';
     _zipCode = resume.zipCode ?? '';
 
     existingSocialLinksByLabel
@@ -606,7 +604,6 @@ class EditCandidateProfileController extends GetxController {
           firstName: firstNameController.text.trim(),
           lastName: surnameController.text.trim(),
           email: emailController.text.trim(),
-          title: _resumeTitle,
           country: selectedCountry.value ?? '',
           city: selectedCity.value ?? '',
           zip: _zipCode,

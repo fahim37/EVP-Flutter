@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:giveandtake/features/job_listing/data/models/job_model.dart';
+import 'package:giveandtake/core/utils/job_card_display.dart';
 
 void main() {
   final original = DateTime.utc(2026, 8, 26, 20, 46, 52);
@@ -25,14 +26,14 @@ void main() {
     },
   );
 
-  test('relative dates in both list representations use the latest update', () {
+  test('absolute dates in both list representations use the latest update', () {
     final latest = DateTime.now().subtract(const Duration(days: 4, hours: 1));
     final model = JobModel.fromJson({
       ...job(),
       'updatedAt': latest.toIso8601String(),
     });
-    expect(model.timePostedFormatted, '4 days ago');
-    expect(model.toDisplayMap()['timePosted'], '4 days ago');
+    expect(model.timePostedFormatted, jobCardDate(latest));
+    expect(model.toDisplayMap()['timePosted'], jobCardDate(latest));
   });
 
   test(

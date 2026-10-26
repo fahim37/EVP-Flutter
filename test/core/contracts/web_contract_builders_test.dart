@@ -10,6 +10,61 @@ import 'package:giveandtake/core/contracts/web/resume_contract.dart';
 import 'package:giveandtake/features/job_listing/data/models/job_application_request.dart';
 
 void main() {
+  test(
+    'updated candidate create/edit payloads omit a separate salutation unless explicitly provided by a legacy caller',
+    () {
+      const create = CandidateResumeCreateInput(
+        userId: 'user-1',
+        type: 'candidate',
+        firstName: 'Mr. Alex',
+        lastName: 'Candidate',
+        email: 'alex@example.test',
+        country: 'UK',
+        city: 'London',
+        zip: '',
+        aboutUs: 'Saved biography',
+        immediatelyAvailable: true,
+        skills: ['Dart'],
+        certifications: [],
+        languages: [],
+        socialLinks: [],
+        experiences: [],
+        educationList: [],
+        awardsAndHonors: [],
+      );
+      const edit = CandidateResumeUpdateInput(
+        resumeId: 'profile',
+        userId: 'user-1',
+        type: 'update',
+        firstName: 'Mr. Alex',
+        lastName: 'Candidate',
+        email: 'alex@example.test',
+        country: 'UK',
+        city: 'London',
+        zip: '',
+        aboutUs: 'Saved biography',
+        immediatelyAvailable: true,
+        skills: ['Dart'],
+        certifications: [],
+        languages: [],
+        socialLinks: [],
+        experiences: [],
+        educationList: [],
+        awardsAndHonors: [],
+      );
+      for (final payload in [
+        ResumePayloadBuilder.buildCreate(create),
+        ResumePayloadBuilder.buildUpdate(edit),
+      ]) {
+        final resume =
+            jsonDecode(payload.fields['resume']!) as Map<String, dynamic>;
+        expect(resume.containsKey('title'), false);
+        expect(resume['firstName'], 'Mr. Alex');
+        expect(resume['skills'], ['Dart']);
+        expect(resume['aboutUs'], 'Saved biography');
+      }
+    },
+  );
   group('ResumePayloadBuilder', () {
     late Directory tempDirectory;
     late File photo;

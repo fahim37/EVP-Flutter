@@ -31,10 +31,7 @@ class ResumeSocialLinkInput {
   final String? id;
   final WebMutationType mutation;
 
-  Map<String, dynamic> toCreateJson() => {
-    'label': label,
-    'url': url,
-  };
+  Map<String, dynamic> toCreateJson() => {'label': label, 'url': url};
 
   Map<String, dynamic> toUpdateJson() => {
     if (id != null) '_id': id,
@@ -134,8 +131,9 @@ class CandidateEducationInput {
     'country': country,
     'city': city,
     'startDate': normalizeMonthYearToIso(startDate),
-    'graduationDate':
-        currentlyStudying ? null : normalizeMonthYearToIso(graduationDate),
+    'graduationDate': currentlyStudying
+        ? null
+        : normalizeMonthYearToIso(graduationDate),
     'currentlyStudying': currentlyStudying,
   };
 
@@ -148,8 +146,9 @@ class CandidateEducationInput {
     'country': country,
     'city': city,
     'startDate': normalizeMonthYearToIso(startDate),
-    'graduationDate':
-        currentlyStudying ? null : normalizeMonthYearToIso(graduationDate),
+    'graduationDate': currentlyStudying
+        ? null
+        : normalizeMonthYearToIso(graduationDate),
     'currentlyStudying': currentlyStudying,
   };
 }
@@ -195,7 +194,7 @@ class CandidateResumeCreateInput {
     required this.firstName,
     required this.lastName,
     required this.email,
-    required this.title,
+    this.title,
     required this.country,
     required this.city,
     required this.zip,
@@ -217,7 +216,7 @@ class CandidateResumeCreateInput {
   final String firstName;
   final String lastName;
   final String email;
-  final String title;
+  final String? title;
   final String country;
   final String city;
   final String zip;
@@ -242,7 +241,7 @@ class CandidateResumeUpdateInput extends CandidateResumeCreateInput {
     required super.firstName,
     required super.lastName,
     required super.email,
-    required super.title,
+    super.title,
     required super.country,
     required super.city,
     required super.zip,
@@ -274,7 +273,7 @@ class ResumePayloadBuilder {
         'firstName': input.firstName,
         'lastName': input.lastName,
         'email': input.email,
-        'title': input.title,
+        if (input.title != null) 'title': input.title,
         'country': input.country,
         'city': input.city,
         'zip': normalizeZip(input.zip),
@@ -288,7 +287,9 @@ class ResumePayloadBuilder {
     );
     payload.putField(
       'experiences',
-      encodeJsonList(input.experiences.map((item) => item.toCreateJson()).toList()),
+      encodeJsonList(
+        input.experiences.map((item) => item.toCreateJson()).toList(),
+      ),
     );
     payload.putField(
       'educationList',
@@ -320,7 +321,7 @@ class ResumePayloadBuilder {
         'firstName': input.firstName,
         'lastName': input.lastName,
         'email': input.email,
-        'title': input.title,
+        if (input.title != null) 'title': input.title,
         'country': input.country,
         'city': input.city,
         'zipCode': normalizeZip(input.zip),
@@ -334,7 +335,9 @@ class ResumePayloadBuilder {
     );
     payload.putField(
       'experiences',
-      encodeJsonList(input.experiences.map((item) => item.toUpdateJson()).toList()),
+      encodeJsonList(
+        input.experiences.map((item) => item.toUpdateJson()).toList(),
+      ),
     );
     payload.putField(
       'educationList',
