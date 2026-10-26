@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/common/widgets/profile_education_entry.dart';
 import 'package:giveandtake/core/services/qualification_catalog_service.dart';
 import 'dart:async';
 
@@ -899,63 +900,22 @@ class _CandidateDashboardScreenState extends State<CandidateDashboardScreen>
                         const SizedBox(height: 12),
                         ...resumeData.education.map((edu) {
                           return Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 16.0,
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Obx(() => Text(
-                                  QualificationCatalogService.label(edu.degree),
-                                  style: const TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w600,
-                                    color: Colors.black,
-                                  ),
-                                )),
-                                const SizedBox(height: 4),
-                                Text(
-                                  edu.instituteName,
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w500,
-                                    color: Color(0xFF666666),
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                if (edu.fieldOfStudy.isNotEmpty)
-                                  Padding(
-                                    padding: const EdgeInsets.only(bottom: 4),
-                                    child: Text(
-                                      'Field of Study: ${edu.fieldOfStudy}',
-                                      style: const TextStyle(
-                                        fontSize: 12,
-                                        color: Color(0xFF999999),
-                                      ),
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: Obx(
+                              () => ProfileEducationEntry(
+                                institution: edu.instituteName,
+                                qualification:
+                                    QualificationCatalogService.label(
+                                      edu.degree,
                                     ),
-                                  ),
-                                Text(
-                                  '${_formatDate(edu.startDate)} - ${edu.graduationDate != null ? _formatDate(edu.graduationDate) : "Present"}',
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    color: Color(0xFF999999),
-                                  ),
+                                fieldOfStudy: edu.fieldOfStudy,
+                                dates:
+                                    '${_formatDate(edu.startDate)} - ${edu.graduationDate != null ? _formatDate(edu.graduationDate) : "Present"}',
+                                showDivider: !identical(
+                                  edu,
+                                  resumeData.education.last,
                                 ),
-                                if (edu.city.isNotEmpty ||
-                                    edu.country.isNotEmpty)
-                                  Padding(
-                                    padding: const EdgeInsets.only(top: 4),
-                                    child: Text(
-                                      '${edu.city.isNotEmpty ? edu.city : ""}, ${edu.country.isNotEmpty ? edu.country : ""}'
-                                          .trim(),
-                                      style: const TextStyle(
-                                        fontSize: 12,
-                                        color: Color(0xFF999999),
-                                      ),
-                                    ),
-                                  ),
-                                const SizedBox(height: 16),
-                              ],
+                              ),
                             ),
                           );
                         }).toList(),

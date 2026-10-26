@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/common/widgets/profile_education_entry.dart';
 import 'package:giveandtake/core/services/qualification_catalog_service.dart';
 
 import 'package:flutter/material.dart';
@@ -369,21 +370,20 @@ class _PublicViewCandidateScreenState extends State<PublicViewCandidateScreen> {
   }
 
   Widget _educationItem(Education e) {
-    return ListTile(
-      leading: const Icon(Icons.school_outlined),
-      title: Obx(
-        () => Text(
-          "${QualificationCatalogService.label(e.degree)}, ${e.fieldOfStudy ?? ""}",
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Obx(
+        () => ProfileEducationEntry(
+          institution: e.instituteName,
+          qualification: QualificationCatalogService.label(e.degree),
+          fieldOfStudy: e.fieldOfStudy,
+          dates:
+              "${_formatDate(e.startDate)} - ${e.graduationDate != null
+                  ? _formatDate(e.graduationDate)
+                  : e.startDate != null
+                  ? 'Present'
+                  : 'N/A'}",
         ),
-      ),
-      subtitle: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            "${_formatDate(e.startDate)} - ${e.graduationDate != null ? _formatDate(e.graduationDate) : "N/A"}",
-          ),
-          Text("${e.city ?? ""}, ${e.country ?? ""}"),
-        ],
       ),
     );
   }

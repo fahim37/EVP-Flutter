@@ -197,6 +197,14 @@ class _SearchableDropdownState extends State<SearchableDropdown> {
                 ),
               ),
             ),
+          if (_open && widget.allowCustom && filtered.isEmpty)
+            const Padding(
+              padding: EdgeInsets.only(top: 8),
+              child: Text(
+                'You can save the institution name you type.',
+                style: TextStyle(fontSize: 12, color: Colors.grey),
+              ),
+            ),
         ],
       ),
     );
