@@ -168,6 +168,14 @@ class _LoginScreenState extends State<LoginScreen>
 
                         /// [Text Field] Email
                         TextFormField(
+                          maxLength: 254,
+                          buildCounter:
+                              (
+                                _, {
+                                required currentLength,
+                                required isFocused,
+                                maxLength,
+                              }) => null,
                           controller: _emailController,
                           focusNode: _emailFocus,
                           keyboardType: TextInputType.emailAddress,
@@ -330,7 +338,9 @@ class _LoginScreenState extends State<LoginScreen>
                                   ),
                                   TextButton(
                                     onPressed: _clearRememberedEmail,
-                                    child: const Text('Clear saved credentials'),
+                                    child: const Text(
+                                      'Clear saved credentials',
+                                    ),
                                   ),
                                 ],
                               );

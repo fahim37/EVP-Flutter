@@ -102,9 +102,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
     _biocontroller.text = plainBio;
 
     // ← IMPORTANT: Initialize word count immediately
-    descriptionController.wordCount.value = descriptionController.countWords(
-      plainBio,
-    );
+    descriptionController.characterCount.value = descriptionController
+        .countCharacters(plainBio);
     _firstNameTEController.text = recruiter.firstName;
     _surNameTEController.text = recruiter.sureName;
     _linkedINTEController.text =
@@ -383,6 +382,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
 
                             SizedBox(height: 4),
                             TextFormField(
+                              maxLength: 1400,
                               controller: _biocontroller,
                               minLines: 6,
                               maxLines: 10,
@@ -392,10 +392,12 @@ class _EditProfilePageState extends State<EditProfilePage> {
                                 fontSize: 14,
                                 color: Color(0xFF1A1A1A),
                               ),
-                              inputFormatters: [AboutWordLimitFormatter()],
+                              inputFormatters: [AboutCharacterLimitFormatter()],
                               onChanged: (value) {
-                                descriptionController.wordCount.value =
-                                    descriptionController.countWords(value);
+                                descriptionController.characterCount.value =
+                                    descriptionController.countCharacters(
+                                      value,
+                                    );
                               },
                               decoration: InputDecoration(
                                 filled: true,
@@ -434,7 +436,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                                   AutovalidateMode.onUserInteraction,
                             ),
                             const SizedBox(height: 6),
-                            AboutWordCounter(controller: _biocontroller),
+                            AboutCharacterCounter(controller: _biocontroller),
                           ],
                         ),
                       ),
@@ -451,7 +453,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'First Name (20 characters max)*',
+                              'First Name*',
                               style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w500,
@@ -613,6 +615,14 @@ class _EditProfilePageState extends State<EditProfilePage> {
                                     ),
                                     SizedBox(height: 6),
                                     TextFormField(
+                                      maxLength: 2048,
+                                      buildCounter:
+                                          (
+                                            _, {
+                                            required currentLength,
+                                            required isFocused,
+                                            maxLength,
+                                          }) => null,
                                       controller: _linkedINTEController,
                                       focusNode: _linkedINFocusNode,
                                       keyboardType: TextInputType.url,
@@ -642,6 +652,14 @@ class _EditProfilePageState extends State<EditProfilePage> {
                                     ),
                                     SizedBox(height: 6),
                                     TextFormField(
+                                      maxLength: 2048,
+                                      buildCounter:
+                                          (
+                                            _, {
+                                            required currentLength,
+                                            required isFocused,
+                                            maxLength,
+                                          }) => null,
                                       controller: _twitterTEController,
                                       focusNode: _twitterFocusNode,
                                       keyboardType: TextInputType.url,
@@ -671,6 +689,14 @@ class _EditProfilePageState extends State<EditProfilePage> {
                                     ),
                                     SizedBox(height: 6),
                                     TextFormField(
+                                      maxLength: 2048,
+                                      buildCounter:
+                                          (
+                                            _, {
+                                            required currentLength,
+                                            required isFocused,
+                                            maxLength,
+                                          }) => null,
                                       controller: _upworkTEController,
                                       focusNode: _upworkFocusNode,
                                       keyboardType: TextInputType.url,
@@ -700,6 +726,14 @@ class _EditProfilePageState extends State<EditProfilePage> {
                                     ),
                                     SizedBox(height: 6),
                                     TextFormField(
+                                      maxLength: 2048,
+                                      buildCounter:
+                                          (
+                                            _, {
+                                            required currentLength,
+                                            required isFocused,
+                                            maxLength,
+                                          }) => null,
                                       controller: _facebookTEController,
                                       focusNode: _facebookFocusNode,
                                       keyboardType: TextInputType.url,
@@ -729,6 +763,14 @@ class _EditProfilePageState extends State<EditProfilePage> {
                                     ),
                                     SizedBox(height: 6),
                                     TextFormField(
+                                      maxLength: 2048,
+                                      buildCounter:
+                                          (
+                                            _, {
+                                            required currentLength,
+                                            required isFocused,
+                                            maxLength,
+                                          }) => null,
                                       controller: _tiktokTEController,
                                       focusNode: _tiktokFocusNode,
                                       keyboardType: TextInputType.url,
@@ -758,6 +800,14 @@ class _EditProfilePageState extends State<EditProfilePage> {
                                     ),
                                     SizedBox(height: 6),
                                     TextFormField(
+                                      maxLength: 2048,
+                                      buildCounter:
+                                          (
+                                            _, {
+                                            required currentLength,
+                                            required isFocused,
+                                            maxLength,
+                                          }) => null,
                                       controller: _instaTEController,
                                       focusNode: _instaFocusNode,
                                       keyboardType: TextInputType.url,
@@ -787,6 +837,14 @@ class _EditProfilePageState extends State<EditProfilePage> {
                                     ),
                                     SizedBox(height: 6),
                                     TextFormField(
+                                      maxLength: 2048,
+                                      buildCounter:
+                                          (
+                                            _, {
+                                            required currentLength,
+                                            required isFocused,
+                                            maxLength,
+                                          }) => null,
                                       controller: _fiverrTEController,
                                       focusNode: _fiverrFocusNode,
                                       keyboardType: TextInputType.url,
@@ -816,6 +874,14 @@ class _EditProfilePageState extends State<EditProfilePage> {
                                     ),
                                     SizedBox(height: 6),
                                     TextFormField(
+                                      maxLength: 2048,
+                                      buildCounter:
+                                          (
+                                            _, {
+                                            required currentLength,
+                                            required isFocused,
+                                            maxLength,
+                                          }) => null,
                                       controller: _companyTEController,
                                       focusNode: _companyFocusNode,
                                       keyboardType: TextInputType.url,

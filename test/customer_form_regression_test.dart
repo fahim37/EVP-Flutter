@@ -27,7 +27,6 @@ class _RecordingContact extends ContactUsController {
     required String firstName,
     required String lastName,
     required String address,
-    required String phoneNumber,
     required String subject,
     required String message,
   }) async {
@@ -79,7 +78,6 @@ void main() {
           screen.firstNameController.dispose();
           screen.lastNameController.dispose();
           screen.emailController.dispose();
-          screen.phoneNumberController.dispose();
           screen.subjectController.dispose();
           screen.messageController.dispose();
         });
@@ -96,7 +94,6 @@ void main() {
           'First Name',
           'Last Name',
           'Email',
-          'Phone Number',
           'Subject',
           'Your Message',
         ]);
@@ -108,12 +105,12 @@ void main() {
         }
         screen.firstNameController.text = 'Alex';
         screen.lastNameController.text = 'Smith';
-        final subject = find.byType(TextFormField).at(4);
-        final sixWords = List.filled(6, 'word').join(' ');
+        final subject = find.byType(TextFormField).at(3);
+        final sixWords = 'A' * 50;
         await tester.ensureVisible(subject);
         await tester.enterText(subject, sixWords);
         await tester.pump();
-        expect(find.text('6/6 words'), findsOneWidget);
+        expect(find.text('50/50 characters'), findsOneWidget);
         await tester.enterText(subject, '$sixWords seventh');
         expect(screen.subjectController.text, sixWords);
         screen.messageController.text = 'A valid contact message.';
@@ -123,12 +120,14 @@ void main() {
         await tester.pump();
         expect(recording.subjects, [sixWords]);
         screen.subjectController.text = '$sixWords seventh';
-        await tester.pump();
-        await tester.ensureVisible(send);
-        await tester.tap(send);
+        expect(screen.subjectController.text.length, greaterThan(50));
+        tester.widget<ElevatedButton>(find.byType(ElevatedButton)).onPressed!();
         await tester.pump();
         expect(recording.subjects, [sixWords]);
-        expect(recording.errorMessage.value, 'Subject cannot exceed 6 words.');
+        expect(
+          recording.errorMessage.value,
+          'Subject can be at most 50 characters',
+        );
         await tester.pumpWidget(const SizedBox.shrink());
       },
     );

@@ -46,7 +46,8 @@ class _CompanyEditAccountPageState extends State<CompanyEditAccountPage> {
     CreateJobPostingController(Get.find()),
   );
 
-  final CompanyImageController bannerPickerController = CompanyImageController();
+  final CompanyImageController bannerPickerController =
+      CompanyImageController();
 
   final ImageController imagePickerController = ImageController();
   final aboutUsController = TextEditingController();
@@ -475,6 +476,14 @@ class _CompanyEditAccountPageState extends State<CompanyEditAccountPage> {
                                 ),
                                 SizedBox(height: 6),
                                 TextFormField(
+                                  maxLength: 2048,
+                                  buildCounter:
+                                      (
+                                        _, {
+                                        required currentLength,
+                                        required isFocused,
+                                        maxLength,
+                                      }) => null,
                                   controller: _linkedINTEController,
                                   focusNode: _linkedINFocusNode,
                                   keyboardType: TextInputType.url,
@@ -505,6 +514,14 @@ class _CompanyEditAccountPageState extends State<CompanyEditAccountPage> {
                                 ),
                                 SizedBox(height: 6),
                                 TextFormField(
+                                  maxLength: 2048,
+                                  buildCounter:
+                                      (
+                                        _, {
+                                        required currentLength,
+                                        required isFocused,
+                                        maxLength,
+                                      }) => null,
                                   controller: _twitterTEController,
                                   focusNode: _twitterFocusNode,
                                   keyboardType: TextInputType.url,
@@ -535,6 +552,14 @@ class _CompanyEditAccountPageState extends State<CompanyEditAccountPage> {
                                 ),
                                 SizedBox(height: 6),
                                 TextFormField(
+                                  maxLength: 2048,
+                                  buildCounter:
+                                      (
+                                        _, {
+                                        required currentLength,
+                                        required isFocused,
+                                        maxLength,
+                                      }) => null,
                                   controller: _upworkTEController,
                                   focusNode: _upworkFocusNode,
                                   keyboardType: TextInputType.url,
@@ -565,6 +590,14 @@ class _CompanyEditAccountPageState extends State<CompanyEditAccountPage> {
                                 ),
                                 SizedBox(height: 6),
                                 TextFormField(
+                                  maxLength: 2048,
+                                  buildCounter:
+                                      (
+                                        _, {
+                                        required currentLength,
+                                        required isFocused,
+                                        maxLength,
+                                      }) => null,
                                   controller: _facebookTEController,
                                   focusNode: _facebookFocusNode,
                                   keyboardType: TextInputType.url,
@@ -595,6 +628,14 @@ class _CompanyEditAccountPageState extends State<CompanyEditAccountPage> {
                                 ),
                                 SizedBox(height: 6),
                                 TextFormField(
+                                  maxLength: 2048,
+                                  buildCounter:
+                                      (
+                                        _, {
+                                        required currentLength,
+                                        required isFocused,
+                                        maxLength,
+                                      }) => null,
                                   controller: _tiktokTEController,
                                   focusNode: _tiktokFocusNode,
                                   keyboardType: TextInputType.url,
@@ -625,6 +666,14 @@ class _CompanyEditAccountPageState extends State<CompanyEditAccountPage> {
                                 ),
                                 SizedBox(height: 6),
                                 TextFormField(
+                                  maxLength: 2048,
+                                  buildCounter:
+                                      (
+                                        _, {
+                                        required currentLength,
+                                        required isFocused,
+                                        maxLength,
+                                      }) => null,
                                   controller: _instaTEController,
                                   focusNode: _instaFocusNode,
                                   keyboardType: TextInputType.url,
@@ -654,6 +703,14 @@ class _CompanyEditAccountPageState extends State<CompanyEditAccountPage> {
                                 ),
                                 SizedBox(height: 6),
                                 TextFormField(
+                                  maxLength: 2048,
+                                  buildCounter:
+                                      (
+                                        _, {
+                                        required currentLength,
+                                        required isFocused,
+                                        maxLength,
+                                      }) => null,
                                   controller: _fiverrTEController,
                                   focusNode: _fiverrFocusNode,
                                   keyboardType: TextInputType.url,
@@ -683,6 +740,14 @@ class _CompanyEditAccountPageState extends State<CompanyEditAccountPage> {
                                 ),
                                 SizedBox(height: 6),
                                 TextFormField(
+                                  maxLength: 2048,
+                                  buildCounter:
+                                      (
+                                        _, {
+                                        required currentLength,
+                                        required isFocused,
+                                        maxLength,
+                                      }) => null,
                                   controller: _comapanyTEController,
                                   focusNode: _companyFocusNode,
                                   keyboardType: TextInputType.url,
@@ -751,6 +816,14 @@ class _CompanyEditAccountPageState extends State<CompanyEditAccountPage> {
                               children: [
                                 // 🔎 SEARCH FIELD
                                 TextField(
+                                  maxLength: 254,
+                                  buildCounter:
+                                      (
+                                        _, {
+                                        required currentLength,
+                                        required isFocused,
+                                        maxLength,
+                                      }) => null,
                                   decoration: InputDecoration(
                                     hintText: "Search Industry",
                                     prefixIcon: Icon(Icons.search),
@@ -1176,6 +1249,14 @@ class _CompanyEditAccountPageState extends State<CompanyEditAccountPage> {
                                   },
                                   child: AbsorbPointer(
                                     child: TextFormField(
+                                      maxLength: 254,
+                                      buildCounter:
+                                          (
+                                            _, {
+                                            required currentLength,
+                                            required isFocused,
+                                            maxLength,
+                                          }) => null,
                                       controller: fields['date'],
                                       decoration: InputDecoration(
                                         hintText: "MMYYYY",
@@ -1218,8 +1299,7 @@ class _CompanyEditAccountPageState extends State<CompanyEditAccountPage> {
 
                                 CustomTextField(
                                   label: "Award Short Description",
-                                  hintText:
-                                      "Award Short Description",
+                                  hintText: "Award Short Description",
                                   controller: fields['description'],
                                   isRequired: false,
                                   maxLines: 4,

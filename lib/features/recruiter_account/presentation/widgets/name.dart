@@ -28,7 +28,7 @@ class Name extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'First Name (20 characters max)*',
+                'First Name*',
                 style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
               ),
               SizedBox(height: 6),
@@ -63,7 +63,7 @@ class Name extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Surname (40 characters max, optional)',
+                'Surname (optional)',
                 style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
               ),
               SizedBox(height: 6),

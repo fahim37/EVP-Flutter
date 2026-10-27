@@ -15,6 +15,10 @@ class CustomSearchBox extends StatelessWidget {
       onTap: onTap ?? () => Get.to(() => const JobListingScreen()),
       child: Container(
         child: TextField(
+          maxLength: 254,
+          buildCounter:
+              (_, {required currentLength, required isFocused, maxLength}) =>
+                  null,
           enabled: false, // Make it non-editable, only tappable
           decoration: InputDecoration(
             hintText: hintText,

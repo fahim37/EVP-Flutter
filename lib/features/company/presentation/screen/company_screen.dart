@@ -477,6 +477,14 @@ class _CreateCompanyAccountPageState extends State<CreateCompanyAccountPage> {
                                     children: [
                                       // 🔎 SEARCH FIELD
                                       TextField(
+                                        maxLength: 254,
+                                        buildCounter:
+                                            (
+                                              _, {
+                                              required currentLength,
+                                              required isFocused,
+                                              maxLength,
+                                            }) => null,
                                         decoration: InputDecoration(
                                           hintText: "Search Industry",
                                           prefixIcon: Icon(Icons.search),
@@ -729,7 +737,9 @@ class _CreateCompanyAccountPageState extends State<CreateCompanyAccountPage> {
                                           label: index == 0
                                               ? "Add Profiles of Recruiters"
                                               : "Recruiter ${index + 1}",
-                                          hintText: index == 0 ? "Add Profiles of Recruiters" : "Recruiter ${index + 1}",
+                                          hintText: index == 0
+                                              ? "Add Profiles of Recruiters"
+                                              : "Recruiter ${index + 1}",
                                           controller: controller
                                               .employeeControllers[index],
                                           readOnly: true,
@@ -858,8 +868,7 @@ class _CreateCompanyAccountPageState extends State<CreateCompanyAccountPage> {
 
                                         CustomTextField(
                                           label: "Program Name",
-                                          hintText:
-                                              "Program Name",
+                                          hintText: "Program Name",
                                           controller: fields['issuer'],
                                           isRequired: false,
                                         ),
@@ -912,6 +921,14 @@ class _CreateCompanyAccountPageState extends State<CreateCompanyAccountPage> {
                                           },
                                           child: AbsorbPointer(
                                             child: TextFormField(
+                                              maxLength: 254,
+                                              buildCounter:
+                                                  (
+                                                    _, {
+                                                    required currentLength,
+                                                    required isFocused,
+                                                    maxLength,
+                                                  }) => null,
                                               controller: fields['date'],
                                               decoration: InputDecoration(
                                                 hintText: "MMYYYY",
@@ -961,8 +978,7 @@ class _CreateCompanyAccountPageState extends State<CreateCompanyAccountPage> {
 
                                         CustomTextField(
                                           label: "Award Short Description",
-                                          hintText:
-                                              "Award Short Description",
+                                          hintText: "Award Short Description",
                                           controller: fields['description'],
                                           isRequired: false,
                                           maxLines: 4,
@@ -1261,6 +1277,14 @@ class SocialLink extends StatelessWidget {
                       ),
                       SizedBox(height: 6),
                       TextFormField(
+                        maxLength: 2048,
+                        buildCounter:
+                            (
+                              _, {
+                              required currentLength,
+                              required isFocused,
+                              maxLength,
+                            }) => null,
                         controller: _linkedINTEController,
                         focusNode: _linkedINFocusNode,
                         keyboardType: TextInputType.url,
@@ -1288,6 +1312,14 @@ class SocialLink extends StatelessWidget {
                       ),
                       SizedBox(height: 6),
                       TextFormField(
+                        maxLength: 2048,
+                        buildCounter:
+                            (
+                              _, {
+                              required currentLength,
+                              required isFocused,
+                              maxLength,
+                            }) => null,
                         controller: _twitterTEController,
                         focusNode: _twitterFocusNode,
                         keyboardType: TextInputType.url,
@@ -1315,6 +1347,14 @@ class SocialLink extends StatelessWidget {
                       ),
                       SizedBox(height: 6),
                       TextFormField(
+                        maxLength: 2048,
+                        buildCounter:
+                            (
+                              _, {
+                              required currentLength,
+                              required isFocused,
+                              maxLength,
+                            }) => null,
                         controller: _upworkTEController,
                         focusNode: _upworkFocusNode,
                         keyboardType: TextInputType.url,
@@ -1342,6 +1382,14 @@ class SocialLink extends StatelessWidget {
                       ),
                       SizedBox(height: 6),
                       TextFormField(
+                        maxLength: 2048,
+                        buildCounter:
+                            (
+                              _, {
+                              required currentLength,
+                              required isFocused,
+                              maxLength,
+                            }) => null,
                         controller: _facebookTEController,
                         focusNode: _facebookFocusNode,
                         keyboardType: TextInputType.url,
@@ -1369,6 +1417,14 @@ class SocialLink extends StatelessWidget {
                       ),
                       SizedBox(height: 6),
                       TextFormField(
+                        maxLength: 2048,
+                        buildCounter:
+                            (
+                              _, {
+                              required currentLength,
+                              required isFocused,
+                              maxLength,
+                            }) => null,
                         controller: _tiktokTEController,
                         focusNode: _tiktokFocusNode,
                         keyboardType: TextInputType.url,
@@ -1396,6 +1452,14 @@ class SocialLink extends StatelessWidget {
                       ),
                       SizedBox(height: 6),
                       TextFormField(
+                        maxLength: 2048,
+                        buildCounter:
+                            (
+                              _, {
+                              required currentLength,
+                              required isFocused,
+                              maxLength,
+                            }) => null,
                         controller: _instaTEController,
                         focusNode: _instaFocusNode,
                         keyboardType: TextInputType.url,
@@ -1422,6 +1486,14 @@ class SocialLink extends StatelessWidget {
                       ),
                       SizedBox(height: 6),
                       TextFormField(
+                        maxLength: 2048,
+                        buildCounter:
+                            (
+                              _, {
+                              required currentLength,
+                              required isFocused,
+                              maxLength,
+                            }) => null,
                         controller: _fiverrTEController,
                         focusNode: _fiverrFocusNode,
                         keyboardType: TextInputType.url,
@@ -1448,6 +1520,14 @@ class SocialLink extends StatelessWidget {
                       ),
                       SizedBox(height: 6),
                       TextFormField(
+                        maxLength: 2048,
+                        buildCounter:
+                            (
+                              _, {
+                              required currentLength,
+                              required isFocused,
+                              maxLength,
+                            }) => null,
                         controller: _comapanyTEController,
                         focusNode: _companyFocusNode,
                         keyboardType: TextInputType.url,

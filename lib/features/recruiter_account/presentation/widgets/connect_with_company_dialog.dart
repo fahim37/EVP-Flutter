@@ -12,7 +12,7 @@ class ConnectCompanyDialog extends StatelessWidget {
     // Initialize search query if not already
     controller.companySearchQuery ??= ''.obs;
 
-    _submit(){
+    _submit() {
       controller.connectCompany(controller.selectedCompany.value.toString());
     }
 
@@ -67,6 +67,14 @@ class ConnectCompanyDialog extends StatelessWidget {
 
                 /// --- Search Bar ---
                 TextField(
+                  maxLength: 254,
+                  buildCounter:
+                      (
+                        _, {
+                        required currentLength,
+                        required isFocused,
+                        maxLength,
+                      }) => null,
                   onChanged: (value) =>
                       controller.companySearchQuery!.value = value,
                   decoration: InputDecoration(
@@ -180,7 +188,10 @@ class ConnectCompanyDialog extends StatelessWidget {
                       ),
                       child: const Text(
                         'Connect',
-                        style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
                   ],

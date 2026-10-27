@@ -33,6 +33,14 @@ class CountryCitySearchableDropdown extends StatelessWidget {
                 children: [
                   //  Search Field
                   TextField(
+                    maxLength: 254,
+                    buildCounter:
+                        (
+                          _, {
+                          required currentLength,
+                          required isFocused,
+                          maxLength,
+                        }) => null,
                     controller: searchController,
                     decoration: context.primaryInputDecoration.copyWith(
                       hintText: "Search...",

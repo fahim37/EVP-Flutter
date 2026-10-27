@@ -19,9 +19,16 @@ class EditAwardsFormSection extends StatelessWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (index > 0) ...[const Divider(thickness: 2), const SizedBox(height: 16)],
-          
+          if (index > 0) ...[
+            const Divider(thickness: 2),
+            const SizedBox(height: 16),
+          ],
+
           TextFormField(
+            maxLength: 150,
+            buildCounter:
+                (_, {required currentLength, required isFocused, maxLength}) =>
+                    null,
             initialValue: award['title'],
             decoration: const InputDecoration(
               labelText: 'Award Title*',
@@ -34,6 +41,10 @@ class EditAwardsFormSection extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           TextFormField(
+            maxLength: 150,
+            buildCounter:
+                (_, {required currentLength, required isFocused, maxLength}) =>
+                    null,
             initialValue: award['issuer'],
             decoration: const InputDecoration(
               labelText: 'Issuing Organization',
@@ -49,6 +60,14 @@ class EditAwardsFormSection extends StatelessWidget {
             onTap: () => _selectDate(context, award),
             child: AbsorbPointer(
               child: TextFormField(
+                maxLength: 254,
+                buildCounter:
+                    (
+                      _, {
+                      required currentLength,
+                      required isFocused,
+                      maxLength,
+                    }) => null,
                 decoration: InputDecoration(
                   labelText: 'Award Date',
                   hintText: 'MM/YYYY',
@@ -61,11 +80,12 @@ class EditAwardsFormSection extends StatelessWidget {
               ),
             ),
           ),
-          
+
           const SizedBox(height: 16),
           const Text('Award Short Description*'),
           const SizedBox(height: 8),
           TextFormField(
+            maxLength: 500,
             initialValue: award['description'],
             maxLines: 5,
             decoration: const InputDecoration(

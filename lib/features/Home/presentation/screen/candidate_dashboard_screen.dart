@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/common/widgets/profile_credentials.dart';
 import 'package:giveandtake/core/utils/candidate_display.dart';
 import 'package:giveandtake/core/common/widgets/profile_education_entry.dart';
 import 'package:giveandtake/core/services/qualification_catalog_service.dart';
@@ -702,102 +703,15 @@ class _CandidateDashboardScreenState extends State<CandidateDashboardScreen>
 
                   const SizedBox(height: 32),
 
-                  // ==================== CERTIFICATIONS SECTION ====================
-                  if (resume?.certifications != null &&
-                      resume!.certifications.isNotEmpty)
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 16.0),
-                          child: Text(
-                            "Certifications",
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.black,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                          child: Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: resume.certifications.map((cert) {
-                              return Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                  vertical: 8,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFDCEDFF),
-                                  borderRadius: BorderRadius.circular(20),
-                                ),
-                                child: Text(
-                                  cert,
-                                  style: const TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w500,
-                                    color: Color(0xFF1E40AF),
-                                  ),
-                                ),
-                              );
-                            }).toList(),
-                          ),
-                        ),
-                        const SizedBox(height: 32),
-                      ],
-                    ),
-
-                  // ==================== LANGUAGES SECTION ====================
-                  if (resume?.languages != null && resume!.languages.isNotEmpty)
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 16.0),
-                          child: Text(
-                            "Languages",
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.black,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                          child: Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: resume.languages.map((lang) {
-                              return Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                  vertical: 8,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFE8F0FE),
-                                  borderRadius: BorderRadius.circular(20),
-                                ),
-                                child: Text(
-                                  lang,
-                                  style: const TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w500,
-                                    color: Color(0xFF1E40AF),
-                                  ),
-                                ),
-                              );
-                            }).toList(),
-                          ),
-                        ),
-                        const SizedBox(height: 32),
-                      ],
-                    ),
+                  ProfileCredentials(
+                    certifications: resume?.certifications ?? [],
+                    languages: resume?.languages ?? [],
+                    awards:
+                        resumeData?.awardsAndHonors
+                            .map((award) => award.toJson())
+                            .toList() ??
+                        [],
+                  ),
 
                   // ==================== EXPERIENCE SECTION ====================
                   if (resumeData?.experiences != null &&

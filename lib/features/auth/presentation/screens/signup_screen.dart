@@ -274,8 +274,8 @@ class _SignupScreenState extends State<SignupScreen> {
                           valueListenable: _selectedRole,
                           builder: (context, role, _) => Text(
                             role == 'company'
-                                ? 'Company Name (160 characters max) *'
-                                : 'First Name (20 characters max) *',
+                                ? 'Company Name *'
+                                : 'First Name *',
                             style: TextStyle(
                               color: AppColors.textBlack,
                               fontSize: 14,
@@ -334,7 +334,7 @@ class _SignupScreenState extends State<SignupScreen> {
                           builder: (context, role, _) => Text(
                             role == 'company'
                                 ? 'Company Suffix (optional)'
-                                : 'Surname (40 characters max) *',
+                                : 'Surname *',
                             style: TextStyle(
                               color: AppColors.textBlack,
                               fontSize: 14,
@@ -409,6 +409,14 @@ class _SignupScreenState extends State<SignupScreen> {
                         ValueListenableBuilder<String>(
                           valueListenable: _selectedRole,
                           builder: (context, role, _) => TextFormField(
+                            maxLength: 254,
+                            buildCounter:
+                                (
+                                  _, {
+                                  required currentLength,
+                                  required isFocused,
+                                  maxLength,
+                                }) => null,
                             controller: _emailTEController,
                             focusNode: _emailFocus,
                             keyboardType: TextInputType.emailAddress,

@@ -20,7 +20,6 @@ class ContactUsController extends BaseController {
     required String firstName,
     required String lastName,
     required String address,
-    required String phoneNumber,
     required String subject,
     required String message,
   }) async {
@@ -28,7 +27,6 @@ class ContactUsController extends BaseController {
       firstName: firstName,
       lastName: lastName,
       address: address,
-      phoneNumber: phoneNumber,
       subject: subject,
       message: message,
     );

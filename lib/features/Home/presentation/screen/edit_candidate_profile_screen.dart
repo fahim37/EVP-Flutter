@@ -430,6 +430,7 @@ class EditCandidateProfileScreen extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         TextFormField(
+          maxLength: 1400,
           controller: controller.aboutMeController,
           maxLines: 6,
           decoration: InputDecoration(
@@ -444,10 +445,10 @@ class EditCandidateProfileScreen extends StatelessWidget {
           },
           validator: (value) => FormValidation.about(value),
           autovalidateMode: AutovalidateMode.onUserInteraction,
-          inputFormatters: [AboutWordLimitFormatter()],
+          inputFormatters: [AboutCharacterLimitFormatter()],
         ),
         const SizedBox(height: 4),
-        AboutWordCounter(controller: controller.aboutMeController),
+        AboutCharacterCounter(controller: controller.aboutMeController),
       ],
     );
   }
@@ -520,6 +521,14 @@ class EditCandidateProfileScreen extends StatelessWidget {
           children: [
             Expanded(
               child: TextField(
+                maxLength: 254,
+                buildCounter:
+                    (
+                      _, {
+                      required currentLength,
+                      required isFocused,
+                      maxLength,
+                    }) => null,
                 controller: textCtrl,
                 decoration: InputDecoration(
                   hintText: hint,

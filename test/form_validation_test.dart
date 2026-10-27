@@ -35,129 +35,24 @@ String? candidate({
 );
 
 void main() {
-  group('Contact subjects', () {
+  for (final item in <String, int>{'Subject': 50, 'Message': 500}.entries) {
+    final validate = item.key == 'Subject'
+        ? FormValidation.contactSubject
+        : FormValidation.contactMessage;
+    final formatter = CharacterLimitFormatter(item.value);
     test(
-      'accept six words, reject seven, and preserve required/minimum rules',
+      '${item.key} character boundaries include single words and whitespace',
       () {
-        expect(FormValidation.contactSubject(words(6)), isNull);
-        expect(
-          FormValidation.contactSubject(
-            ' one\ttwo\nthree\u00a0four  five six ',
-          ),
-          isNull,
-        );
-        for (final value in [
-          words(7),
-          words(100),
-          words(7).replaceAll(' ', '\n\t\u00a0'),
-        ]) {
-          expect(
-            FormValidation.contactSubject(value),
-            FormValidation.contactSubjectLimitMessage,
-          );
+        expect(validate('A' * item.value), isNull);
+        for (final value in ['A' * (item.value + 1), 'word ' * item.value]) {
+          expect(validate(value), isNotNull);
         }
-        for (final value in [null, '', ' \t ', 'ab']) {
-          expect(FormValidation.contactSubject(value), isNotNull);
+        for (final value in [null, '', 'ab']) {
+          expect(validate(value), isNotNull);
         }
-      },
-    );
-
-    test(
-      'formatter rejects paste/IME overflow and permits replacement/deletion',
-      () {
-        final formatter = ContactSubjectWordLimitFormatter();
-        final limit = TextEditingValue(text: words(6));
-        for (final text in [
-          words(7),
-          words(100),
-          words(7).replaceAll(' ', '\t\u00a0'),
-        ]) {
-          final overflow = TextEditingValue(
-            text: text,
-            composing: const TextRange(start: 0, end: 4),
-          );
-          expect(formatter.formatEditUpdate(limit, overflow), limit);
-          expect(
-            formatter.formatEditUpdate(TextEditingValue.empty, overflow),
-            TextEditingValue.empty,
-          );
-        }
-        final replacement = TextEditingValue(text: '${words(5)} changed');
-        expect(formatter.formatEditUpdate(limit, replacement), replacement);
-        final shorter = TextEditingValue(text: words(5));
-        expect(formatter.formatEditUpdate(limit, shorter), shorter);
-        final repair = TextEditingValue(text: words(7));
-        expect(
-          formatter.formatEditUpdate(TextEditingValue(text: words(8)), repair),
-          repair,
-        );
-        expect(
-          FormValidation.contactSubject(repair.text),
-          FormValidation.contactSubjectLimitMessage,
-        );
-      },
-    );
-
-    for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
-      testWidgets('subject input stays at six words on $platform', (
-        tester,
-      ) async {
-        final controller = TextEditingController();
-        addTearDown(controller.dispose);
-        await tester.pumpWidget(
-          MaterialApp(
-            theme: ThemeData(platform: platform),
-            home: Scaffold(
-              body: TextFormField(
-                controller: controller,
-                inputFormatters: [ContactSubjectWordLimitFormatter()],
-                validator: FormValidation.contactSubject,
-                autovalidateMode: AutovalidateMode.onUserInteraction,
-              ),
-            ),
-          ),
-        );
-        await tester.enterText(find.byType(TextFormField), words(6));
-        expect(FormValidation.wordCount(controller.text), 6);
-        await tester.enterText(find.byType(TextFormField), words(7));
-        expect(FormValidation.wordCount(controller.text), 6);
-        controller.text = words(7);
-        await tester.pump();
-        expect(
-          find.text(FormValidation.contactSubjectLimitMessage),
-          findsOneWidget,
-        );
-      });
-    }
-  });
-
-  group('Contact messages', () {
-    test(
-      'allow 50 words, reject 51 and preserve required/minimum validation',
-      () {
-        expect(FormValidation.contactMessage(words(50)), isNull);
-        expect(
-          FormValidation.contactMessage(words(51)),
-          FormValidation.contactMessageLimitMessage,
-        );
-        expect(
-          FormValidation.contactMessage(
-            words(51).replaceAll(' ', '\n\t\u00a0'),
-          ),
-          FormValidation.contactMessageLimitMessage,
-        );
-        expect(FormValidation.contactMessage(''), isNotNull);
-        expect(FormValidation.contactMessage('short'), isNotNull);
-      },
-    );
-
-    test(
-      'formatter rejects paste/IME overflow and permits replacement/deletion',
-      () {
-        final formatter = ContactMessageWordLimitFormatter();
-        final limit = TextEditingValue(text: words(50));
+        final limit = TextEditingValue(text: 'A' * item.value);
         final overflow = TextEditingValue(
-          text: words(51),
+          text: 'A' * (item.value + 1),
           composing: const TextRange(start: 0, end: 4),
         );
         expect(formatter.formatEditUpdate(limit, overflow), limit);
@@ -165,20 +60,21 @@ void main() {
           formatter.formatEditUpdate(TextEditingValue.empty, overflow),
           TextEditingValue.empty,
         );
-        final replacement = TextEditingValue(text: '${words(49)} changed');
+        final repair = TextEditingValue(text: 'A' * (item.value + 5));
+        expect(
+          formatter.formatEditUpdate(
+            TextEditingValue(text: 'A' * (item.value + 10)),
+            repair,
+          ),
+          repair,
+        );
+        final replacement = TextEditingValue(text: 'B' * item.value);
         expect(formatter.formatEditUpdate(limit, replacement), replacement);
-        final shorter = TextEditingValue(text: words(49));
-        expect(formatter.formatEditUpdate(limit, shorter), shorter);
-        final legacy = TextEditingValue(text: words(60));
-        final repair = TextEditingValue(text: words(59));
-        expect(formatter.formatEditUpdate(legacy, repair), repair);
-        expect(FormValidation.contactMessage(repair.text), isNotNull);
       },
     );
-
     for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
       testWidgets(
-        'contact message typing/paste stays at 50 words on $platform',
+        '${item.key} typing, paste and programmatic validation on $platform',
         (tester) async {
           final controller = TextEditingController();
           addTearDown(controller.dispose);
@@ -188,27 +84,27 @@ void main() {
               home: Scaffold(
                 body: TextFormField(
                   controller: controller,
-                  inputFormatters: [ContactMessageWordLimitFormatter()],
-                  validator: FormValidation.contactMessage,
+                  inputFormatters: [formatter],
+                  validator: validate,
                   autovalidateMode: AutovalidateMode.onUserInteraction,
                 ),
               ),
             ),
           );
-          await tester.enterText(find.byType(TextFormField), words(50));
-          expect(FormValidation.wordCount(controller.text), 50);
-          await tester.enterText(find.byType(TextFormField), words(51));
-          expect(FormValidation.wordCount(controller.text), 50);
-          controller.text = words(51);
-          await tester.pump();
-          expect(
-            find.text(FormValidation.contactMessageLimitMessage),
-            findsOneWidget,
+          await tester.enterText(find.byType(TextFormField), 'A' * item.value);
+          expect(controller.text.length, item.value);
+          await tester.enterText(
+            find.byType(TextFormField),
+            'A' * (item.value + 1),
           );
+          expect(controller.text.length, item.value);
+          controller.text = 'A' * (item.value + 1);
+          await tester.pump();
+          expect(validate(controller.text), isNotNull);
         },
       );
     }
-  });
+  }
 
   group('URL fields', () {
     test('accept empty optional fields and absolute URLs used by web zod', () {
@@ -251,60 +147,34 @@ void main() {
   });
 
   group('About fields', () {
-    test('count words across spaces, tabs, newlines and unicode spaces', () {
-      expect(FormValidation.wordCount(' \n one\t two   three\u00a0four '), 4);
-      expect(FormValidation.wordCount(' \n\t '), 0);
-      expect(FormValidation.about(words(200)), isNull);
-      expect(
-        FormValidation.about(words(201)),
-        FormValidation.aboutLimitMessage,
-      );
+    test('uses a 1400-character limit, including a single long word', () {
+      expect(FormValidation.about('A' * 1400), isNull);
+      expect(FormValidation.about('A' * 1401), isNotNull);
+      expect(FormValidation.about('word ' * 281), isNotNull);
       expect(FormValidation.about('   '), isNotNull);
-      expect(FormValidation.about(''), isNotNull);
       expect(FormValidation.about('one'), isNull);
     });
-
     test(
-      'reject extra typed or pasted words and allow replacement/deletion',
+      'IME, paste, replacement, deletion and legacy repair preserve text',
       () {
-        final formatter = AboutWordLimitFormatter();
-        final atLimit = TextEditingValue(text: words(200));
+        final formatter = AboutCharacterLimitFormatter();
+        final limit = TextEditingValue(text: 'A' * 1400);
         expect(
           formatter.formatEditUpdate(
-            atLimit,
-            TextEditingValue(text: words(201)),
+            limit,
+            TextEditingValue(
+              text: 'A' * 1401,
+              composing: const TextRange(start: 0, end: 4),
+            ),
           ),
-          atLimit,
+          limit,
         );
-        expect(
-          formatter.formatEditUpdate(
-            TextEditingValue.empty,
-            TextEditingValue(text: words(300)),
-          ),
-          TextEditingValue.empty,
-        );
-        final replacement = TextEditingValue(text: '${words(199)} changed');
-        expect(formatter.formatEditUpdate(atLimit, replacement), replacement);
-        final shorter = TextEditingValue(text: words(199));
-        expect(formatter.formatEditUpdate(atLimit, shorter), shorter);
-      },
-    );
-
-    test(
-      'enforce the limit during IME composition and permit repairing legacy bios',
-      () {
-        final formatter = AboutWordLimitFormatter();
-        final old = TextEditingValue(text: words(200));
-        final composing = TextEditingValue(
-          text: words(201),
-          composing: const TextRange(start: 0, end: 4),
-        );
-        expect(formatter.formatEditUpdate(old, composing), old);
-        expect(FormValidation.about(composing.text), isNotNull);
-        final legacy = TextEditingValue(text: words(250));
-        final repairing = TextEditingValue(text: words(240));
-        expect(formatter.formatEditUpdate(legacy, repairing), repairing);
-        expect(FormValidation.about(repairing.text), isNotNull);
+        final replacement = TextEditingValue(text: 'B' * 1400);
+        expect(formatter.formatEditUpdate(limit, replacement), replacement);
+        final legacy = TextEditingValue(text: 'A' * 1600);
+        final repair = TextEditingValue(text: 'A' * 1500);
+        expect(formatter.formatEditUpdate(legacy, repair), repair);
+        expect(FormValidation.about(repair.text), isNotNull);
       },
     );
   });
@@ -349,7 +219,7 @@ void main() {
         candidate(skills: List.generate(31, (i) => 'Skill $i')),
         isNotNull,
       );
-      expect(candidate(about: words(201)), FormValidation.aboutLimitMessage);
+      expect(candidate(about: 'A' * 1401), FormValidation.aboutLimitMessage);
       expect(
         candidate(creating: false, about: ''),
         'About section is required',
@@ -425,33 +295,36 @@ void main() {
     );
   });
 
-  test('company postcodes stay text and create/edit lengths differ', () {
-    String? validate({
-      bool creating = true,
-      String postcode = 'SW1A 1AA',
-      String about = 'About us',
-    }) => FormValidation.company(
-      creating: creating,
-      name: 'Acme',
-      emailAddress: 'company@example.com',
-      country: 'UK',
-      city: 'London',
-      zipcode: postcode,
-      industry: 'Technology',
-      aboutUs: about,
-      socialUrls: const [],
-    );
-    expect(validate(), isNull);
-    expect(validate(postcode: '00123'), isNull);
-    expect(validate(postcode: ''), isNull);
-    expect(validate(postcode: 'a' * 21), isNotNull);
-    expect(validate(creating: false, postcode: 'a' * 21), isNull);
-    expect(validate(about: words(201)), FormValidation.aboutLimitMessage);
-    expect(validate(about: ''), isNotNull);
-  });
+  test(
+    'company postcodes stay text and both create/edit lengths are bounded',
+    () {
+      String? validate({
+        bool creating = true,
+        String postcode = 'SW1A 1AA',
+        String about = 'About us',
+      }) => FormValidation.company(
+        creating: creating,
+        name: 'Acme',
+        emailAddress: 'company@example.com',
+        country: 'UK',
+        city: 'London',
+        zipcode: postcode,
+        industry: 'Technology',
+        aboutUs: about,
+        socialUrls: const [],
+      );
+      expect(validate(), isNull);
+      expect(validate(postcode: '00123'), isNull);
+      expect(validate(postcode: ''), isNull);
+      expect(validate(postcode: 'a' * 21), isNotNull);
+      expect(validate(creating: false, postcode: 'a' * 21), isNotNull);
+      expect(validate(about: 'A' * 1401), FormValidation.aboutLimitMessage);
+      expect(validate(about: ''), isNotNull);
+    },
+  );
 
   test(
-    'recruiter About requires one to 200 words while other fields are checked',
+    'recruiter About requires one to 1400 characters while other fields are checked',
     () {
       expect(
         FormValidation.recruiter(
@@ -478,7 +351,7 @@ void main() {
           firstName: 'Alex',
           title: 'Recruiter',
           country: 'UK',
-          bio: words(201),
+          bio: 'A' * 1401,
           socialUrls: [],
         ),
         FormValidation.aboutLimitMessage,
@@ -570,7 +443,7 @@ void main() {
   });
 
   for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
-    testWidgets('About typing/paste stays at 200 words on $platform', (
+    testWidgets('About typing/paste stays at 1400 characters on $platform', (
       tester,
     ) async {
       final controller = TextEditingController();
@@ -581,18 +454,18 @@ void main() {
           home: Scaffold(
             body: TextFormField(
               controller: controller,
-              inputFormatters: [AboutWordLimitFormatter()],
+              inputFormatters: [AboutCharacterLimitFormatter()],
               validator: (value) => FormValidation.about(value),
               autovalidateMode: AutovalidateMode.onUserInteraction,
             ),
           ),
         ),
       );
-      await tester.enterText(find.byType(TextFormField), words(200));
-      expect(FormValidation.wordCount(controller.text), 200);
-      await tester.enterText(find.byType(TextFormField), words(201));
-      expect(FormValidation.wordCount(controller.text), 200);
-      controller.text = words(201); // Prefilled values still need validation.
+      await tester.enterText(find.byType(TextFormField), 'A' * 1400);
+      expect(controller.text.length, 1400);
+      await tester.enterText(find.byType(TextFormField), 'A' * 1401);
+      expect(controller.text.length, 1400);
+      controller.text = 'A' * 1401; // Prefilled values still need validation.
       await tester.pump();
       expect(find.text(FormValidation.aboutLimitMessage), findsOneWidget);
     });
@@ -619,7 +492,7 @@ void main() {
     await tester.enterText(find.byType(TextFormField), 'invalid');
     await tester.pump();
     expect(find.text('Invalid email address'), findsOneWidget);
-    await tester.enterText(find.byType(TextFormField), 'a' * 101);
-    expect(controller.text.length, 100);
+    await tester.enterText(find.byType(TextFormField), 'a' * 255);
+    expect(controller.text.length, 254);
   });
 }

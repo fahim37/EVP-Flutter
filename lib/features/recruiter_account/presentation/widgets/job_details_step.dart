@@ -334,7 +334,7 @@ class _JobDetailsStepState extends State<JobDetailsStep> {
 
               // ---------------- Job Title ----------------
               const Text(
-                'Job Title (100 characters max) *',
+                'Job Title *',
                 style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
               ),
               const SizedBox(height: 6),
@@ -421,6 +421,14 @@ class _JobDetailsStepState extends State<JobDetailsStep> {
               SizedBox(
                 height: 50,
                 child: TextFormField(
+                  maxLength: 254,
+                  buildCounter:
+                      (
+                        _, {
+                        required currentLength,
+                        required isFocused,
+                        maxLength,
+                      }) => null,
                   controller: _vacanciesTEController,
                   focusNode: _vacanciesFocusNode,
                   onChanged: (value) => controller.vacancies.value = value,
@@ -847,6 +855,14 @@ class _JobDetailsStepState extends State<JobDetailsStep> {
                 final selectedCurrency = controller.selectedCurrency.value;
 
                 return TextFormField(
+                  maxLength: 254,
+                  buildCounter:
+                      (
+                        _, {
+                        required currentLength,
+                        required isFocused,
+                        maxLength,
+                      }) => null,
                   controller: _compensationTEController,
                   focusNode: _compensationFocusNode,
                   onChanged: (value) => controller.compensation.value = value,
@@ -1127,6 +1143,14 @@ class _JobDetailsStepState extends State<JobDetailsStep> {
 
                 // Search field
                 TextField(
+                  maxLength: 254,
+                  buildCounter:
+                      (
+                        _, {
+                        required currentLength,
+                        required isFocused,
+                        maxLength,
+                      }) => null,
                   controller: searchController,
                   decoration: InputDecoration(
                     hintText: 'Search $title',
@@ -1213,6 +1237,10 @@ class _JobDetailsStepState extends State<JobDetailsStep> {
         SizedBox(
           height: 10, // Controls the space for error message
           child: TextFormField(
+            maxLength: 254,
+            buildCounter:
+                (_, {required currentLength, required isFocused, maxLength}) =>
+                    null,
             initialValue: currentValue ?? '',
             decoration: const InputDecoration(
               border: InputBorder.none,
@@ -1280,6 +1308,14 @@ class _JobDetailsStepState extends State<JobDetailsStep> {
                       vertical: 8,
                     ),
                     child: TextField(
+                      maxLength: 254,
+                      buildCounter:
+                          (
+                            _, {
+                            required currentLength,
+                            required isFocused,
+                            maxLength,
+                          }) => null,
                       controller: searchController,
                       decoration: InputDecoration(
                         hintText: 'Search...',

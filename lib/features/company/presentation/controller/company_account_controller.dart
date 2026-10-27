@@ -421,6 +421,14 @@ class CompanyAccountController extends BaseController {
 
             // Search Bar
             TextField(
+              maxLength: 254,
+              buildCounter:
+                  (
+                    _, {
+                    required currentLength,
+                    required isFocused,
+                    maxLength,
+                  }) => null,
               controller: searchController,
               decoration: InputDecoration(
                 hintText: "Search by name or email...",

@@ -44,6 +44,10 @@ class EditExperienceFormSection extends StatelessWidget {
         children: [
           // Job Title
           TextFormField(
+            maxLength: 100,
+            buildCounter:
+                (_, {required currentLength, required isFocused, maxLength}) =>
+                    null,
             initialValue: exp['jobTitle'],
             decoration: _inputDecoration('Job Title', 'Job Title'),
             onChanged: (v) {
@@ -55,7 +59,11 @@ class EditExperienceFormSection extends StatelessWidget {
 
           // Company Name
           TextFormField(
-             initialValue: exp['companyName'],
+            maxLength: 160,
+            buildCounter:
+                (_, {required currentLength, required isFocused, maxLength}) =>
+                    null,
+            initialValue: exp['companyName'],
             decoration: _inputDecoration('Company Name', 'Company Name'),
             onChanged: (v) {
               exp['companyName'] = v;
@@ -189,7 +197,8 @@ class EditExperienceFormSection extends StatelessWidget {
           Text('Job Description', style: theme.textTheme.bodyMedium),
           const SizedBox(height: 6),
           TextFormField(
-             initialValue: exp['description'],
+            maxLength: 1400,
+            initialValue: exp['description'],
             maxLines: 4,
             minLines: 4,
             decoration: InputDecoration(

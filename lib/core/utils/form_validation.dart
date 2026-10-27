@@ -7,40 +7,68 @@ class FormValidation {
   static int? fieldLimit(String label) {
     final key = label.replaceAll(RegExp(r'[^a-zA-Z]'), '').toLowerCase();
     return const <String, int>{
-      'firstname': 20,
-      'lastname': 40,
-      'surname': 40,
-      'surename': 40,
-      'companyname': 160,
-      'company': 160,
-      'jobtitle': 100,
-      'currentposition': 100,
-      'position': 100,
-    }[key];
+          'firstname': 20,
+          'lastname': 40,
+          'surname': 40,
+          'surename': 40,
+          'companyname': 160,
+          'company': 160,
+          'jobtitle': 100,
+          'currentposition': 100,
+          'position': 100,
+          'email': 254,
+          'emailaddress': 254,
+          'cemail': 254,
+          'about': 1400,
+          'aboutme': 1400,
+          'aboutus': 1400,
+          'aboutsection': 1400,
+          'bio': 1400,
+          'jobdescription': 1400,
+          'description': 1400,
+          'awardshortdescription': 500,
+          'subject': 50,
+          'yourmessage': 500,
+          'message': 500,
+          'country': 100,
+          'city': 100,
+          'zipcode': 20,
+          'zip': 20,
+          'industry': 100,
+          'department': 100,
+          'role': 100,
+          'institution': 150,
+          'institutename': 150,
+          'degree': 100,
+          'fieldofstudy': 100,
+          'title': 150,
+          'programname': 150,
+          'programmename': 150,
+          'language': 50,
+          'certification': 100,
+          'url': 2048,
+          'website': 200,
+          'companywebsite': 200,
+          'phonenumber': 50,
+          'phone': 50,
+          'question': 500,
+        }[key] ??
+        254;
   }
 
   static String fieldLabel(String label) {
-    final limit = fieldLimit(label);
-    if (limit == null) return label;
-    final name = label
-        .replaceAll('*', '')
-        .trim()
-        .split(' ')
-        .map(
-          (word) => word.isEmpty
-              ? word
-              : '${word[0].toUpperCase()}${word.substring(1)}',
-        )
-        .join(' ');
-    return '$name ($limit characters max)${label.contains('*') ? ' *' : ''}';
+    return label;
   }
 
-  static const aboutWordLimit = 200;
-  static const aboutLimitMessage = 'About section cannot exceed 200 words';
-  static const contactMessageWordLimit = 50;
-  static const contactMessageLimitMessage = 'Message cannot exceed 50 words.';
-  static const contactSubjectWordLimit = 6;
-  static const contactSubjectLimitMessage = 'Subject cannot exceed 6 words.';
+  static const aboutCharacterLimit = 1400;
+  static const aboutLimitMessage =
+      'About section can be at most 1400 characters';
+  static const contactMessageCharacterLimit = 500;
+  static const contactMessageLimitMessage =
+      'Message can be at most 500 characters';
+  static const contactSubjectCharacterLimit = 50;
+  static const contactSubjectLimitMessage =
+      'Subject can be at most 50 characters';
 
   static int wordCount(String text) => RegExp(r'\S+').allMatches(text).length;
 
@@ -57,7 +85,8 @@ class FormValidation {
     if (minLength != null && text.length < minLength) {
       return '$label must be at least $minLength characters.';
     }
-    if (maxLength != null && text.length > maxLength) {
+    maxLength ??= fieldLimit(label) ?? 254;
+    if ((value ?? '').length > maxLength) {
       return '$label can be at most $maxLength characters';
     }
     return null;
@@ -71,7 +100,7 @@ class FormValidation {
     ).hasMatch(text)) {
       return 'Invalid email address';
     }
-    return FormValidation.text(text, 'Email', maxLength: maxLength);
+    return FormValidation.text(text, 'Email', maxLength: 254);
   }
 
   static String? registrationName(
@@ -108,12 +137,13 @@ class FormValidation {
 
   static String? registrationEmail(String? value) =>
       RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]{2,}$').hasMatch((value ?? '').trim())
-      ? null
+      ? text(value, 'Email', maxLength: 254)
       : 'Please enter a valid email address.';
 
   static String? contactEmail(String? value) {
     final text = (value ?? '').trim();
     if (text.isEmpty) return 'Email is required.';
+    if (text.length > 254) return 'Email can be at most 254 characters';
     return RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(text)
         ? null
         : 'Please enter a valid email address.';
@@ -122,7 +152,7 @@ class FormValidation {
   static String? contactSubject(String? value) {
     final error = text(value, 'Subject', required: true, minLength: 3);
     if (error != null) return error;
-    return wordCount(value ?? '') > contactSubjectWordLimit
+    return (value ?? '').length > contactSubjectCharacterLimit
         ? contactSubjectLimitMessage
         : null;
   }
@@ -130,7 +160,7 @@ class FormValidation {
   static String? contactMessage(String? value) {
     final error = text(value, 'Message', required: true, minLength: 10);
     if (error != null) return error;
-    return wordCount(value ?? '') > contactMessageWordLimit
+    return (value ?? '').length > contactMessageCharacterLimit
         ? contactMessageLimitMessage
         : null;
   }
@@ -226,11 +256,13 @@ class FormValidation {
     }
   }
 
-  /// All mobile About fields require 1-200 words, on creation and editing.
+  /// All mobile About fields require 1-1400 characters, on creation and editing.
   static String? about(String? value) {
     final error = text(value, 'About section', required: true);
     if (error != null) return error;
-    return wordCount(value ?? '') > aboutWordLimit ? aboutLimitMessage : null;
+    return (value ?? '').length > aboutCharacterLimit
+        ? aboutLimitMessage
+        : null;
   }
 
   static List<TextInputFormatter> limit(int? length) => [
@@ -292,7 +324,7 @@ class FormValidation {
     required List<String> socialUrls,
   }) => <String?>[
     text(name, 'Company name', required: true, maxLength: 160),
-    email(emailAddress, maxLength: creating ? 100 : null),
+    email(emailAddress, maxLength: 254),
     text(country, 'Country', required: true, maxLength: creating ? 50 : null),
     text(city, 'City', required: true, maxLength: creating ? 50 : null),
     text(zipcode, 'Zip code', maxLength: creating ? 20 : null),
@@ -443,6 +475,13 @@ class FormValidation {
           end.isEmpty) {
         errors.add('End date is required unless Current Position is checked');
       }
+      errors.add(
+        text(
+          exp['description']?.toString(),
+          'Job description',
+          maxLength: 1400,
+        ),
+      );
       if (!creating) {
         errors.add(
           dateOrder(exp['startDate']?.toString(), end, current: current),
@@ -455,7 +494,7 @@ class FormValidation {
           'country': 100,
           'city': 100,
           'zip': 20,
-          'description': 2000,
+          'description': 1400,
           'jobCategory': 50,
           'startDate': 30,
           'endDate': 30,
@@ -496,14 +535,14 @@ class FormValidation {
         );
       }
     }
-    if (creating) {
+    {
       for (final award in awards) {
         for (final entry in {
           'title': 150,
           'programName': 150,
           'programeName': 150,
           'date': 30,
-          'description': 1000,
+          'description': 500,
         }.entries) {
           errors.add(
             text(
@@ -519,53 +558,32 @@ class FormValidation {
   }
 }
 
-/// Handles typing, paste, selection replacement and IME completion equally on
-/// Android and iOS. An over-limit edit is rejected without rewriting the bio.
-class AboutWordLimitFormatter extends TextInputFormatter {
+/// Rejects over-limit typing and paste while allowing existing long text to
+/// be repaired. Never truncates a saved value when a form opens.
+class CharacterLimitFormatter extends TextInputFormatter {
+  CharacterLimitFormatter(this.maxLength);
+  final int maxLength;
   @override
   TextEditingValue formatEditUpdate(
     TextEditingValue oldValue,
     TextEditingValue newValue,
-  ) {
-    return FormValidation.wordCount(newValue.text) <=
-                FormValidation.aboutWordLimit ||
-            FormValidation.wordCount(newValue.text) <
-                FormValidation.wordCount(oldValue.text)
-        ? newValue
-        : oldValue;
-  }
+  ) =>
+      newValue.text.length <= maxLength ||
+          newValue.text.length < oldValue.text.length
+      ? newValue
+      : oldValue;
 }
 
-/// Applies the contact message limit to typing, paste and selection edits on
-/// both Android and iOS, while allowing an over-limit value to be shortened.
-class ContactMessageWordLimitFormatter extends TextInputFormatter {
-  @override
-  TextEditingValue formatEditUpdate(
-    TextEditingValue oldValue,
-    TextEditingValue newValue,
-  ) {
-    return FormValidation.wordCount(newValue.text) <=
-                FormValidation.contactMessageWordLimit ||
-            FormValidation.wordCount(newValue.text) <
-                FormValidation.wordCount(oldValue.text)
-        ? newValue
-        : oldValue;
-  }
+class AboutCharacterLimitFormatter extends CharacterLimitFormatter {
+  AboutCharacterLimitFormatter() : super(FormValidation.aboutCharacterLimit);
 }
 
-/// Rejects subject typing, paste and IME edits beyond six words while allowing
-/// existing over-limit text to be shortened before submission.
-class ContactSubjectWordLimitFormatter extends TextInputFormatter {
-  @override
-  TextEditingValue formatEditUpdate(
-    TextEditingValue oldValue,
-    TextEditingValue newValue,
-  ) {
-    return FormValidation.wordCount(newValue.text) <=
-                FormValidation.contactSubjectWordLimit ||
-            FormValidation.wordCount(newValue.text) <
-                FormValidation.wordCount(oldValue.text)
-        ? newValue
-        : oldValue;
-  }
+class ContactMessageCharacterLimitFormatter extends CharacterLimitFormatter {
+  ContactMessageCharacterLimitFormatter()
+    : super(FormValidation.contactMessageCharacterLimit);
+}
+
+class ContactSubjectCharacterLimitFormatter extends CharacterLimitFormatter {
+  ContactSubjectCharacterLimitFormatter()
+    : super(FormValidation.contactSubjectCharacterLimit);
 }

@@ -394,7 +394,7 @@ class _RecruiterPageScreenState extends State<RecruiterPageScreen> {
                 //           // HEADER ROW
                 //         Row(
                 //           children: const [
-                //             SizedBox(width: 200, child: Text("Job Title (100 characters max)", style: TextStyle(fontWeight: FontWeight.bold))),
+                //             SizedBox(width: 200, child: Text("Job Title", style: TextStyle(fontWeight: FontWeight.bold))),
                 //             SizedBox(width: 100, child: Text("Status", style: TextStyle(fontWeight: FontWeight.bold))),
                 //             SizedBox(width: 140, child: Text("Ordered", style: TextStyle(fontWeight: FontWeight.bold))),
                 //             SizedBox(width: 140, child: Text("Published", style: TextStyle(fontWeight: FontWeight.bold))),

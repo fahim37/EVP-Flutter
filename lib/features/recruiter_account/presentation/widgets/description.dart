@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+
 Widget buildDescriptionField(TextEditingController controller) {
   return TextField(
+    maxLength: 1400,
     controller: controller,
     maxLines: 6,
     decoration: InputDecoration(

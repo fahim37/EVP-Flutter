@@ -30,32 +30,27 @@ class PhotoBioSection extends StatelessWidget {
 
         AspectRatio(
           aspectRatio: 1,
-          child: Obx(
-                () {
-              final path = controller.photoPath.value;
+          child: Obx(() {
+            final path = controller.photoPath.value;
 
-              return InkWell(
-                onTap: controller.pickPhoto,
-                child: Container(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.grey.shade300),
-                    color: Colors.white,
-                  ),
-                  padding: const EdgeInsets.all(16),
-                  child: path == null
-                      ? _PhotoPlaceholder(theme: theme)
-                      : ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: Image.file(
-                      File(path),
-                      fit: BoxFit.cover,
-                    ),
-                  ),
+            return InkWell(
+              onTap: controller.pickPhoto,
+              child: Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Colors.grey.shade300),
+                  color: Colors.white,
                 ),
-              );
-            },
-          ),
+                padding: const EdgeInsets.all(16),
+                child: path == null
+                    ? _PhotoPlaceholder(theme: theme)
+                    : ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: Image.file(File(path), fit: BoxFit.cover),
+                      ),
+              ),
+            );
+          }),
         ),
 
         const SizedBox(height: 16),
@@ -79,6 +74,7 @@ class PhotoBioSection extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             child: TextFormField(
+              maxLength: 1400,
               controller: controller.aboutMeController,
               maxLines: 6,
               minLines: 4,
@@ -90,14 +86,14 @@ class PhotoBioSection extends StatelessWidget {
               ),
               validator: (value) => FormValidation.about(value),
               autovalidateMode: AutovalidateMode.onUserInteraction,
-              inputFormatters: [AboutWordLimitFormatter()],
+              inputFormatters: [AboutCharacterLimitFormatter()],
             ),
           ),
         ),
 
         const SizedBox(height: 4),
 
-        AboutWordCounter(controller: controller.aboutMeController),
+        AboutCharacterCounter(controller: controller.aboutMeController),
       ],
     );
   }

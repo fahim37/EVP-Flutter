@@ -70,6 +70,14 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                   child: Column(
                     children: [
                       TextFormField(
+                        maxLength: 254,
+                        buildCounter:
+                            (
+                              _, {
+                              required currentLength,
+                              required isFocused,
+                              maxLength,
+                            }) => null,
                         controller: _emailController,
                         focusNode: _emailFocus,
                         keyboardType: TextInputType.emailAddress,

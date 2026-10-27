@@ -41,14 +41,15 @@ class Bio extends StatelessWidget {
 
         SizedBox(height: 4),
         TextFormField(
+          maxLength: 1400,
           controller: _descriptionTController,
           maxLines: 8,
           minLines: 3,
           validator: FormValidation.about,
-          inputFormatters: [AboutWordLimitFormatter()],
+          inputFormatters: [AboutCharacterLimitFormatter()],
           onChanged: (value) {
-            descriptionController.wordCount.value =
-                descriptionController.countWords(value);
+            descriptionController.characterCount.value = descriptionController
+                .countCharacters(value);
           },
 
           decoration: InputDecoration(
@@ -80,7 +81,7 @@ class Bio extends StatelessWidget {
           autovalidateMode: AutovalidateMode.onUserInteraction,
         ),
         const SizedBox(height: 6),
-        AboutWordCounter(controller: _descriptionTController),
+        AboutCharacterCounter(controller: _descriptionTController),
       ],
     );
   }

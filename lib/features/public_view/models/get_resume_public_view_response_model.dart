@@ -1,4 +1,6 @@
+import 'package:giveandtake/core/utils/profile_credentials.dart';
 import 'package:giveandtake/core/utils/profile_history.dart';
+
 // class GetResumePublicViewResponseModel {
 //   final bool? deactivate;
 //   final Resume? resume;
@@ -283,7 +285,7 @@ import 'package:giveandtake/core/utils/profile_history.dart';
 //       id: json['_id'],
 //       title: json['title'],
 //       description: json['description'],
-//       programeName: json['programeName'],
+//       programeName: awardProgrammeName(json),
 //       programeDate: json['programeDate'] != null
 //           ? DateTime.parse(json['programeDate'])
 //           : null,
@@ -466,13 +468,8 @@ class Resume {
       country: json['country'],
       city: json['city'],
       email: json['email'],
-      certifications:
-          (json['certifications'] as List?)
-              ?.map((e) => e.toString())
-              .toList() ??
-          [],
-      languages:
-          (json['languages'] as List?)?.map((e) => e.toString()).toList() ?? [],
+      certifications: credentialNames(json['certifications']),
+      languages: credentialNames(json['languages']),
       sLink:
           (json['sLink'] as List?)
               ?.map((e) => SocialLink.fromJson(e))
@@ -563,7 +560,9 @@ class Experience {
       startDate: json['startDate'] != null
           ? parseHistoryDate(json['startDate'])
           : null,
-      endDate: isCurrentHistoryEntry(json, HistoryKind.experience) ? null : parseHistoryDate(json['endDate']),
+      endDate: isCurrentHistoryEntry(json, HistoryKind.experience)
+          ? null
+          : parseHistoryDate(json['endDate']),
       country: json['country'],
       city: json['city'],
       jobCategory: json['jobCategory'],
@@ -617,7 +616,9 @@ class Education {
       startDate: json['startDate'] != null
           ? parseHistoryDate(json['startDate'])
           : null,
-      graduationDate: isCurrentHistoryEntry(json, HistoryKind.education) ? null : parseHistoryDate(json['graduationDate']),
+      graduationDate: isCurrentHistoryEntry(json, HistoryKind.education)
+          ? null
+          : parseHistoryDate(json['graduationDate']),
       instituteName: json['instituteName'],
     );
   }
@@ -654,7 +655,7 @@ class Award {
       id: json['_id'],
       title: json['title'],
       description: json['description'],
-      programeName: json['programeName'],
+      programeName: awardProgrammeName(json),
       programeDate: json['programeDate'] != null
           ? parseHistoryDate(json['programeDate'])
           : null,

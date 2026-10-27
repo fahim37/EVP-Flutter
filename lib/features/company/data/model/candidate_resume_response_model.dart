@@ -1,6 +1,7 @@
+import 'package:giveandtake/core/utils/profile_credentials.dart';
 import 'package:giveandtake/core/utils/profile_history.dart';
-// profile_response_model.dart
 
+// profile_response_model.dart
 
 class CandidateResumeResponseModel {
   final Resume? resume;
@@ -20,21 +21,24 @@ class CandidateResumeResponseModel {
   factory CandidateResumeResponseModel.fromJson(Map<String, dynamic> json) {
     json = orderedProfileData(json);
     return CandidateResumeResponseModel(
-      resume:
-          json['resume'] != null ? Resume.fromJson(json['resume']) : null,
-      experiences: (json['experiences'] as List<dynamic>?)
+      resume: json['resume'] != null ? Resume.fromJson(json['resume']) : null,
+      experiences:
+          (json['experiences'] as List<dynamic>?)
               ?.map((e) => Experience.fromJson(e as Map<String, dynamic>))
               .toList() ??
           [],
-      education: (json['education'] as List<dynamic>?)
+      education:
+          (json['education'] as List<dynamic>?)
               ?.map((e) => Education.fromJson(e as Map<String, dynamic>))
               .toList() ??
           [],
-      awardsAndHonors: (json['awardsAndHonors'] as List<dynamic>?)
+      awardsAndHonors:
+          (json['awardsAndHonors'] as List<dynamic>?)
               ?.map((e) => Award.fromJson(e as Map<String, dynamic>))
               .toList() ??
           [],
-      elevatorPitch: (json['elevatorPitch'] as List<dynamic>?)
+      elevatorPitch:
+          (json['elevatorPitch'] as List<dynamic>?)
               ?.map((e) => ElevatorPitch.fromJson(e as Map<String, dynamic>))
               .toList() ??
           [],
@@ -114,15 +118,10 @@ class Resume {
       country: json['country'] as String?,
       city: json['city'] as String?,
       email: json['email'] as String?,
-      certifications: (json['certifications'] as List<dynamic>?)
-              ?.map((e) => e.toString())
-              .toList() ??
-          [],
-      languages: (json['languages'] as List<dynamic>?)
-              ?.map((e) => e.toString())
-              .toList() ??
-          [],
-      sLink: (json['sLink'] as List<dynamic>?)
+      certifications: credentialNames(json['certifications']),
+      languages: credentialNames(json['languages']),
+      sLink:
+          (json['sLink'] as List<dynamic>?)
               ?.map(
                 (e) => ResumeSocialLink.fromJson(
                   (e as Map?)?.cast<String, dynamic>() ?? <String, dynamic>{},
@@ -130,7 +129,8 @@ class Resume {
               )
               .toList() ??
           [],
-      skills: (json['skills'] as List<dynamic>?)
+      skills:
+          (json['skills'] as List<dynamic>?)
               ?.map((e) => e.toString())
               .toList() ??
           [],
@@ -218,7 +218,9 @@ class Experience {
       startDate: json['startDate'] != null
           ? parseHistoryDate(json['startDate'])
           : null,
-      endDate: isCurrentHistoryEntry(json, HistoryKind.experience) ? null : parseHistoryDate(json['endDate']),
+      endDate: isCurrentHistoryEntry(json, HistoryKind.experience)
+          ? null
+          : parseHistoryDate(json['endDate']),
       country: json['country'] as String? ?? '',
       city: json['city'] as String? ?? '',
       zip: json['zip'] as String? ?? '',
@@ -293,8 +295,8 @@ class Education {
       instituteName: (json['university']?.toString().isNotEmpty == true)
           ? json['university'] as String
           : (json['instituteName']?.toString().isNotEmpty == true)
-              ? json['instituteName'] as String
-              : (json['universityName'] ?? json['institute_name'] ?? '') as String,
+          ? json['instituteName'] as String
+          : (json['universityName'] ?? json['institute_name'] ?? '') as String,
       city: json['city'] as String? ?? '',
       country: json['country'] as String? ?? '',
       degree: json['degree'] as String? ?? '',
@@ -302,7 +304,9 @@ class Education {
       startDate: json['startDate'] != null
           ? parseHistoryDate(json['startDate'])
           : null,
-      graduationDate: isCurrentHistoryEntry(json, HistoryKind.education) ? null : parseHistoryDate(json['graduationDate']),
+      graduationDate: isCurrentHistoryEntry(json, HistoryKind.education)
+          ? null
+          : parseHistoryDate(json['graduationDate']),
       v: json['__v'] as int?,
       createdAt: json['createdAt'] != null
           ? DateTime.tryParse(json['createdAt'])
@@ -361,7 +365,7 @@ class Award {
       id: json['_id'] as String?,
       userId: json['userId'] as String?,
       title: json['title'] as String? ?? '',
-      programeName: json['programeName'] as String? ?? '',
+      programeName: awardProgrammeName(json),
       programeDate: json['programeDate'] != null
           ? parseHistoryDate(json['programeDate'])
           : null,
@@ -396,11 +400,7 @@ class ResumeSocialLink {
   final String label;
   final String url;
 
-  ResumeSocialLink({
-    this.id,
-    required this.label,
-    required this.url,
-  });
+  ResumeSocialLink({this.id, required this.label, required this.url});
 
   factory ResumeSocialLink.fromJson(Map<String, dynamic> json) {
     return ResumeSocialLink(
@@ -535,11 +535,7 @@ class LocalPaths {
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      'original': original,
-      'hls': hls,
-      'key': key,
-    };
+    return {'original': original, 'hls': hls, 'key': key};
   }
 }
 
@@ -562,7 +558,9 @@ class VideoMetadata {
 
   factory VideoMetadata.fromJson(Map<String, dynamic> json) {
     return VideoMetadata(
-      duration: (json['duration'] is num) ? (json['duration'] as num).toDouble() : null,
+      duration: (json['duration'] is num)
+          ? (json['duration'] as num).toDouble()
+          : null,
       format: json['format'] as String?,
       vcodec: json['vcodec'] as String?,
       rotation: json['rotation'] as int?,
@@ -636,4 +634,3 @@ class VideoProcessing {
     };
   }
 }
-

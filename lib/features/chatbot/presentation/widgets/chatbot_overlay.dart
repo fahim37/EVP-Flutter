@@ -256,6 +256,7 @@ class _ChatbotSheetState extends State<_ChatbotSheet> {
                 children: [
                   Expanded(
                     child: TextField(
+                      maxLength: 1400,
                       controller: _inputController,
                       focusNode: _inputFocus,
                       minLines: 1,

@@ -1,11 +1,11 @@
 import 'package:get/get.dart';
 
 class DescriptionController extends GetxController {
-  var wordCount = 0.obs;
-  final int maxWords = 200;
+  var characterCount = 0.obs;
+  final int maxCharacters = 1400;
 
-  int countWords(String text) {
+  int countCharacters(String text) {
     if (text.trim().isEmpty) return 0;
-    return text.trim().split(RegExp(r'\s+')).length;
+    return text.length;
   }
 }

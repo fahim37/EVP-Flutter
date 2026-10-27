@@ -24,7 +24,6 @@ class ContactUsScreen extends StatelessWidget {
   final firstNameController = TextEditingController();
   final lastNameController = TextEditingController();
   final emailController = TextEditingController();
-  final phoneNumberController = TextEditingController();
   final subjectController = TextEditingController();
   final messageController = TextEditingController();
 
@@ -36,8 +35,6 @@ class ContactUsScreen extends StatelessWidget {
     if (lastNameController.text.isEmpty)
       lastNameController.text = member.lastName;
     if (emailController.text.isEmpty) emailController.text = member.email;
-    if (phoneNumberController.text.isEmpty)
-      phoneNumberController.text = member.phone;
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -113,22 +110,13 @@ class ContactUsScreen extends StatelessWidget {
               ),
               const SizedBox(height: 16),
 
-              // Phone
-              _buildTextField(
-                label: "Phone Number",
-                hintText: "Phone Number",
-                controller: phoneNumberController,
-                keyboardType: TextInputType.phone,
-              ),
-              const SizedBox(height: 16),
-
               // Subject
               _buildTextField(
                 label: "Subject",
                 hintText: "Subject",
                 controller: subjectController,
                 validator: FormValidation.contactSubject,
-                inputFormatters: [ContactSubjectWordLimitFormatter()],
+                inputFormatters: [ContactSubjectCharacterLimitFormatter()],
               ),
               ValueListenableBuilder<TextEditingValue>(
                 valueListenable: subjectController,
@@ -137,9 +125,12 @@ class ContactUsScreen extends StatelessWidget {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text('6 words max', style: TextStyle(fontSize: 12)),
+                      const Text(
+                        '50 characters max',
+                        style: TextStyle(fontSize: 12),
+                      ),
                       Text(
-                        '${FormValidation.wordCount(value.text)}/${FormValidation.contactSubjectWordLimit} words',
+                        '${value.text.length}/${FormValidation.contactSubjectCharacterLimit} characters',
                         style: const TextStyle(fontSize: 12),
                       ),
                     ],
@@ -150,19 +141,19 @@ class ContactUsScreen extends StatelessWidget {
 
               // Message
               _buildTextField(
-                label: "Your Message (50 words max)",
+                label: "Your Message",
                 hintText: "Your Message",
                 maxLines: 6,
                 controller: messageController,
                 validator: FormValidation.contactMessage,
-                inputFormatters: [ContactMessageWordLimitFormatter()],
+                inputFormatters: [ContactMessageCharacterLimitFormatter()],
               ),
               ValueListenableBuilder<TextEditingValue>(
                 valueListenable: messageController,
                 builder: (context, value, child) => Padding(
                   padding: const EdgeInsets.only(top: 8),
                   child: Text(
-                    '${FormValidation.wordCount(value.text)}/${FormValidation.contactMessageWordLimit} words',
+                    '${value.text.length}/${FormValidation.contactMessageCharacterLimit} characters',
                     style: const TextStyle(
                       color: Color(0xFF757575),
                       fontSize: 12,
@@ -304,7 +295,6 @@ class ContactUsScreen extends StatelessWidget {
     final firstName = firstNameController.text.trim();
     final lastName = lastNameController.text.trim();
     final email = emailController.text.trim();
-    final phoneNumber = phoneNumberController.text.trim();
     final subject = subjectController.text.trim();
     final message = messageController.text.trim();
 
@@ -337,7 +327,6 @@ class ContactUsScreen extends StatelessWidget {
       firstName: firstName,
       lastName: lastName,
       address: email,
-      phoneNumber: phoneNumber,
       subject: subject,
       message: message,
     );
@@ -415,6 +404,7 @@ class ContactUsScreen extends StatelessWidget {
           ),
           maxLines: maxLines,
           decoration: InputDecoration(
+            counterText: '',
             hintText: hintText,
             hintStyle: const TextStyle(color: Color(0xFF9E9E9E), fontSize: 13),
             isDense: true,

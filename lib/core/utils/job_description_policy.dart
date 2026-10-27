@@ -3,7 +3,7 @@ class JobDescriptionPolicy {
   JobDescriptionPolicy._();
 
   static const minWords = 20;
-  static const maxCharacters = 2000;
+  static const maxCharacters = 1400;
 
   static String? validate(String plainText) {
     final text = plainText.replaceAll(RegExp(r'\s+'), ' ').trim();

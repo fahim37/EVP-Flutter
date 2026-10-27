@@ -67,6 +67,14 @@ class ConnectCompanyPage extends StatelessWidget {
 
                 /// --- Search Bar ---
                 TextField(
+                  maxLength: 254,
+                  buildCounter:
+                      (
+                        _, {
+                        required currentLength,
+                        required isFocused,
+                        maxLength,
+                      }) => null,
                   onChanged: (value) =>
                       controller.companySearchQuery!.value = value,
                   decoration: InputDecoration(
@@ -100,7 +108,8 @@ class ConnectCompanyPage extends StatelessWidget {
 
                             return Obx(() {
                               final isSelected =
-                                  company.id == controller.selectedCompany.value;
+                                  company.id ==
+                                  controller.selectedCompany.value;
 
                               return InkWell(
                                 onTap: () => controller.selectedCompany.value =
@@ -145,7 +154,10 @@ class ConnectCompanyPage extends StatelessWidget {
                                         ),
                                       ),
                                       if (isSelected)
-                                        const Icon(Icons.check, color: _primary),
+                                        const Icon(
+                                          Icons.check,
+                                          color: _primary,
+                                        ),
                                     ],
                                   ),
                                 ),

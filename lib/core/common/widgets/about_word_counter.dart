@@ -3,8 +3,8 @@ import 'package:giveandtake/core/utils/form_validation.dart';
 
 /// Reads the field itself so typing, pasting and prefilled edits show the same
 /// count, without relying on a shared controller's previous form state.
-class AboutWordCounter extends StatelessWidget {
-  const AboutWordCounter({super.key, required this.controller});
+class AboutCharacterCounter extends StatelessWidget {
+  const AboutCharacterCounter({super.key, required this.controller});
 
   final TextEditingController controller;
 
@@ -13,12 +13,11 @@ class AboutWordCounter extends StatelessWidget {
     return ValueListenableBuilder<TextEditingValue>(
       valueListenable: controller,
       builder: (context, value, child) {
-        final count = FormValidation.wordCount(value.text);
+        final count = value.text.length;
         return Text(
-          'Minimum 1 word. Maximum ${FormValidation.aboutWordLimit} words. '
-          'Current: $count/${FormValidation.aboutWordLimit}',
+          '$count/${FormValidation.aboutCharacterLimit} characters',
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            color: count > FormValidation.aboutWordLimit
+            color: count > FormValidation.aboutCharacterLimit
                 ? Colors.red
                 : Colors.grey.shade600,
           ),

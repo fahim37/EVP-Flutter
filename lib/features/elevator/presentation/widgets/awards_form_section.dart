@@ -78,6 +78,14 @@ class AwardsFormSection extends StatelessWidget {
                   onTap: () => _selectDate(context, award),
                   child: AbsorbPointer(
                     child: TextField(
+                      maxLength: 254,
+                      buildCounter:
+                          (
+                            _, {
+                            required currentLength,
+                            required isFocused,
+                            maxLength,
+                          }) => null,
                       decoration: InputDecoration(
                         labelText: 'Program Date*',
                         hintText: 'Program Date',
@@ -110,9 +118,9 @@ class AwardsFormSection extends StatelessWidget {
                 offset: (award['description'] ?? '').length,
               ),
             validator: (value) =>
-                FormValidation.text(value, 'Description', maxLength: 1000),
+                FormValidation.text(value, 'Description', maxLength: 500),
             autovalidateMode: AutovalidateMode.onUserInteraction,
-            inputFormatters: FormValidation.limit(1000),
+            inputFormatters: FormValidation.limit(500),
           ),
           if (index > 0) ...[
             const SizedBox(height: 16),

@@ -15,6 +15,9 @@ class CustomSearchCompany extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return TextField(
+      maxLength: 254,
+      buildCounter:
+          (_, {required currentLength, required isFocused, maxLength}) => null,
       controller: controller,
       onChanged: onChanged,
       decoration: InputDecoration(

@@ -318,7 +318,7 @@ class _JobDetailsPageState extends State<JobDetailsPage> {
                                   "Job boards will often reject jobs that do not have quality job descriptions. "
                                   "To ensure that your job description matches the requirements for job boards, consider the following guidelines:\n\n"
                                   "• Job descriptions should be clear, well-written, and informative\n"
-                                  "• Job descriptions with 700-2,000 characters get the most interaction\n"
+                                  "• Keep job descriptions clear and within 1,400 characters\n"
                                   "• Do not use discriminatory language\n"
                                   "• Do not post offensive or inappropriate content\n"
                                   "• Be honest about the job requirement details\n"
@@ -477,10 +477,7 @@ class _JobDetailsPageState extends State<JobDetailsPage> {
                         ),
                       ),
 
-                      CustomTextField(
-                        label: "",
-                        hintText: "Ask a question",
-                      ),
+                      CustomTextField(label: "", hintText: "Ask a question"),
                       const SizedBox(height: 10),
 
                       /// Question Box (white border only)

@@ -49,6 +49,14 @@ class PublicViewShowResultScreen extends StatelessWidget {
 
               /// Search Field
               TextField(
+                maxLength: 254,
+                buildCounter:
+                    (
+                      _, {
+                      required currentLength,
+                      required isFocused,
+                      maxLength,
+                    }) => null,
                 onChanged: (val) {
                   controller.searchQuery.value = val;
                   controller.searchUsers(val);

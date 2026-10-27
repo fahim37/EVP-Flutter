@@ -146,6 +146,10 @@ class _RoomList extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.all(16),
           child: TextField(
+            maxLength: 254,
+            buildCounter:
+                (_, {required currentLength, required isFocused, maxLength}) =>
+                    null,
             decoration: const InputDecoration(
               hintText: 'Search...',
               prefixIcon: Icon(Icons.search),
@@ -423,6 +427,7 @@ class _MessageComposer extends StatelessWidget {
                 ),
                 Expanded(
                   child: TextField(
+                    maxLength: 5000,
                     controller: controller.messageController,
                     minLines: 1,
                     maxLines: 4,

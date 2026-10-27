@@ -169,6 +169,10 @@ class _SkillsSectionState extends State<CandidateSkillsPicker> {
 
           // search & add field
           TextField(
+            maxLength: 254,
+            buildCounter:
+                (_, {required currentLength, required isFocused, maxLength}) =>
+                    null,
             controller: _skillController,
             focusNode: _focusNode,
             textInputAction: TextInputAction.done,

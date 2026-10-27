@@ -222,9 +222,9 @@ class ExperienceFormSection extends StatelessWidget {
             ),
             onChanged: (v) => exp['description'] = v,
             validator: (value) =>
-                FormValidation.text(value, 'Job description', maxLength: 2000),
+                FormValidation.text(value, 'Job description', maxLength: 1400),
             autovalidateMode: AutovalidateMode.onUserInteraction,
-            inputFormatters: FormValidation.limit(2000),
+            inputFormatters: FormValidation.limit(1400),
           ),
           const SizedBox(height: 12),
 

@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/utils/job_description_policy.dart';
 import 'package:giveandtake/core/utils/form_validation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -258,7 +259,7 @@ class _JobUpdateScreenState extends State<JobUpdateScreen> {
 
             // ---------------- Job Title ----------------
             const Text(
-              'Job Title (100 characters max) *',
+              'Job Title *',
               style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
             ),
             const SizedBox(height: 6),
@@ -320,6 +321,14 @@ class _JobUpdateScreenState extends State<JobUpdateScreen> {
             SizedBox(
               height: 50,
               child: TextFormField(
+                maxLength: 254,
+                buildCounter:
+                    (
+                      _, {
+                      required currentLength,
+                      required isFocused,
+                      maxLength,
+                    }) => null,
                 controller: vacanciesTEController,
                 focusNode: vacanciesFocusNode,
                 onChanged: (value) => controller.vacancies.value = value,
@@ -815,7 +824,7 @@ class _JobUpdateScreenState extends State<JobUpdateScreen> {
                       final charCount = controller.characterCount.value;
                       final wordCount = controller.wordCount.value;
                       const wordMin = 20;
-                      const charMax = 2000;
+                      const charMax = JobDescriptionPolicy.maxCharacters;
 
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1247,6 +1256,14 @@ class _JobUpdateScreenState extends State<JobUpdateScreen> {
                       vertical: 8,
                     ),
                     child: TextField(
+                      maxLength: 254,
+                      buildCounter:
+                          (
+                            _, {
+                            required currentLength,
+                            required isFocused,
+                            maxLength,
+                          }) => null,
                       controller: searchController,
                       decoration: InputDecoration(
                         hintText: 'Search...',

@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/utils/profile_credentials.dart';
 import 'package:giveandtake/core/services/qualification_catalog_service.dart';
 import 'package:giveandtake/core/utils/form_validation.dart';
 import 'package:giveandtake/core/utils/country_catalog.dart';
@@ -1098,7 +1099,7 @@ class ElevatorResumeController extends GetxController {
               .map(
                 (award) => CandidateAwardInput(
                   title: (award['title'] ?? '').toString(),
-                  programeName: (award['issuer'] ?? '').toString(),
+                  programeName: awardProgrammeName(award),
                   programeDate: (award['date'] ?? award['year'] ?? '')
                       .toString(),
                   description: (award['description'] ?? '').toString(),

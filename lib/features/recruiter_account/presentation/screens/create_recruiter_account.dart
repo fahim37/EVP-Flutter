@@ -435,7 +435,7 @@ class _CreateRecruiterAccountState extends State<CreateRecruiterAccount> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Current Position (100 characters max)*',
+                              'Current Position*',
                               style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w500,
@@ -491,6 +491,14 @@ class _CreateRecruiterAccountState extends State<CreateRecruiterAccount> {
                             ),
                             SizedBox(height: 6),
                             TextFormField(
+                              maxLength: 254,
+                              buildCounter:
+                                  (
+                                    _, {
+                                    required currentLength,
+                                    required isFocused,
+                                    maxLength,
+                                  }) => null,
                               controller: _postalCodeTEController,
                               focusNode: _postalCodeFocusNode,
                               keyboardType: TextInputType.text,
@@ -693,6 +701,14 @@ class SocialLink extends StatelessWidget {
                       ),
                       SizedBox(height: 6),
                       TextFormField(
+                        maxLength: 2048,
+                        buildCounter:
+                            (
+                              _, {
+                              required currentLength,
+                              required isFocused,
+                              maxLength,
+                            }) => null,
                         controller: _linkedINTEController,
                         focusNode: _linkedINFocusNode,
                         //keyboardType: TextInputType.name,
@@ -721,6 +737,14 @@ class SocialLink extends StatelessWidget {
                       ),
                       SizedBox(height: 6),
                       TextFormField(
+                        maxLength: 2048,
+                        buildCounter:
+                            (
+                              _, {
+                              required currentLength,
+                              required isFocused,
+                              maxLength,
+                            }) => null,
                         controller: _twitterTEController,
                         focusNode: _twitterFocusNode,
                         //keyboardType: TextInputType.name,
@@ -749,6 +773,14 @@ class SocialLink extends StatelessWidget {
                       ),
                       SizedBox(height: 6),
                       TextFormField(
+                        maxLength: 2048,
+                        buildCounter:
+                            (
+                              _, {
+                              required currentLength,
+                              required isFocused,
+                              maxLength,
+                            }) => null,
                         controller: _upworkTEController,
                         focusNode: _upworkFocusNode,
                         //keyboardType: TextInputType.name,
@@ -777,6 +809,14 @@ class SocialLink extends StatelessWidget {
                       ),
                       SizedBox(height: 6),
                       TextFormField(
+                        maxLength: 2048,
+                        buildCounter:
+                            (
+                              _, {
+                              required currentLength,
+                              required isFocused,
+                              maxLength,
+                            }) => null,
                         controller: _facebookTEController,
                         focusNode: _facebookFocusNode,
                         //keyboardType: TextInputType.name,
@@ -805,6 +845,14 @@ class SocialLink extends StatelessWidget {
                       ),
                       SizedBox(height: 6),
                       TextFormField(
+                        maxLength: 2048,
+                        buildCounter:
+                            (
+                              _, {
+                              required currentLength,
+                              required isFocused,
+                              maxLength,
+                            }) => null,
                         controller: _tiktokTEController,
                         focusNode: _tiktokFocusNode,
                         //keyboardType: TextInputType.name,
@@ -833,6 +881,14 @@ class SocialLink extends StatelessWidget {
                       ),
                       SizedBox(height: 6),
                       TextFormField(
+                        maxLength: 2048,
+                        buildCounter:
+                            (
+                              _, {
+                              required currentLength,
+                              required isFocused,
+                              maxLength,
+                            }) => null,
                         controller: _instaTEController,
                         focusNode: _instaFocusNode,
                         //keyboardType: TextInputType.name,
@@ -861,6 +917,14 @@ class SocialLink extends StatelessWidget {
                       ),
                       SizedBox(height: 6),
                       TextFormField(
+                        maxLength: 2048,
+                        buildCounter:
+                            (
+                              _, {
+                              required currentLength,
+                              required isFocused,
+                              maxLength,
+                            }) => null,
                         controller: _fiverrTEController,
                         focusNode: _fiverrFocusNode,
                         //keyboardType: TextInputType.name,
@@ -889,6 +953,14 @@ class SocialLink extends StatelessWidget {
                       ),
                       SizedBox(height: 6),
                       TextFormField(
+                        maxLength: 2048,
+                        buildCounter:
+                            (
+                              _, {
+                              required currentLength,
+                              required isFocused,
+                              maxLength,
+                            }) => null,
                         controller: _companyTEController,
                         focusNode: _companyFocusNode,
                         //keyboardType: TextInputType.name,

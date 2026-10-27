@@ -256,6 +256,14 @@ class PersonalInfoScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     TextFormField(
+                      maxLength: 254,
+                      buildCounter:
+                          (
+                            _, {
+                            required currentLength,
+                            required isFocused,
+                            maxLength,
+                          }) => null,
                       initialValue: email,
                       enabled: false,
                       decoration: InputDecoration(
@@ -279,7 +287,9 @@ class PersonalInfoScreen extends StatelessWidget {
                     TextFormField(
                       controller: passwordCtrl,
                       inputFormatters: [
-                        LengthLimitingTextInputFormatter(PasswordPolicy.maxLength),
+                        LengthLimitingTextInputFormatter(
+                          PasswordPolicy.maxLength,
+                        ),
                       ],
                       obscureText: true,
                       decoration: InputDecoration(
@@ -424,6 +434,14 @@ class PersonalInfoScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     TextFormField(
+                      maxLength: 254,
+                      buildCounter:
+                          (
+                            _, {
+                            required currentLength,
+                            required isFocused,
+                            maxLength,
+                          }) => null,
                       initialValue: email,
                       enabled: false,
                       decoration: InputDecoration(
@@ -447,7 +465,9 @@ class PersonalInfoScreen extends StatelessWidget {
                     TextFormField(
                       controller: passwordCtrl,
                       inputFormatters: [
-                        LengthLimitingTextInputFormatter(PasswordPolicy.maxLength),
+                        LengthLimitingTextInputFormatter(
+                          PasswordPolicy.maxLength,
+                        ),
                       ],
                       obscureText: true,
                       decoration: InputDecoration(
@@ -575,6 +595,14 @@ class PersonalInfoScreen extends StatelessWidget {
           SizedBox(
             height: 53,
             child: TextFormField(
+              maxLength: 254,
+              buildCounter:
+                  (
+                    _, {
+                    required currentLength,
+                    required isFocused,
+                    maxLength,
+                  }) => null,
               enabled: false,
               decoration: InputDecoration(
                 hintText: hint,

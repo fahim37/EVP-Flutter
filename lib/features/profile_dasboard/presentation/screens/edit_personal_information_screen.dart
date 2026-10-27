@@ -432,8 +432,16 @@ class _EditProfileState extends State<EditProfile> {
               const SizedBox(height: 60),
 
               //Editable Fields
-              _textField(controller: _nameCtrl, label: "First Name", hint: "First Name"),
-              _textField(controller: _surnameCtrl, label: "Surname", hint: "Surname"),
+              _textField(
+                controller: _nameCtrl,
+                label: "First Name",
+                hint: "First Name",
+              ),
+              _textField(
+                controller: _surnameCtrl,
+                label: "Surname",
+                hint: "Surname",
+              ),
 
               // Email field with Change button (styled like screenshot)
               Padding(
@@ -465,6 +473,14 @@ class _EditProfileState extends State<EditProfile> {
                         children: [
                           Expanded(
                             child: TextFormField(
+                              maxLength: 254,
+                              buildCounter:
+                                  (
+                                    _, {
+                                    required currentLength,
+                                    required isFocused,
+                                    maxLength,
+                                  }) => null,
                               controller: _emailCtrl,
                               focusNode: _emailFocusNode,
                               enabled: _isEmailEditable,
@@ -705,6 +721,14 @@ class _EditProfileState extends State<EditProfile> {
                     ),
                     const SizedBox(height: 8),
                     TextFormField(
+                      maxLength: 254,
+                      buildCounter:
+                          (
+                            _, {
+                            required currentLength,
+                            required isFocused,
+                            maxLength,
+                          }) => null,
                       initialValue: _emailCtrl.text.trim(),
                       enabled: false,
                       decoration: InputDecoration(

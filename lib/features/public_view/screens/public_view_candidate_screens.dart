@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/common/widgets/profile_credentials.dart';
 import 'package:giveandtake/core/utils/candidate_display.dart';
 import 'package:giveandtake/core/common/widgets/profile_education_entry.dart';
 import 'package:giveandtake/core/services/qualification_catalog_service.dart';
@@ -267,6 +268,13 @@ class _PublicViewCandidateScreenState extends State<PublicViewCandidateScreen> {
                     child: Text("No education added"),
                   ),
 
+                ProfileCredentials(
+                  certifications: resume.certifications,
+                  languages: resume.languages,
+                  awards: data.awardsAndHonors
+                      .map((award) => award.toJson())
+                      .toList(),
+                ),
                 const SizedBox(height: 24),
               ],
             ),

@@ -84,6 +84,14 @@ class _SearchableDropdownFieldState extends State<SearchableDropdownField> {
                       ),
                       padding: const EdgeInsets.symmetric(horizontal: 8),
                       child: TextField(
+                        maxLength: 254,
+                        buildCounter:
+                            (
+                              _, {
+                              required currentLength,
+                              required isFocused,
+                              maxLength,
+                            }) => null,
                         controller: _searchController,
                         decoration: const InputDecoration(
                           hintText: "Search...",

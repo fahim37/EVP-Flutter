@@ -25,7 +25,9 @@ Future<GetCurrencyResponseModel?> showCurrencyPickerSheet(
     builder: (ctx) {
       return SafeArea(
         child: Padding(
-          padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.of(ctx).viewInsets.bottom,
+          ),
           child: SizedBox(
             height: MediaQuery.of(ctx).size.height * 0.7,
             child: Column(
@@ -51,6 +53,14 @@ Future<GetCurrencyResponseModel?> showCurrencyPickerSheet(
                   ),
                   child: Obx(
                     () => TextField(
+                      maxLength: 254,
+                      buildCounter:
+                          (
+                            _, {
+                            required currentLength,
+                            required isFocused,
+                            maxLength,
+                          }) => null,
                       controller: searchController,
                       autofocus: false,
                       decoration: InputDecoration(

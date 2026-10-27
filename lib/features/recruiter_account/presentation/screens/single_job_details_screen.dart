@@ -269,7 +269,7 @@ class _JobDetailEditScreenState extends State<JobDetailEditScreen> {
                 // Job Title
                 // Job Title
                 const Text(
-                  "Job Title (100 characters max) *",
+                  "Job Title *",
                   style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
                 ),
                 TextFormField(
@@ -390,6 +390,14 @@ class _JobDetailEditScreenState extends State<JobDetailEditScreen> {
                 // For brevity, I’ll skip repeating all — just follow the same pattern
                 const Text("Number of Vacancies *"),
                 TextFormField(
+                  maxLength: 254,
+                  buildCounter:
+                      (
+                        _, {
+                        required currentLength,
+                        required isFocused,
+                        maxLength,
+                      }) => null,
                   initialValue: controller.vacancies.value,
                   keyboardType: TextInputType.number,
                   onChanged: (v) => controller.vacancies.value = v,

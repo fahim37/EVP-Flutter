@@ -66,10 +66,9 @@ class _CandidateProfileScreenState extends State<CandidateProfileScreen> {
           final resumeData = _dashboardController.resumeData.value;
           final resume = resumeData?.resume;
           final topName = _displayName(resume);
-          final topEmail =
-              (resume?.email?.trim().isNotEmpty ?? false)
-                  ? resume!.email!.trim()
-                  : (_profileController.user?.email ?? '');
+          final topEmail = (resume?.email?.trim().isNotEmpty ?? false)
+              ? resume!.email!.trim()
+              : (_profileController.user?.email ?? '');
           final phoneNumber = _profileController.user?.phoneNum ?? '';
 
           return RefreshIndicator(
@@ -132,10 +131,7 @@ class _CandidateProfileScreenState extends State<CandidateProfileScreen> {
                   label: 'Last Name',
                   value: resume?.lastName ?? '',
                 ),
-                _buildReadOnlyField(
-                  label: 'Email Address',
-                  value: topEmail,
-                ),
+                _buildReadOnlyField(label: 'Email Address', value: topEmail),
                 _buildReadOnlyField(label: 'Phone', value: phoneNumber),
                 _buildReadOnlyField(
                   label: 'Country',
@@ -250,11 +246,8 @@ class _CandidateProfileScreenState extends State<CandidateProfileScreen> {
         width: 110,
         height: 110,
         fit: BoxFit.cover,
-        placeholder: (_, __) => Container(
-          width: 110,
-          height: 110,
-          color: const Color(0xFFEDEDED),
-        ),
+        placeholder: (_, __) =>
+            Container(width: 110, height: 110, color: const Color(0xFFEDEDED)),
         errorWidget: (_, __, ___) => Container(
           width: 110,
           height: 110,
@@ -268,10 +261,7 @@ class _CandidateProfileScreenState extends State<CandidateProfileScreen> {
     );
   }
 
-  Widget _buildReadOnlyField({
-    required String label,
-    required String value,
-  }) {
+  Widget _buildReadOnlyField({required String label, required String value}) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 18),
       child: Column(
@@ -287,6 +277,10 @@ class _CandidateProfileScreenState extends State<CandidateProfileScreen> {
           ),
           const SizedBox(height: 8),
           TextFormField(
+            maxLength: 254,
+            buildCounter:
+                (_, {required currentLength, required isFocused, maxLength}) =>
+                    null,
             initialValue: value,
             enabled: false,
             decoration: InputDecoration(
@@ -345,6 +339,14 @@ class _CandidateProfileScreenState extends State<CandidateProfileScreen> {
                     _buildDialogLabel('Email'),
                     const SizedBox(height: 8),
                     TextFormField(
+                      maxLength: 254,
+                      buildCounter:
+                          (
+                            _, {
+                            required currentLength,
+                            required isFocused,
+                            maxLength,
+                          }) => null,
                       initialValue: email,
                       enabled: false,
                       decoration: _dialogInputDecoration(
@@ -357,12 +359,12 @@ class _CandidateProfileScreenState extends State<CandidateProfileScreen> {
                     TextFormField(
                       controller: passwordCtrl,
                       inputFormatters: [
-                        LengthLimitingTextInputFormatter(PasswordPolicy.maxLength),
+                        LengthLimitingTextInputFormatter(
+                          PasswordPolicy.maxLength,
+                        ),
                       ],
                       obscureText: true,
-                      decoration: _dialogInputDecoration(
-                        hintText: 'Password',
-                      ),
+                      decoration: _dialogInputDecoration(hintText: 'Password'),
                     ),
                   ],
                 ),
@@ -392,10 +394,7 @@ class _CandidateProfileScreenState extends State<CandidateProfileScreen> {
                             final response = await ApiClient()
                                 .patch<Map<String, dynamic>>(
                                   ApiConstants.user.deactivate,
-                                  data: {
-                                    'email': email,
-                                    'password': password,
-                                  },
+                                  data: {'email': email, 'password': password},
                                   fromJsonT: (json) =>
                                       (json as Map?)?.cast<String, dynamic>() ??
                                       <String, dynamic>{},
@@ -497,6 +496,14 @@ class _CandidateProfileScreenState extends State<CandidateProfileScreen> {
                     _buildDialogLabel('Email'),
                     const SizedBox(height: 8),
                     TextFormField(
+                      maxLength: 254,
+                      buildCounter:
+                          (
+                            _, {
+                            required currentLength,
+                            required isFocused,
+                            maxLength,
+                          }) => null,
                       initialValue: email,
                       enabled: false,
                       decoration: _dialogInputDecoration(
@@ -509,12 +516,12 @@ class _CandidateProfileScreenState extends State<CandidateProfileScreen> {
                     TextFormField(
                       controller: passwordCtrl,
                       inputFormatters: [
-                        LengthLimitingTextInputFormatter(PasswordPolicy.maxLength),
+                        LengthLimitingTextInputFormatter(
+                          PasswordPolicy.maxLength,
+                        ),
                       ],
                       obscureText: true,
-                      decoration: _dialogInputDecoration(
-                        hintText: 'Password',
-                      ),
+                      decoration: _dialogInputDecoration(hintText: 'Password'),
                     ),
                   ],
                 ),
@@ -544,10 +551,7 @@ class _CandidateProfileScreenState extends State<CandidateProfileScreen> {
                             final response = await ApiClient()
                                 .patch<Map<String, dynamic>>(
                                   ApiConstants.user.disable,
-                                  data: {
-                                    'email': email,
-                                    'password': password,
-                                  },
+                                  data: {'email': email, 'password': password},
                                   fromJsonT: (json) =>
                                       (json as Map?)?.cast<String, dynamic>() ??
                                       <String, dynamic>{},
@@ -623,17 +627,11 @@ class _CandidateProfileScreenState extends State<CandidateProfileScreen> {
   Widget _buildDialogLabel(String label) {
     return Align(
       alignment: Alignment.centerLeft,
-      child: Text(
-        label,
-        style: const TextStyle(fontWeight: FontWeight.w600),
-      ),
+      child: Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
     );
   }
 
-  InputDecoration _dialogInputDecoration({
-    String? hintText,
-    Color? fillColor,
-  }) {
+  InputDecoration _dialogInputDecoration({String? hintText, Color? fillColor}) {
     return InputDecoration(
       hintText: hintText,
       filled: fillColor != null,

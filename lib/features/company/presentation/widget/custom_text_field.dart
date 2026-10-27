@@ -126,7 +126,12 @@ class _CustomTextFieldState extends State<CustomTextField> {
                     maxLength: widget.maxLength ?? 50,
                   )
                 : FormValidation.limit(
-                    FormValidation.fieldLimit(widget.label) ?? widget.maxLength,
+                    (widget.keyboardType == TextInputType.emailAddress ||
+                                widget.label == 'Email'
+                            ? 254
+                            : widget.maxLength) ??
+                        FormValidation.fieldLimit(widget.label) ??
+                        (widget.maxLines > 1 ? 1400 : 254),
                   ),
             validator: (value) => widget.isNumeric
                 ? FormValidation.amount(
@@ -138,16 +143,16 @@ class _CustomTextFieldState extends State<CustomTextField> {
                 ? FormValidation.email(
                     value,
                     maxLength:
-                        FormValidation.fieldLimit(widget.label) ??
-                        widget.maxLength,
+                        widget.maxLength ??
+                        FormValidation.fieldLimit(widget.label),
                   )
                 : FormValidation.text(
                     value,
                     widget.label,
                     required: widget.isRequired,
                     maxLength:
-                        FormValidation.fieldLimit(widget.label) ??
-                        widget.maxLength,
+                        widget.maxLength ??
+                        FormValidation.fieldLimit(widget.label),
                   ),
 
             style: TextStyle(
@@ -156,6 +161,7 @@ class _CustomTextFieldState extends State<CustomTextField> {
             ),
 
             decoration: InputDecoration(
+              counterText: widget.maxLines > 1 ? null : '',
               hintText: widget.hintText,
               hintStyle: TextStyle(
                 fontSize: widget.fontSize,

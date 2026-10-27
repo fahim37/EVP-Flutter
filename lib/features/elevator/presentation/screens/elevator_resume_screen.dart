@@ -533,7 +533,7 @@ class _ElevatorResumeScreenState extends State<ElevatorResumeScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // First Name
-                  Text('First Name (20 characters max)*'),
+                  Text('First Name*'),
                   const SizedBox(height: 6),
                   TextFormField(
                     maxLength: 20,
@@ -554,7 +554,7 @@ class _ElevatorResumeScreenState extends State<ElevatorResumeScreen> {
                   const SizedBox(height: 12),
 
                   // Surname
-                  Text('Surname (40 characters max)*'),
+                  Text('Surname*'),
                   const SizedBox(height: 6),
                   TextFormField(
                     maxLength: 40,
