@@ -222,24 +222,6 @@ class _PublicViewCandidateScreenState extends State<PublicViewCandidateScreen> {
 
                 const SizedBox(height: 20),
 
-                /// ================= SKILLS =================
-                if (resume.skills != null && resume.skills!.isNotEmpty) ...[
-                  _sectionTitle("Skills"),
-                  const SizedBox(height: 12),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: Wrap(
-                      spacing: 12,
-                      runSpacing: 12,
-                      children: resume.skills!
-                          .map((e) => _skillChip(e))
-                          .toList(),
-                    ),
-                  ),
-                ],
-
-                const SizedBox(height: 20),
-
                 /// ================= EXPERIENCE =================
                 _divider(),
                 _sectionTitle("Experience"),
@@ -269,6 +251,29 @@ class _PublicViewCandidateScreenState extends State<PublicViewCandidateScreen> {
                   ),
 
                 ProfileCredentials(
+                  skills: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      /// ================= SKILLS =================
+                      if (resume.skills != null &&
+                          resume.skills!.isNotEmpty) ...[
+                        _sectionTitle("Skills"),
+                        const SizedBox(height: 12),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 20),
+                          child: Wrap(
+                            spacing: 12,
+                            runSpacing: 12,
+                            children: resume.skills!
+                                .map((e) => _skillChip(e))
+                                .toList(),
+                          ),
+                        ),
+                      ],
+
+                      const SizedBox(height: 20),
+                    ],
+                  ),
                   certifications: resume.certifications,
                   languages: resume.languages,
                   awards: data.awardsAndHonors

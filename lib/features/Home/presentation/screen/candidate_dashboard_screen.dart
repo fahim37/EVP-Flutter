@@ -304,12 +304,14 @@ class _CandidateDashboardScreenState extends State<CandidateDashboardScreen>
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text(
-                          "Contact Info",
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.black,
+                        const Expanded(
+                          child: Text(
+                            "Contact Info",
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.black,
+                            ),
                           ),
                         ),
                         TextButton.icon(
@@ -378,12 +380,14 @@ class _CandidateDashboardScreenState extends State<CandidateDashboardScreen>
                     padding: const EdgeInsets.symmetric(horizontal: 16.0),
                     child: Row(
                       children: [
-                        const Text(
-                          "Elevator Video Pitch",
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.black,
+                        const Flexible(
+                          child: Text(
+                            "Elevator Video Pitch",
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.black,
+                            ),
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -646,73 +650,6 @@ class _CandidateDashboardScreenState extends State<CandidateDashboardScreen>
 
                   const SizedBox(height: 32),
 
-                  // ==================== SKILLS SECTION ====================
-                  const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 16.0),
-                    child: Text(
-                      "Skills",
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.black,
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 12),
-
-                  if (resume?.skills != null && resume!.skills.isNotEmpty)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                      child: Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: resume.skills.map((skill) {
-                          return Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 8,
-                            ),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFDCEDFF),
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Text(
-                              skill,
-                              style: const TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w500,
-                                color: Color(0xFF1E40AF),
-                              ),
-                            ),
-                          );
-                        }).toList(),
-                      ),
-                    )
-                  else
-                    const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 16.0),
-                      child: Text(
-                        "No skills added yet",
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: Color(0xFF666666),
-                        ),
-                      ),
-                    ),
-
-                  const SizedBox(height: 32),
-
-                  ProfileCredentials(
-                    certifications: resume?.certifications ?? [],
-                    languages: resume?.languages ?? [],
-                    awards:
-                        resumeData?.awardsAndHonors
-                            .map((award) => award.toJson())
-                            .toList() ??
-                        [],
-                  ),
-
                   // ==================== EXPERIENCE SECTION ====================
                   if (resumeData?.experiences != null &&
                       resumeData!.experiences.isNotEmpty)
@@ -847,6 +784,79 @@ class _CandidateDashboardScreenState extends State<CandidateDashboardScreen>
                         }).toList(),
                       ],
                     ),
+
+                  ProfileCredentials(
+                    skills: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // ==================== SKILLS SECTION ====================
+                        const Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 16.0),
+                          child: Text(
+                            "Skills",
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.black,
+                            ),
+                          ),
+                        ),
+
+                        const SizedBox(height: 12),
+
+                        if (resume?.skills != null && resume!.skills.isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16.0,
+                            ),
+                            child: Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: resume.skills.map((skill) {
+                                return Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 16,
+                                    vertical: 8,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFDCEDFF),
+                                    borderRadius: BorderRadius.circular(20),
+                                  ),
+                                  child: Text(
+                                    skill,
+                                    style: const TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w500,
+                                      color: Color(0xFF1E40AF),
+                                    ),
+                                  ),
+                                );
+                              }).toList(),
+                            ),
+                          )
+                        else
+                          const Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 16.0),
+                            child: Text(
+                              "No skills added yet",
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: Color(0xFF666666),
+                              ),
+                            ),
+                          ),
+
+                        const SizedBox(height: 32),
+                      ],
+                    ),
+                    certifications: resume?.certifications ?? [],
+                    languages: resume?.languages ?? [],
+                    awards:
+                        resumeData?.awardsAndHonors
+                            .map((award) => award.toJson())
+                            .toList() ??
+                        [],
+                  ),
 
                   const SizedBox(height: 40),
                 ],

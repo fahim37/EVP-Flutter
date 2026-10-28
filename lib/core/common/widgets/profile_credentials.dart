@@ -10,8 +10,11 @@ class ProfileCredentials extends StatelessWidget {
     this.certifications = const [],
     this.languages = const [],
     this.awards = const [],
+    this.skills,
   });
 
+  /// The existing skills section is placed between certifications and languages.
+  final Widget? skills;
   final List<String> certifications;
   final List<String> languages;
   final List<Map<String, dynamic>> awards;
@@ -37,7 +40,8 @@ class ProfileCredentials extends StatelessWidget {
         for (final section in {
           'Certifications': credentialNames(certifications),
           'Languages': credentialNames(languages),
-        }.entries)
+        }.entries) ...[
+          if (section.key == 'Languages' && skills != null) skills!,
           if (section.value.isNotEmpty)
             _section(
               section.key,
@@ -64,6 +68,7 @@ class ProfileCredentials extends StatelessWidget {
                     .toList(),
               ),
             ),
+        ],
         if (savedAwards.isNotEmpty)
           _section(
             'Awards & Honours',
