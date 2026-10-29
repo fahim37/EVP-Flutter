@@ -582,6 +582,7 @@ class EditCandidateProfileScreen extends StatelessWidget {
   Widget _buildSkillsSection(EditCandidateProfileController controller) {
     return Obx(
       () => CandidateSkillsPicker(
+        draft: controller.skillDraft,
         selectedSkills: controller.skillsList.toList(),
         loadSkills: controller.loadSkillOptions,
         onAdd: controller.addSkill,
