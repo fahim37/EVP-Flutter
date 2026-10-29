@@ -73,7 +73,7 @@ void main() {
     }
 
     testWidgets(
-      'skills reject unlisted input, accept catalogue selection and preserve saved skills on $platform',
+      'skills accept custom input and catalogue selection while preserving saved skills on $platform',
       (tester) async {
         final controller = Get.put<ElevatorResumeController>(_OfflineResume());
         controller.skillsList.assignAll(['Saved legacy skill']);
@@ -96,15 +96,15 @@ void main() {
         await tester.enterText(search, 'Unknown skill');
         await tester.testTextInput.receiveAction(TextInputAction.done);
         await tester.pump();
-        expect(controller.skillsList, ['Saved legacy skill']);
-        expect(
-          find.text('Please select a skill from the list.'),
-          findsOneWidget,
-        );
+        expect(controller.skillsList, ['Saved legacy skill', 'Unknown skill']);
         await tester.enterText(search, 'react');
         await tester.testTextInput.receiveAction(TextInputAction.done);
         await tester.pump();
-        expect(controller.skillsList, ['Saved legacy skill', 'React']);
+        expect(controller.skillsList, [
+          'Saved legacy skill',
+          'Unknown skill',
+          'React',
+        ]);
         await tester.enterText(search, 'A' * 78);
         await tester.testTextInput.receiveAction(TextInputAction.done);
         await tester.pump();

@@ -256,17 +256,14 @@ void main() {
         await tester.enterText(find.byType(TextField), 'Unknown skill');
         await tester.testTextInput.receiveAction(TextInputAction.done);
         await tester.pump();
-        expect(selected.length, 3);
-        expect(
-          find.text('Please select a skill from the list.'),
-          findsOneWidget,
-        );
+        expect(selected.last, 'Unknown skill');
+        expect(selected.length, 4);
         final chip = find.widgetWithText(Chip, 'Dart');
         await tester.tap(
           find.descendant(of: chip, matching: find.byIcon(Icons.close)),
         );
         await tester.pump();
-        expect(selected, ['Saved legacy skill', 'React']);
+        expect(selected, ['Saved legacy skill', 'React', 'Unknown skill']);
       },
     );
 
@@ -292,7 +289,9 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(
-        find.text('Skills could not be loaded. Please try again.'),
+        find.text(
+          'Suggestions are unavailable. You can still add your own skills.',
+        ),
         findsOneWidget,
       );
       await tester.tap(find.text('Retry loading skills'));

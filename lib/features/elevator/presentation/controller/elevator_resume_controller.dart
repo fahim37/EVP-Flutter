@@ -2,6 +2,7 @@ import 'package:giveandtake/core/utils/profile_credentials.dart';
 import 'package:giveandtake/core/services/qualification_catalog_service.dart';
 import 'package:giveandtake/core/utils/form_validation.dart';
 import 'package:giveandtake/core/utils/country_catalog.dart';
+import 'package:giveandtake/core/utils/skill_input.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -81,6 +82,7 @@ class ElevatorResumeController extends GetxController {
 
   /// Skills chips
   var skillsList = <String>[].obs;
+  final skillDraft = SkillDraft();
 
   /// Other custom URLs
   var otherUrlsList = <String>[].obs;
@@ -881,18 +883,14 @@ class ElevatorResumeController extends GetxController {
 
   /// ================== SKILLS ==================
   void addSkill(String skill) {
-    final s = skill.trim();
-    final validationError =
-        FormValidation.text(s, 'Each skill', maxLength: 100) ??
-        (skillsList.length >= 30 && !skillsList.contains(s)
-            ? 'You can add at most 30 skills'
-            : null);
+    final s = normalizeSkill(skill);
+    final validationError = skillInputError(skillsList, skill);
     if (validationError != null) {
       Get.snackbar('Validation Error', validationError);
       return;
     }
 
-    if (s.isNotEmpty && !skillsList.contains(s)) {
+    if (s.isNotEmpty && !hasSkill(skillsList, s)) {
       skillsList.add(s);
     }
   }
@@ -969,6 +967,7 @@ class ElevatorResumeController extends GetxController {
 
   /// ================== SUBMIT / SAVE ==================
   Future<void> saveResume() async {
+    if (!skillDraft.commit()) return;
     final validationError = validateResume();
     if (validationError != null) {
       Get.snackbar('Validation Error', validationError);
@@ -1392,6 +1391,7 @@ class ElevatorResumeController extends GetxController {
   );
 
   void onUploadElevatorPitchFirst() {
+    if (!skillDraft.commit()) return;
     print('========== RESUME UPLOAD STARTED =========');
 
     // Validate form

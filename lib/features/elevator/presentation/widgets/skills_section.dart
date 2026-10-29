@@ -5,6 +5,8 @@ import 'package:http/http.dart' as http;
 import 'package:giveandtake/core/network/constants/api_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:giveandtake/core/utils/form_validation.dart';
+import 'package:giveandtake/core/utils/skill_input.dart';
 
 import '../controller/elevator_resume_controller.dart';
 
@@ -17,6 +19,7 @@ class SkillsSection extends StatelessWidget {
     final controller = Get.find<ElevatorResumeController>();
     return Obx(
       () => CandidateSkillsPicker(
+        draft: controller.skillDraft,
         loadSkills: loadSkills,
         selectedSkills: controller.skillsList.toList(),
         onAdd: controller.addSkill,
@@ -31,11 +34,13 @@ class CandidateSkillsPicker extends StatefulWidget {
   const CandidateSkillsPicker({
     super.key,
     this.loadSkills,
+    this.draft,
     required this.selectedSkills,
     required this.onAdd,
     required this.onRemove,
   });
   final Future<List<String>> Function()? loadSkills;
+  final SkillDraft? draft;
   final List<String> selectedSkills;
   final ValueChanged<String> onAdd;
   final ValueChanged<String> onRemove;
@@ -51,6 +56,7 @@ class _SkillsSectionState extends State<CandidateSkillsPicker> {
   List<String> _allSkills = [];
   bool _loading = true;
   String? _error;
+  bool _loadFailed = false;
 
   Future<void> _loadSkills() async {
     try {
@@ -74,29 +80,31 @@ class _SkillsSectionState extends State<CandidateSkillsPicker> {
       }
       if (!mounted) return;
       setState(() {
-        _allSkills = skills;
+        _allSkills = {
+          for (final skill in skills)
+            if (skill.trim().isNotEmpty && skill.length <= 100)
+              skillIdentity(skill): normalizeSkill(skill),
+        }.values.toList();
         _loading = false;
-        _error = null;
+        _loadFailed = false;
       });
     } catch (_) {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = 'Skills could not be loaded. Please try again.';
+        _loadFailed = true;
       });
     }
   }
 
   List<String> get _filteredSkills {
-    final query = _skillController.text.trim().toLowerCase();
+    final query = skillIdentity(_skillController.text);
     if (query.isEmpty) return [];
     return _allSkills
         .where(
           (skill) =>
-              skill.toLowerCase().contains(query) &&
-              !widget.selectedSkills.any(
-                (selected) => selected.toLowerCase() == skill.toLowerCase(),
-              ),
+              skillIdentity(skill).contains(query) &&
+              !hasSkill(widget.selectedSkills, skill),
         )
         .take(8)
         .toList();
@@ -107,6 +115,7 @@ class _SkillsSectionState extends State<CandidateSkillsPicker> {
   @override
   void initState() {
     super.initState();
+    widget.draft?.attach(this, _commitPending);
     _loadSkills();
 
     _focusNode.addListener(() {
@@ -119,7 +128,17 @@ class _SkillsSectionState extends State<CandidateSkillsPicker> {
   }
 
   @override
+  void didUpdateWidget(covariant CandidateSkillsPicker oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.draft, widget.draft)) {
+      oldWidget.draft?.detach(this);
+      widget.draft?.attach(this, _commitPending);
+    }
+  }
+
+  @override
   void dispose() {
+    widget.draft?.detach(this);
     _skillController.dispose();
     _focusNode.dispose();
     super.dispose();
@@ -127,28 +146,34 @@ class _SkillsSectionState extends State<CandidateSkillsPicker> {
 
   void _onTextChanged(String value) {
     setState(() {
-      if (!_loading && _allSkills.isNotEmpty) _error = null;
+      _error = null;
       _showSuggestions = value.trim().isNotEmpty;
     });
   }
 
-  void _addSkillFromInput(String value) {
-    final text = value.trim();
-    if (text.isEmpty) return;
+  bool _commitPending() => _addSkillFromInput(_skillController.text);
 
-    final matches = _allSkills.where(
-      (skill) => skill.toLowerCase() == text.toLowerCase(),
-    );
-    if (matches.isEmpty) {
-      setState(() => _error = 'Please select a skill from the list.');
-      return;
+  bool _addSkillFromInput(String value) {
+    final text = normalizeSkill(value);
+    if (text.isEmpty) return true;
+    final error = skillInputError(widget.selectedSkills, value);
+    if (error != null) {
+      setState(() => _error = error);
+      _focusNode.requestFocus();
+      return false;
     }
-    widget.onAdd(matches.first);
+    final matches = _allSkills.where(
+      (skill) => skillIdentity(skill) == skillIdentity(text),
+    );
+    if (!hasSkill(widget.selectedSkills, text)) {
+      widget.onAdd(matches.isEmpty ? text : matches.first);
+    }
     _error = null;
     _skillController.clear();
     setState(() {
       _showSuggestions = false;
     });
+    return true;
   }
 
   @override
@@ -169,7 +194,8 @@ class _SkillsSectionState extends State<CandidateSkillsPicker> {
 
           // search & add field
           TextField(
-            maxLength: 254,
+            maxLength: 100,
+            inputFormatters: [CharacterLimitFormatter(100)],
             buildCounter:
                 (_, {required currentLength, required isFocused, maxLength}) =>
                     null,
@@ -182,8 +208,7 @@ class _SkillsSectionState extends State<CandidateSkillsPicker> {
             onTap: () => setState(() => _showSuggestions = true),
             decoration: InputDecoration(
               prefixIcon: Icon(Icons.search, color: Colors.grey[500]),
-              hintText:
-                  'Search and add skills (e.g., Java, Python, React, JavaScript)',
+              hintText: 'Search or type a skill',
               hintStyle: TextStyle(color: Colors.grey[500], fontSize: 14),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8),
@@ -205,10 +230,15 @@ class _SkillsSectionState extends State<CandidateSkillsPicker> {
           ),
 
           const SizedBox(height: 4),
-          if (_loading) const Text('Loading skills...'),
+          if (_loading)
+            const Text('Loading suggestions. You can also type a skill.'),
+          if (_loadFailed)
+            const Text(
+              'Suggestions are unavailable. You can still add your own skills.',
+            ),
           if (_error != null)
             Text(_error!, style: const TextStyle(color: Colors.red)),
-          if (!_loading && _allSkills.isEmpty)
+          if (!_loading && _loadFailed)
             TextButton(
               onPressed: () {
                 setState(() => _loading = true);
@@ -216,12 +246,11 @@ class _SkillsSectionState extends State<CandidateSkillsPicker> {
               },
               child: const Text('Retry loading skills'),
             ),
-          if (!_loading &&
-              _error == null &&
-              _skillController.text.trim().isNotEmpty &&
-              _filteredSkills.isEmpty)
-            const Text(
-              'No matching skills. Please select a skill from the list.',
+          if (_skillController.text.trim().isNotEmpty &&
+              !hasSkill(widget.selectedSkills, _skillController.text))
+            TextButton(
+              onPressed: _commitPending,
+              child: Text('Add “${normalizeSkill(_skillController.text)}”'),
             ),
 
           // suggestion list (textfield er niche)
@@ -240,11 +269,7 @@ class _SkillsSectionState extends State<CandidateSkillsPicker> {
                       dense: true,
                       title: Text(skill),
                       onTap: () {
-                        widget.onAdd(skill);
-                        _skillController.clear();
-                        setState(() {
-                          _showSuggestions = false;
-                        });
+                        _addSkillFromInput(skill);
                       },
                     );
                   },

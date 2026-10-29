@@ -1,6 +1,7 @@
 import 'package:giveandtake/core/services/qualification_catalog_service.dart';
 import 'package:giveandtake/core/utils/form_validation.dart';
 import 'package:giveandtake/core/utils/country_catalog.dart';
+import 'package:giveandtake/core/utils/skill_input.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -60,6 +61,7 @@ class EditCandidateProfileController extends GetxController {
   final educationList = <Map<String, dynamic>>[].obs;
   final awardsList = <Map<String, dynamic>>[].obs;
   final skillsList = <String>[].obs;
+  final skillDraft = SkillDraft();
   final languages = <String>[].obs;
   final certifications = <String>[].obs;
   final removedExperienceIds = <String>[].obs;
@@ -515,14 +517,10 @@ class EditCandidateProfileController extends GetxController {
   }
 
   void addSkill(String skill) {
-    skill = skill.trim();
-    if (skill.length > 100 ||
-        (skillsList.length >= 30 && !skillsList.contains(skill))) {
-      return;
-    }
-    if (skill.isNotEmpty &&
-        !skillsList.any((item) => item.toLowerCase() == skill.toLowerCase())) {
-      skillsList.add(skill);
+    if (skillInputError(skillsList, skill) != null) return;
+    final value = normalizeSkill(skill);
+    if (value.isNotEmpty && !hasSkill(skillsList, value)) {
+      skillsList.add(value);
     }
   }
 
@@ -554,6 +552,7 @@ class EditCandidateProfileController extends GetxController {
 
   Future<void> updateProfile() async {
     if (isUpdating.value || isDeletingImage.value) return;
+    if (!skillDraft.commit()) return;
     final validationError = FormValidation.candidate(
       creating: false,
       firstName: firstNameController.text,
