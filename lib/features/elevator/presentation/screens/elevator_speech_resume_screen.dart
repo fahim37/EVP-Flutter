@@ -37,7 +37,7 @@ class ElevatorSpeechResumeScreen extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 72.0),
                     child: Text(
-                      "Get a quick glimps of my work and creative process through this video portfolio",
+                      "Get a quick glimpse of my work and creative process through this video portfolio.",
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 10,

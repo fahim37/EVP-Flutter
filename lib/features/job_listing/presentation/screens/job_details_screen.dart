@@ -266,7 +266,7 @@ class _JobDetailsScreenState extends State<JobDetailsScreen>
           ),
         ],
         title: const Text(
-          'Back to Job',
+          'Job Details',
           style: TextStyle(
             color: AppColors.textBlack,
             fontSize: 20,

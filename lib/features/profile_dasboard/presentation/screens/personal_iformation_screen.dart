@@ -200,7 +200,7 @@ class PersonalInfoScreen extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(horizontal: 5),
                       alignment: Alignment.centerRight,
                       child: const Text(
-                        "We’re sorry to see you leave! Your account and its data will be permanently deleted in the next 30 days. "
+                        "We’re sorry to see you go! Your account and its data will be permanently deleted in the next 30 days. "
                         "Please consider deactivating your account first and then delete it after a break.",
                         textAlign: TextAlign.center,
                         style: TextStyle(

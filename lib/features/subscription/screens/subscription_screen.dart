@@ -246,18 +246,18 @@ class _CandidatePlanCard extends StatelessWidget {
         return 'Included in your plan';
       case _PlanState.available:
       case _PlanState.upgradeFromMonthly:
-        return isYearly ? 'Subscribe annual' : 'Subscribe monthly';
+        return isYearly ? 'Subscribe annually' : 'Subscribe monthly';
     }
   }
 
   String get _planTitle =>
-      isYearly ? 'Premium Twelve Months Plan' : 'Premium One-Month Plan';
+      isYearly ? 'Premium 12-Month Plan' : 'Premium 1-Month Plan';
 
   List<String> get _features => isYearly
       ? const <String>[
           '12 Months Plan',
           'CV Review and Feedback',
-          'EVPitch review and Feedback',
+          'EV Pitch Review and Feedback',
         ]
       : const <String>['60-second Elevator Video Pitch©'];
 
