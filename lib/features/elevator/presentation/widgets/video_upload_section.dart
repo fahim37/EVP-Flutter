@@ -25,7 +25,7 @@ class VideoUploadSection extends StatelessWidget {
               width: screenWidth * 0.5,
 
               child: const Text(
-                'Upload a 60-second elevator video pitch introducing your agency and what makes you stand out from the rest!',
+                'Upload a 60-second elevator video pitch introducing yourself and what makes you stand out from the rest!',
                 style: TextStyle(fontSize: 9, color: AppColors.textGrey),
               ),
             ),
