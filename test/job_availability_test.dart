@@ -24,6 +24,7 @@ import 'package:giveandtake/features/job_listing/presentation/controller/job_app
 import 'package:giveandtake/features/job_listing/presentation/controllers/applied_job_status_controller.dart';
 import 'package:giveandtake/features/job_listing/presentation/controllers/job_details_controller.dart';
 import 'package:giveandtake/features/job_listing/presentation/screens/job_details_screen.dart';
+import 'package:giveandtake/features/job_listing/presentation/screens/job_link_screen.dart';
 import 'package:giveandtake/features/job_listing/presentation/widgets/job_card.dart';
 
 Map<String, dynamic> liveJob() => {
@@ -48,10 +49,12 @@ class _Jobs implements JobListingRepository {
   Map<String, dynamic> job;
   bool fail = false;
   int reads = 0;
+  String? lastId;
   _Jobs(this.job);
   @override
   NetworkResult<JobModel> getJobDetails(String id) async {
     reads++;
+    lastId = id;
     if (fail) return const Left(ConnectionFailure(message: 'Offline'));
     return Right(
       ServerSuccess(
@@ -577,6 +580,38 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
     },
   );
+
+  testWidgets('a shared job link loads details without opening a jobs list', (
+    tester,
+  ) async {
+    final repository = _Jobs(liveJob());
+    Get.put<JobListingRepository>(repository);
+    await mount(tester, const JobLinkScreen(jobId: 'job-1'));
+    expect(repository.lastId, 'job-1');
+    expect(find.byType(JobDetailsScreen), findsOneWidget);
+    expect(find.text('OSP Supervisor'), findsWidgets);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('a failed shared job link can retry and open the job', (
+    tester,
+  ) async {
+    final repository = _Jobs(liveJob())..fail = true;
+    Get.put<JobListingRepository>(repository);
+    await mount(tester, const JobLinkScreen(jobId: 'job-1'));
+    expect(
+      find.text('Could not load this job. Please try again.'),
+      findsOneWidget,
+    );
+    expect(find.byType(JobDetailsScreen), findsNothing);
+    repository.fail = false;
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+    expect(find.byType(JobDetailsScreen), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
 
   testWidgets(
     'a pending share prevents duplicate requests and survives closing details',
