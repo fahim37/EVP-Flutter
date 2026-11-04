@@ -34,4 +34,44 @@ void main() {
       );
     });
   });
+
+  group('appRouteFromUri', () {
+    test('opens shared job URLs, ignoring tracking queries and fragments', () {
+      expect(
+        appRouteFromUri(
+          Uri.parse(
+            'https://evpitch.com/alljobs/69dd0cb04bc0dac637514d04?source=share#details',
+          ),
+        ),
+        '/alljobs/69dd0cb04bc0dac637514d04',
+      );
+      expect(
+        appRouteFromUri(Uri.parse('http://evpitch.com/alljobs/job-1')),
+        '/alljobs/job-1',
+      );
+    });
+
+    test('preserves existing custom page links', () {
+      expect(
+        appRouteFromUri(Uri.parse('https://evpitch.com/pages/mobile%20policy')),
+        '/pages/mobile%20policy',
+      );
+    });
+
+    test('ignores unsupported hosts, schemes, and malformed job paths', () {
+      for (final url in [
+        'https://example.com/alljobs/job-1',
+        'https://evpitch.com.example.com/alljobs/job-1',
+        'evpitch://evpitch.com/alljobs/job-1',
+        'https://evpitch.com/alljobs/',
+        'https://evpitch.com/alljobs/job-1/extra',
+        'https://evpitch.com/alljobs/job%2F1',
+        'https://evpitch.com/alljobs/job%3Fadmin=true',
+        'https://evpitch.com/alljobs/job%23details',
+        'https://evpitch.com/login',
+      ]) {
+        expect(appRouteFromUri(Uri.parse(url)), isNull, reason: url);
+      }
+    });
+  });
 }

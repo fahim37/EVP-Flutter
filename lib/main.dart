@@ -9,6 +9,7 @@ import 'package:giveandtake/core/services/deep_link_service.dart';
 import 'package:giveandtake/core/theme/app_theme.dart';
 import 'package:giveandtake/features/auth/presentation/screens/splash_screen.dart';
 import 'package:giveandtake/features/content_pages/presentation/screens/content_page_screen.dart';
+import 'package:giveandtake/features/job_listing/presentation/screens/job_link_screen.dart';
 import 'package:giveandtake/features/chatbot/presentation/widgets/chatbot_overlay.dart';
 
 Future<void> main() async {
@@ -46,6 +47,10 @@ class MyApp extends StatelessWidget {
         child: ChatbotOverlay(child: child ?? const SizedBox.shrink()),
       ),
       getPages: [
+        GetPage(
+          name: '/alljobs/:id',
+          page: () => JobLinkScreen(jobId: Get.parameters['id'] ?? ''),
+        ),
         GetPage(
           name: '/pages/:slug',
           page: () => ContentPageScreen(slug: Get.parameters['slug'] ?? ''),
