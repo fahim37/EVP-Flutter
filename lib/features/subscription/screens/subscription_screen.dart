@@ -76,13 +76,13 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
             ),
           ],
         ),
-        actions: <Widget>[
-          IconButton(
-            tooltip: 'Restore purchases',
-            icon: const Icon(Icons.restore),
-            onPressed: _restorePurchases,
-          ),
-        ],
+        // actions: <Widget>[
+        //   IconButton(
+        //     tooltip: 'Restore purchases',
+        //     icon: const Icon(Icons.restore),
+        //     onPressed: _restorePurchases,
+        //   ),
+        // ],
       ),
       body: Obx(() {
         if (subscriptionController.isLoading.value) {
@@ -441,37 +441,37 @@ class _SubscriptionTerms extends StatelessWidget {
     final String store = Platform.isIOS ? 'App Store' : 'Google Play';
 
     return Column(
-      children: [
-        Text(
-          'Payment is charged to your $account when you confirm the purchase. '
-          'The monthly subscription renews automatically each month unless it '
-          'is cancelled at least 24 hours before the end of the current '
-          'period. You can manage or cancel it at any time in your $store '
-          'account settings.'
-          '${hasYearly ? ' The annual plan is a one-time payment for 12 months '
-                    'of Premium and does not renew automatically.' : ''}',
-          textAlign: TextAlign.center,
-          style: const TextStyle(
-            fontSize: 11,
-            color: Color(0xff8593A3),
-            height: 1.4,
-          ),
-        ),
-        const SizedBox(height: 8),
-        Wrap(
-          alignment: WrapAlignment.center,
-          children: [
-            TextButton(
-              onPressed: () => Get.to(() => TermsandConditions()),
-              child: const Text('Terms of Use'),
-            ),
-            TextButton(
-              onPressed: () => Get.to(() => PrivacyPolicy()),
-              child: const Text('Privacy Policy'),
-            ),
-          ],
-        ),
-      ],
+      // children: [
+      //   Text(
+      //     'Payment is charged to your $account when you confirm the purchase. '
+      //     'The monthly subscription renews automatically each month unless it '
+      //     'is cancelled at least 24 hours before the end of the current '
+      //     'period. You can manage or cancel it at any time in your $store '
+      //     'account settings.'
+      //     '${hasYearly ? ' The annual plan is a one-time payment for 12 months '
+      //               'of Premium and does not renew automatically.' : ''}',
+      //     textAlign: TextAlign.center,
+      //     style: const TextStyle(
+      //       fontSize: 11,
+      //       color: Color(0xff8593A3),
+      //       height: 1.4,
+      //     ),
+      //   ),
+      //   const SizedBox(height: 8),
+      //   Wrap(
+      //     alignment: WrapAlignment.center,
+      //     children: [
+      //       TextButton(
+      //         onPressed: () => Get.to(() => TermsandConditions()),
+      //         child: const Text('Terms of Use'),
+      //       ),
+      //       TextButton(
+      //         onPressed: () => Get.to(() => PrivacyPolicy()),
+      //         child: const Text('Privacy Policy'),
+      //       ),
+      //     ],
+      //   ),
+      // ],
     );
   }
 }
