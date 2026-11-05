@@ -58,7 +58,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Candidate Subscription',
+              'Candidate Price List',
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
@@ -246,7 +246,7 @@ class _CandidatePlanCard extends StatelessWidget {
         return 'Included in your plan';
       case _PlanState.available:
       case _PlanState.upgradeFromMonthly:
-        return isYearly ? 'Subscribe annually' : 'Subscribe monthly';
+        return 'Pay';
     }
   }
 
@@ -280,34 +280,13 @@ class _CandidatePlanCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  _planTitle,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    color: Color(0xff2E7DD1),
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: const Color(0xff2E7DD1)),
-                ),
-                child: Text(
-                  isYearly ? 'Annual' : 'Monthly',
-                  style: const TextStyle(
-                    fontSize: 11,
-                    color: Color(0xff2E7DD1),
-                  ),
-                ),
-              ),
-            ],
+          Text(
+            _planTitle,
+            style: const TextStyle(
+              fontSize: 16,
+              color: Color(0xff2E7DD1),
+              fontWeight: FontWeight.w600,
+            ),
           ),
           const SizedBox(height: 10),
           RichText(
