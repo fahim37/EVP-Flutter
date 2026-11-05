@@ -183,7 +183,7 @@ enum _PlanState {
   /// A yearly plan already covers what the monthly plan gives.
   included,
 
-  /// On monthly and may switch to yearly, but must cancel monthly themselves.
+  /// On the one-month plan and may purchase the twelve-month plan.
   upgradeFromMonthly,
 }
 
@@ -363,20 +363,6 @@ class _CandidatePlanCard extends StatelessWidget {
                 ),
               ),
             ),
-          if (state == _PlanState.upgradeFromMonthly)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: Text(
-                'You are on the monthly plan. Cancel it in your '
-                '${Platform.isIOS ? 'App Store' : 'Google Play'} settings so '
-                'you are not charged for both.',
-                style: const TextStyle(
-                  fontSize: 12,
-                  color: Color(0xff8593A3),
-                  height: 1.3,
-                ),
-              ),
-            ),
           const SizedBox(height: 8),
           SizedBox(
             width: double.infinity,
@@ -421,16 +407,13 @@ class _SubscriptionTerms extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final String account = Platform.isIOS ? 'Apple ID' : 'Google Play account';
-    final String store = Platform.isIOS ? 'App Store' : 'Google Play';
 
     return Column(
       children: [
         Text(
           'Payment is charged to your $account when you confirm the purchase.'
-          '${hasMonthly ? '\n\nThe one-month subscription renews automatically '
-                    'each month unless cancelled at least 24 hours before the '
-                    'end of the current period. You can manage or cancel it '
-                    'in your $store account settings.' : ''}'
+          '${hasMonthly ? '\n\nThe one-month plan is a one-time payment for '
+                    '1 month of Premium and does not renew automatically.' : ''}'
           '${hasYearly ? '\n\nThe twelve-month plan is a one-time payment for '
                     '12 months of Premium and does not renew automatically.' : ''}',
           textAlign: TextAlign.center,
