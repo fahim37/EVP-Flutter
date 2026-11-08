@@ -67,7 +67,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
             ),
             SizedBox(height: 8),
             Text(
-              'Choose the plan that fits you best',
+              'Choose Your Pitch Plan',
               style: TextStyle(
                 fontSize: 10,
                 color: Color(0xff8593A3),
@@ -76,13 +76,13 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
             ),
           ],
         ),
-        // actions: <Widget>[
-        //   IconButton(
-        //     tooltip: 'Restore purchases',
-        //     icon: const Icon(Icons.restore),
-        //     onPressed: _restorePurchases,
-        //   ),
-        // ],
+        actions: <Widget>[
+          IconButton(
+            tooltip: 'Restore purchases',
+            icon: const Icon(Icons.restore),
+            onPressed: _restorePurchases,
+          ),
+        ],
       ),
       body: Obx(() {
         if (subscriptionController.isLoading.value) {
