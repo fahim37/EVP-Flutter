@@ -81,16 +81,24 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
             final bool busy =
                 subscriptionController.isRestoring.value ||
                 subscriptionController.isPurchasing.value;
-            return IconButton(
-              tooltip: 'Restore purchases',
-              icon: subscriptionController.isRestoring.value
+            // Labelled (not icon-only) so App Review sees a distinct
+            // "Restore" button on every state of this screen.
+            return TextButton(
+              onPressed: busy ? null : _restorePurchases,
+              child: subscriptionController.isRestoring.value
                   ? const SizedBox(
-                      height: 20,
-                      width: 20,
+                      height: 18,
+                      width: 18,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : const Icon(Icons.restore),
-              onPressed: busy ? null : _restorePurchases,
+                  : const Text(
+                      'Restore',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xff2E7DD1),
+                      ),
+                    ),
             );
           }),
         ],
@@ -159,6 +167,22 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                 ),
                 const SizedBox(height: 20),
               ],
+              SizedBox(
+                width: double.infinity,
+                child: TextButton.icon(
+                  onPressed:
+                      subscriptionController.isRestoring.value ||
+                          isPurchaseInProgress
+                      ? null
+                      : _restorePurchases,
+                  icon: const Icon(Icons.restore, size: 20),
+                  label: const Text(
+                    'Restore Purchases',
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
               _SubscriptionTerms(hasMonthly: hasMonthly, hasYearly: hasYearly),
             ],
           ),
