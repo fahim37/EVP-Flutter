@@ -76,13 +76,24 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
             ),
           ],
         ),
-        // actions: <Widget>[
-        //   IconButton(
-        //     tooltip: 'Restore purchases',
-        //     icon: const Icon(Icons.restore),
-        //     onPressed: _restorePurchases,
-        //   ),
-        // ],
+        actions: <Widget>[
+          Obx(() {
+            final bool busy =
+                subscriptionController.isRestoring.value ||
+                subscriptionController.isPurchasing.value;
+            return IconButton(
+              tooltip: 'Restore purchases',
+              icon: subscriptionController.isRestoring.value
+                  ? const SizedBox(
+                      height: 20,
+                      width: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.restore),
+              onPressed: busy ? null : _restorePurchases,
+            );
+          }),
+        ],
       ),
       body: Obx(() {
         if (subscriptionController.isLoading.value) {
@@ -156,23 +167,8 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
     );
   }
 
-  Future<void> _restorePurchases() async {
-    try {
-      await subscriptionController.restorePurchases();
-      if (!mounted) return;
-      Get.snackbar(
-        'Restore started',
-        'Checking your previous purchases...',
-        snackPosition: SnackPosition.BOTTOM,
-      );
-    } catch (error) {
-      Get.snackbar(
-        'Restore failed',
-        error.toString(),
-        snackPosition: SnackPosition.BOTTOM,
-      );
-    }
-  }
+  /// The controller reports the outcome (restored / nothing found / failed).
+  Future<void> _restorePurchases() => subscriptionController.restorePurchases();
 }
 
 /// How a plan card relates to the candidate's current Premium.
