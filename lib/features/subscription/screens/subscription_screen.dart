@@ -77,11 +77,30 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
           ],
         ),
         actions: <Widget>[
-          IconButton(
-            tooltip: 'Restore purchases',
-            icon: const Icon(Icons.restore),
-            onPressed: _restorePurchases,
-          ),
+          Obx(() {
+            final bool busy =
+                subscriptionController.isRestoring.value ||
+                subscriptionController.isPurchasing.value;
+            // Labelled (not icon-only) so App Review sees a distinct
+            // "Restore" button on every state of this screen.
+            return TextButton(
+              onPressed: busy ? null : _restorePurchases,
+              child: subscriptionController.isRestoring.value
+                  ? const SizedBox(
+                      height: 18,
+                      width: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Text(
+                      'Restore',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xff2E7DD1),
+                      ),
+                    ),
+            );
+          }),
         ],
       ),
       body: Obx(() {
@@ -148,6 +167,22 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                 ),
                 const SizedBox(height: 20),
               ],
+              SizedBox(
+                width: double.infinity,
+                child: TextButton.icon(
+                  onPressed:
+                      subscriptionController.isRestoring.value ||
+                          isPurchaseInProgress
+                      ? null
+                      : _restorePurchases,
+                  icon: const Icon(Icons.restore, size: 20),
+                  label: const Text(
+                    'Restore Purchases',
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
               _SubscriptionTerms(hasMonthly: hasMonthly, hasYearly: hasYearly),
             ],
           ),
@@ -156,23 +191,8 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
     );
   }
 
-  Future<void> _restorePurchases() async {
-    try {
-      await subscriptionController.restorePurchases();
-      if (!mounted) return;
-      Get.snackbar(
-        'Restore started',
-        'Checking your previous purchases...',
-        snackPosition: SnackPosition.BOTTOM,
-      );
-    } catch (error) {
-      Get.snackbar(
-        'Restore failed',
-        error.toString(),
-        snackPosition: SnackPosition.BOTTOM,
-      );
-    }
-  }
+  /// The controller reports the outcome (restored / nothing found / failed).
+  Future<void> _restorePurchases() => subscriptionController.restorePurchases();
 }
 
 /// How a plan card relates to the candidate's current Premium.

@@ -23,7 +23,14 @@ class SubscriptionController extends GetxController {
   final RxBool isStoreAvailable = false.obs;
   final RxBool isLoading = true.obs;
   final RxBool isPurchasing = false.obs;
+  final RxBool isRestoring = false.obs;
   final RxnString purchasingProductId = RxnString();
+
+  /// Purchase-stream batches still being verified with the backend.
+  final Set<Future<void>> _inFlightUpdates = <Future<void>>{};
+
+  /// Backend rejection seen during a restore, shown in the restore summary.
+  String? _restoreRejection;
   final RxBool isPremiumActive = false.obs;
   final Rxn<DateTime> premiumExpiresAt = Rxn<DateTime>();
 
@@ -66,7 +73,7 @@ class SubscriptionController extends GetxController {
   void onInit() {
     super.onInit();
     _purchaseSubscription = _inAppPurchase.purchaseStream.listen(
-      _handlePurchaseUpdates,
+      _onPurchaseUpdates,
       onError: (Object error) {
         DPrint.log('Purchase stream error: $error');
       },
@@ -180,7 +187,60 @@ class SubscriptionController extends GetxController {
     }
   }
 
-  Future<void> restorePurchases() => _inAppPurchase.restorePurchases();
+  /// Re-sends the store's previous purchases to the backend, then reports
+  /// whether Premium is active. Premium bought on another device or on the web
+  /// is found through the backend status even when the store returns nothing
+  /// (e.g. the iOS twelve-month plan, which StoreKit does not restore).
+  Future<void> restorePurchases() async {
+    if (isRestoring.value) return;
+    if (!await _hasSession()) {
+      _notify('Log in required', 'Log in to restore your purchases.');
+      return;
+    }
+
+    isRestoring.value = true;
+    _restoreRejection = null;
+    try {
+      await _inAppPurchase.restorePurchases();
+      // Restored purchases arrive on the purchase stream shortly after the
+      // store call returns; give them a moment, then wait for verification.
+      await Future<void>.delayed(const Duration(seconds: 2));
+      while (_inFlightUpdates.isNotEmpty) {
+        await Future.wait<void>(_inFlightUpdates.toList());
+      }
+      await refreshPremiumStatus();
+
+      if (isPremiumActive.value) {
+        final DateTime? expiresAt = premiumExpiresAt.value;
+        _notify(
+          'Purchases restored',
+          expiresAt == null
+              ? 'Your Premium subscription is active.'
+              : 'Your Premium subscription is active until '
+                    '${expiresAt.day}/${expiresAt.month}/${expiresAt.year}.',
+        );
+      } else {
+        _notify(
+          'Nothing to restore',
+          _restoreRejection ??
+              'No active Premium purchase was found for this account.',
+        );
+      }
+    } catch (error) {
+      DPrint.log('Restore purchases error: $error');
+      _notify('Restore failed', 'Could not restore purchases. Please try again.');
+    } finally {
+      isRestoring.value = false;
+      _restoreRejection = null;
+    }
+  }
+
+  /// Tracks stream handling so a restore can wait for verification to finish.
+  void _onPurchaseUpdates(List<PurchaseDetails> purchases) {
+    final Future<void> update = _handlePurchaseUpdates(purchases);
+    _inFlightUpdates.add(update);
+    update.whenComplete(() => _inFlightUpdates.remove(update));
+  }
 
   Future<void> _handlePurchaseUpdates(List<PurchaseDetails> purchases) async {
     for (final PurchaseDetails purchase in purchases) {
@@ -264,18 +324,27 @@ class SubscriptionController extends GetxController {
           '(${failure.statusCode}): ${failure.message}',
         );
         if (_rejectedStatusCodes.contains(failure.statusCode)) {
-          _notify('Subscription not activated', failure.message);
+          if (isRestoring.value) {
+            _restoreRejection = failure.message;
+          } else {
+            _notify('Subscription not activated', failure.message);
+          }
           return true;
         }
-        _notify(
-          'Activation pending',
-          'Your payment was received, but Premium could not be activated yet. '
-              'Pull down on this screen to try again.',
-        );
+        const String pendingMessage =
+            'Your payment was received, but Premium could not be activated yet. '
+            'Pull down on this screen to try again.';
+        if (isRestoring.value) {
+          _restoreRejection = pendingMessage;
+        } else {
+          _notify('Activation pending', pendingMessage);
+        }
         return false;
       },
       (success) {
         _applyPremiumStatus(success.data);
+        // A restore reports one summary once every purchase is processed.
+        if (isRestoring.value) return true;
         if (isPremiumActive.value) {
           _notify('Premium activated', 'Your Premium subscription is active.');
         } else {
