@@ -278,7 +278,7 @@ class _CandidatePlanCard extends StatelessWidget {
 
   List<String> get _features => isYearly
       ? const <String>[
-          '12 Months Plan',
+          '60-second Elevator Video Pitch©',
           'CV Review and Feedback',
           'EV Pitch Review and Feedback',
         ]
