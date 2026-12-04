@@ -1,9 +1,7 @@
-import 'dart:developer' as DPrint;
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:giveandtake/core/network/constants/api_constants.dart';
 import 'package:giveandtake/core/network/services/auth_storage_service.dart';
+import 'package:giveandtake/core/network/services/pitch_playback_service.dart';
 import 'package:giveandtake/features/public_view/services/public_profile_follow_service.dart';
 import 'package:giveandtake/features/public_view/widgets/public_profile_action_row.dart';
 import 'package:giveandtake/features/recruiter_account/presentation/controller/recruiter_controller.dart';
@@ -171,6 +169,13 @@ class _RecruiterPublicViewScreenState extends State<RecruiterPublicViewScreen> {
           }
 
           final user = recruiterController.publicView.value!;
+          final pitch = user.elevatorPitch;
+          final pitchUrl = PitchPlaybackService.profileStreamUrl(
+            id: pitch?.id,
+            status: pitch?.status,
+            processingState: pitch?.processing.state,
+            hlsUrl: pitch?.video.hlsUrl,
+          );
 
           return SingleChildScrollView(
             padding: const EdgeInsets.only(bottom: 20),
@@ -305,52 +310,16 @@ class _RecruiterPublicViewScreenState extends State<RecruiterPublicViewScreen> {
                         ],
                       ),
                       const SizedBox(height: 16),
-                      const Text(
-                        "Elevator Pitch",
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w600,
+                      if (pitchUrl != null) ...[
+                        ElevatorPitchSection(
+                          videoUrl: pitchUrl,
+                          httpHeaders: {
+                            if (_accessToken != null)
+                              "Authorization": "Bearer $_accessToken",
+                          },
                         ),
-                      ),
-                      const SizedBox(height: 12),
-                      Container(
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          border: Border.all(
-                            color: const Color(0xFF999999),
-                            width: 1,
-                          ),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Container(
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(4),
-                            color: const Color(0xFF191919),
-                          ),
-                          height: 280,
-                          width: double.infinity,
-                          child: Builder(
-                            builder: (context) {
-                              DPrint.log("DEBUG: VIDEO INFO CLEAN TEST");
-                              DPrint.log(
-                                "Video URL: ${ApiConstants.baseUrl}/elevator-pitch/stream/${user.elevatorPitch?.id ?? ''}",
-                              );
-
-                              return ElevatorPitchSection(
-                                videoUrl: user.elevatorPitch?.id != null
-                                    ? "${ApiConstants.baseUrl}/elevator-pitch/stream/${user.elevatorPitch!.id}"
-                                    : null,
-                                httpHeaders: {
-                                  "Custom-Header": "value",
-                                  if (_accessToken != null)
-                                    "Authorization": "Bearer $_accessToken",
-                                },
-                              );
-                            },
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 20),
+                        const SizedBox(height: 20),
+                      ],
                       const Text(
                         "About",
                         style: TextStyle(

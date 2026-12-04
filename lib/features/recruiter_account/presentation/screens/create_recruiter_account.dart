@@ -131,7 +131,7 @@ class _CreateRecruiterAccountState extends State<CreateRecruiterAccount> {
   }
 
   Future<void> _submit() async {
-    if (_isSubmitting) return;
+    if (_isSubmitting || recruiterController.isVideoUploading.value) return;
 
     debugPrint(
       'Recruiter Save tapped: company=${recruiterController.selectedCompany.value}, '
@@ -158,14 +158,6 @@ class _CreateRecruiterAccountState extends State<CreateRecruiterAccount> {
     final profileImage = imagePickerController.selectedImage.value;
     if (profileImage == null) {
       Get.snackbar('Error', 'Profile image is required');
-      return;
-    }
-
-    if (!recruiterController.successVideoUploaded.value) {
-      Get.snackbar(
-        'Elevator Pitch Required',
-        'Upload your elevator pitch before saving the recruiter profile.',
-      );
       return;
     }
 
@@ -240,7 +232,7 @@ class _CreateRecruiterAccountState extends State<CreateRecruiterAccount> {
                 children: [
                   // ElevatedButton(onPressed: (){Get.find<RecruiterController>().logout();} , child: Text('Logout')),
                   const Text(
-                    'Elevator Video Pitch©',
+                    'Elevator Video Pitch© (optional)',
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
@@ -253,7 +245,7 @@ class _CreateRecruiterAccountState extends State<CreateRecruiterAccount> {
                     children: [
                       Expanded(
                         child: Text(
-                          'Upload a short video introducing yourself. This is required before submitting.',
+                          'Introduce yourself now or add a video after saving your profile.',
                           style: TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.w400,
@@ -565,35 +557,39 @@ class _CreateRecruiterAccountState extends State<CreateRecruiterAccount> {
 
                   SizedBox(
                     width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: _isSubmitting
-                          ? null
-                          : () async {
-                              await _submit();
-                            },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF9494EC),
-                        disabledBackgroundColor: const Color(
-                          0xFF9494EC,
-                        ).withValues(alpha: 0.6),
+                    child: Obx(
+                      () => ElevatedButton(
+                        onPressed:
+                            recruiterController.isVideoUploading.value ||
+                                _isSubmitting
+                            ? null
+                            : () async {
+                                await _submit();
+                              },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF9494EC),
+                          disabledBackgroundColor: const Color(
+                            0xFF9494EC,
+                          ).withValues(alpha: 0.6),
+                        ),
+                        child: _isSubmitting
+                            ? const SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : const Text(
+                                'Save',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
                       ),
-                      child: _isSubmitting
-                          ? const SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
-                              ),
-                            )
-                          : const Text(
-                              'Save',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 15,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
                     ),
                   ),
                 ],

@@ -163,17 +163,20 @@ class ElevatorPitch {
   final ElevatorMetadata metadata;
   final ElevatorProcessing processing;
   final String id;
+  final String status;
 
   ElevatorPitch({
     required this.video,
     required this.metadata,
     required this.processing,
     required this.id,
+    this.status = '',
   });
 
   factory ElevatorPitch.fromJson(Map<String, dynamic> json) {
     return ElevatorPitch(
       id: json["_id"] ?? '',
+      status: json["status"] ?? '',
       video: ElevatorVideo.fromJson(json["video"] ?? {}),
       metadata: ElevatorMetadata.fromJson(json["metadata"] ?? {}),
       processing: ElevatorProcessing.fromJson(json["processing"] ?? {}),

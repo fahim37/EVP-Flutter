@@ -13,6 +13,24 @@ import 'auth_storage_service.dart';
 class PitchPlaybackService {
   const PitchPlaybackService._();
 
+  static String? profileStreamUrl({
+    required String? id,
+    required String? status,
+    required String? processingState,
+    required String? hlsUrl,
+  }) {
+    final pitchId = id?.trim();
+    if (pitchId == null ||
+        pitchId.isEmpty ||
+        status != 'active' ||
+        processingState != 'ready' ||
+        hlsUrl?.trim().isNotEmpty != true) {
+      return null;
+    }
+    return '${ApiConstants.baseUrl}/elevator-pitch/stream/'
+        '${Uri.encodeComponent(pitchId)}';
+  }
+
   static Future<String> resolve(
     String streamUrl, {
     Map<String, String>? httpHeaders,

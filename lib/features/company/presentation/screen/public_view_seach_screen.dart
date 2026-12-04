@@ -6,7 +6,7 @@ import 'package:giveandtake/features/public_view/widgets/public_profile_header.d
 
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../../../core/network/constants/api_constants.dart';
+import '../../../../core/network/services/pitch_playback_service.dart';
 import '../../../job_listing/presentation/controllers/job_details_controller.dart';
 import '../../../job_listing/presentation/controllers/applied_job_status_controller.dart';
 import '../../../job_listing/presentation/screens/job_details_screen.dart';
@@ -87,6 +87,13 @@ class _PublicViewSeachScreenState extends State<PublicViewSeachScreen> {
           }
 
           final company = data.companies.first;
+          final pitch = company.elevatorPitch;
+          final pitchUrl = PitchPlaybackService.profileStreamUrl(
+            id: pitch?.id,
+            status: pitch?.status,
+            processingState: pitch?.processing.state,
+            hlsUrl: pitch?.video.hlsUrl,
+          );
           final honors = data.honors;
           final jobs = controller
               .pubJobs; // this should be RxList<PublicViewJobsResponseModel>
@@ -190,21 +197,20 @@ class _PublicViewSeachScreenState extends State<PublicViewSeachScreen> {
                       ),
                       const SizedBox(height: 16),
 
-                      sectionTitle("Elevator Pitch"),
-                      const SizedBox(height: 12),
-                      Container(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(4),
-                          color: const Color(0xFF191919),
+                      if (pitchUrl != null) ...[
+                        sectionTitle("Elevator Pitch"),
+                        const SizedBox(height: 12),
+                        Container(
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(4),
+                            color: const Color(0xFF191919),
+                          ),
+                          height: 160,
+                          width: double.infinity,
+                          child: ElevatorPitchCompanySection(videoUrl: pitchUrl),
                         ),
-                        height: 160,
-                        width: double.infinity,
-                        child: ElevatorPitchCompanySection(
-                          videoUrl:
-                              "${ApiConstants.baseUrl}/elevator-pitch/stream/${company.elevatorPitch?.id ?? ""}",
-                        ),
-                      ),
-                      const SizedBox(height: 20),
+                        const SizedBox(height: 20),
+                      ],
                       const Text(
                         "About",
                         style: TextStyle(

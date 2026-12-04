@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart' hide FormData, MultipartFile;
 import 'package:dio/dio.dart';
+import 'package:path/path.dart' as path;
 import 'package:giveandtake/core/network/services/auth_storage_service.dart';
 import 'package:giveandtake/features/company/presentation/screen/manage_job_req_screen.dart';
 import 'package:giveandtake/features/recruiter_account/data/models/archieve_job_request_model.dart'
@@ -550,6 +551,8 @@ class RecruiterController extends BaseController {
   Future<String?> uploadVideo(
     ElevatorPitchController elevatorPitchController,
   ) async {
+    if (isVideoUploading.value) return null;
+
     final videoPath = elevatorPitchController.selectedVideoPath.value;
 
     //Check if video is selected
@@ -564,26 +567,28 @@ class RecruiterController extends BaseController {
       return null;
     }
 
-    isVideoUploading.value = true;
-    setError('');
-
-    final userId = await _authStorageService.getUserId();
-    if (userId == null || userId.isEmpty) {
-      setError('User ID not found. Please log in again.');
-      Get.snackbar('Error', 'User ID not found. Please log in again.');
-      isVideoUploading.value = false;
+    final fileName = path.basename(file.path);
+    final fileType = ElevatorPitchController.videoContentType(fileName);
+    if (fileType == null) {
+      Get.snackbar(
+        'Unsupported video',
+        'Choose a supported video, such as MP4 or MOV.',
+      );
       return null;
     }
 
-    DPrint.log('Starting video upload for userId: $userId, file: ${file.path}');
+    isVideoUploading.value = true;
+    setError('');
     String? uploadError;
     try {
-      //Upload new video using pre-signed URL flow
-      final apiClient = ApiClient();
+      final userId = await _authStorageService.getUserId();
+      if (userId == null || userId.isEmpty) {
+        Get.snackbar('Error', 'User ID not found. Please log in again.');
+        return null;
+      }
 
-      final fileName = file.path.split('/').last;
+      final apiClient = ApiClient();
       final fileSize = await file.length();
-      final fileType = 'video/mp4';
 
       final requestModel = UploadVideoRequestModel(
         fileName: fileName,
@@ -617,11 +622,9 @@ class RecruiterController extends BaseController {
 
       DPrint.log('⬆️  Uploading video to storage...');
       final dio = Dio();
-      final videoBytes = await file.readAsBytes();
-
       final uploadToStorageResponse = await dio.put(
         uploadResponse!.uploadUrl,
-        data: videoBytes,
+        data: file.openRead(),
         options: Options(
           headers: {
             'Content-Type': fileType,
@@ -681,7 +684,7 @@ class RecruiterController extends BaseController {
           backgroundColor: Colors.green,
           colorText: Colors.white,
           'Success',
-          'Video uploaded successfully',
+          'Upload complete. Your video is being processed.',
         );
         // A profile does not exist yet on the create-account screen. Only
         // refresh when this upload was launched from an existing profile.
@@ -708,7 +711,7 @@ class RecruiterController extends BaseController {
         'Failed',
         uploadError?.isNotEmpty == true
             ? uploadError!
-            : 'Unable to upload video. Please try again.',
+            : 'Unable to upload video. Try again or save your profile without it.',
       );
       return null;
     } finally {
@@ -779,6 +782,8 @@ class RecruiterController extends BaseController {
     String fiverr,
     String company,
   ) async {
+    if (isVideoUploading.value) return;
+
     final validationError = FormValidation.recruiter(
       firstName: firstName,
       surname: surname,
@@ -808,18 +813,6 @@ class RecruiterController extends BaseController {
     setError('');
 
     final selectedCompanyId = selectedCompany.value?.trim();
-
-    if (!successVideoUploaded.value) {
-      setError(
-        'Upload an elevator pitch before creating your recruiter account.',
-      );
-      Get.snackbar(
-        'Elevator Pitch Required',
-        'Upload an elevator pitch before creating your recruiter account.',
-      );
-      setLoading(false);
-      return;
-    }
 
     final userId = await _authStorageService
         .getUserId(); // get logged-in userId
@@ -961,6 +954,8 @@ class RecruiterController extends BaseController {
     bool removePhoto = false,
     bool removeBanner = false,
   }) async {
+    if (isVideoUploading.value) return;
+
     final validationError = FormValidation.recruiter(
       firstName: firstName,
       surname: surname,

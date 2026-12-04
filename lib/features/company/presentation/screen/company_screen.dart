@@ -173,7 +173,7 @@ class _CreateCompanyAccountPageState extends State<CreateCompanyAccountPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          "Upload company elevator pitch",
+                          "Company elevator pitch (optional)",
                           style: TextStyle(
                             color: AppColors.textBlack,
                             fontSize: 16,
@@ -182,7 +182,7 @@ class _CreateCompanyAccountPageState extends State<CreateCompanyAccountPage> {
                         ),
                         const SizedBox(height: 4),
                         const Text(
-                          "Upload a 60-second elevator video pitch introducing your company and what should make candidates want to join you!",
+                          "Introduce your company now or add a video after saving your profile.",
                           style: TextStyle(color: Colors.grey, fontSize: 14),
                         ),
                       ],
@@ -1040,9 +1040,13 @@ class _CreateCompanyAccountPageState extends State<CreateCompanyAccountPage> {
                     // Save Button
                     PrimaryButton(
                       text: "Save",
+                      isLoading: recruiterController.isVideoUploading.value,
                       onPressed: () async {
                         if (controller.formKey.currentState!.validate()) {
-                          if (controller.isLoading.value) return;
+                          if (controller.isLoading.value ||
+                              recruiterController.isVideoUploading.value) {
+                            return;
+                          }
 
                           try {
                             // Collect data

@@ -12,16 +12,18 @@ class ElevatorPitchSection extends StatefulWidget {
   final String? videoUrl;
   final Map<String, String>? httpHeaders;
   final bool isOwnProfile;
-  final VoidCallback? onDelete;
-  final VoidCallback? onUpload;
+  final bool hasPitch;
+  final String? processingState;
+  final Future<void> Function()? onVideoChanged;
 
   const ElevatorPitchSection({
     super.key,
     this.videoUrl,
     this.httpHeaders,
     this.isOwnProfile = false,
-    this.onDelete,
-    this.onUpload,
+    this.hasPitch = false,
+    this.processingState,
+    this.onVideoChanged,
   });
 
   @override
@@ -274,7 +276,7 @@ class _ElevatorPitchSectionState extends State<ElevatorPitchSection> {
                   ),
                 ),
               ),
-              if (widget.isOwnProfile && hasVideo)
+              if (widget.isOwnProfile && (widget.hasPitch || hasVideo))
                 Obx(
                   () => Material(
                     color: Colors.white.withOpacity(0.08),
@@ -286,7 +288,7 @@ class _ElevatorPitchSectionState extends State<ElevatorPitchSection> {
                           : () async {
                               final deleted = await recruiterController
                                   .deleteElevatorVideo();
-                              if (deleted) widget.onDelete?.call();
+                              if (deleted) await widget.onVideoChanged?.call();
                             },
                       child: Padding(
                         padding: const EdgeInsets.all(8),
@@ -339,6 +341,17 @@ class _ElevatorPitchSectionState extends State<ElevatorPitchSection> {
   }
 
   Widget _buildUploadPrompt() {
+    final processing = switch (widget.processingState) {
+      'uploaded' || 'queued' || 'processing' => true,
+      _ => false,
+    };
+    final message = switch (widget.processingState) {
+      'failed' => 'This video could not be processed. Try uploading it again.',
+      'pending' => 'The video upload is incomplete. Try uploading it again.',
+      _ when processing => 'Your video is being processed.',
+      _ => 'Add a video to your profile whenever you are ready.',
+    };
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 16),
@@ -352,29 +365,36 @@ class _ElevatorPitchSectionState extends State<ElevatorPitchSection> {
         children: [
           const Icon(Icons.videocam_outlined, color: Colors.white54, size: 38),
           const SizedBox(height: 10),
-          const Text(
-            "No pitch added yet.",
-            style: TextStyle(fontSize: 15, color: Colors.white70, height: 1.4),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 15, color: Colors.white70, height: 1.4),
           ),
           const SizedBox(height: 16),
-          ElevatedButton.icon(
-            onPressed: () async {
-              await Get.to(() => const VideoUploadScreen());
-              widget.onUpload?.call();
-            },
-            icon: const Icon(Icons.upload, color: Colors.white, size: 18),
-            label: const Text(
-              "Upload New Video",
-              style: TextStyle(color: Colors.white),
-            ),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF2B7FD0),
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
+          if (processing)
+            TextButton(
+              onPressed: widget.onVideoChanged,
+              child: const Text('Refresh video status'),
+            )
+          else
+            ElevatedButton.icon(
+              onPressed: () async {
+                await Get.to(() => const VideoUploadScreen());
+                if (mounted) await widget.onVideoChanged?.call();
+              },
+              icon: const Icon(Icons.upload, color: Colors.white, size: 18),
+              label: const Text(
+                "Upload New Video",
+                style: TextStyle(color: Colors.white),
+              ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF2B7FD0),
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
               ),
             ),
-          ),
         ],
       ),
     );
