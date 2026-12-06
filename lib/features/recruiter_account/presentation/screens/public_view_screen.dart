@@ -1,10 +1,9 @@
-import 'dart:developer' as DPrint;
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:giveandtake/core/common/widgets/app_scaffold.dart';
 import 'package:giveandtake/core/network/constants/api_constants.dart';
 import 'package:giveandtake/core/network/services/auth_storage_service.dart';
+import 'package:giveandtake/core/network/services/pitch_playback_service.dart';
 import 'package:giveandtake/features/recruiter_account/presentation/controller/recruiter_controller.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -91,6 +90,13 @@ class _PublicViewScreenState extends State<PublicViewScreen> {
           }
 
           final user = recruiterController.userInfo.value!;
+          final pitch = user.elevatorPitch;
+          final pitchUrl = PitchPlaybackService.profileStreamUrl(
+            id: pitch?.id,
+            status: pitch?.status,
+            processingState: pitch?.processing.state,
+            hlsUrl: pitch?.video.hlsUrl,
+          );
 
           return SingleChildScrollView(
             padding: const EdgeInsets.only(bottom: 20),
@@ -228,45 +234,18 @@ class _PublicViewScreenState extends State<PublicViewScreen> {
                           color: Color(0xFF898989),
                         ),
                       ),
-                      const SizedBox(height: 20),
-                      const Divider(color: Color(0xFF999999)),
-                      const SizedBox(height: 20),
-                      Container(
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          border: Border.all(
-                            color: const Color(0xFF999999),
-                            width: 1,
-                          ),
-                          borderRadius: BorderRadius.circular(12),
+                      if (pitchUrl != null) ...[
+                        const SizedBox(height: 20),
+                        const Divider(color: Color(0xFF999999)),
+                        const SizedBox(height: 20),
+                        ElevatorPitchSection(
+                          videoUrl: pitchUrl,
+                          httpHeaders: {
+                            if (_accessToken != null)
+                              "Authorization": "Bearer $_accessToken",
+                          },
                         ),
-                        child: Container(
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(4),
-                            color: const Color(0xFF191919),
-                          ),
-                          height: 280,
-                          width: double.infinity,
-                          child: Builder(
-                            builder: (context) {
-                              DPrint.log("DEBUG: VIDEO INFO CLEAN TEST");
-                              DPrint.log(
-                                "Video URL: ${ApiConstants.baseUrl}/elevator-pitch/stream/${user.elevatorPitch?.id ?? ''}",
-                              );
-
-                              return ElevatorPitchSection(
-                                videoUrl:
-                                    "${ApiConstants.baseUrl}/elevator-pitch/stream/${user.elevatorPitch?.id ?? ''}",
-                                httpHeaders: {
-                                  "Custom-Header": "value",
-                                  if (_accessToken != null)
-                                    "Authorization": "Bearer $_accessToken",
-                                },
-                              );
-                            },
-                          ),
-                        ),
-                      ),
+                      ],
                       const SizedBox(height: 20),
                     ],
                   ),

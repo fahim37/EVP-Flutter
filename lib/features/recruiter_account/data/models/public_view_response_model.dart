@@ -165,9 +165,9 @@ class ElevatorPitch {
       id: json['_id'] ?? '',
       userId: json['userId'] ?? '',
       status: json['status'] ?? '',
-      video: Video.fromJson(json['video']),
-      metadata: Metadata.fromJson(json['metadata']),
-      processing: Processing.fromJson(json['processing']),
+      video: Video.fromJson(json['video'] ?? {}),
+      metadata: Metadata.fromJson(json['metadata'] ?? {}),
+      processing: Processing.fromJson(json['processing'] ?? {}),
     );
   }
 }

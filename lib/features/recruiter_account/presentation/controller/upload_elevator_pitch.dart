@@ -2,9 +2,25 @@ import 'dart:io';
 import 'package:get/get.dart' hide FormData, MultipartFile;
 import 'package:image_picker/image_picker.dart';
 import 'package:video_player/video_player.dart';
+import 'package:path/path.dart' as path;
 import 'package:flutter/material.dart';
 
 class ElevatorPitchController extends GetxController {
+  static String? videoContentType(String fileName) {
+    return switch (path.extension(fileName).toLowerCase()) {
+      '.mp4' => 'video/mp4',
+      '.m4v' => 'video/x-m4v',
+      '.mov' || '.qt' => 'video/quicktime',
+      '.webm' => 'video/webm',
+      '.mkv' => 'video/x-matroska',
+      '.avi' => 'video/x-msvideo',
+      '.3gp' => 'video/3gpp',
+      '.3g2' => 'video/3gpp2',
+      '.mpg' || '.mpeg' => 'video/mpeg',
+      '.mts' || '.m2ts' => 'video/mp2t',
+      _ => null,
+    };
+  }
   // final Repo recruiterRepo;
   // final AuthStorageService authStorageService;
   //

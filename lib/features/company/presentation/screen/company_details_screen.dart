@@ -5,7 +5,7 @@ import 'package:giveandtake/features/company/presentation/screen/company_edit_pr
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/common/widgets/app_scaffold.dart';
-import '../../../../core/network/constants/api_constants.dart';
+import '../../../../core/network/services/pitch_playback_service.dart';
 import '../../../../core/utils/debug_print.dart';
 import '../../../Home/presentation/widgets/app_drawer.dart';
 import '../../../notifications/presentation/controller/notifications_controller.dart';
@@ -249,6 +249,7 @@ class _CompanyDetailsPageState extends State<CompanyDetailsPage> {
         }
 
         final company = controller.userInfo.value!.companies.first;
+        final pitch = company.elevatorPitch;
 
         return ExcludeSemantics(
           child: RefreshIndicator(
@@ -466,20 +467,17 @@ class _CompanyDetailsPageState extends State<CompanyDetailsPage> {
 
                   /// ================= Elevator Pitch =================
                   ElevatorPitchSection(
-                    isOwnProfile: true, // Enable managing the pitch
-                    onDelete: () async {
-                      await Future.delayed(const Duration(milliseconds: 500));
-                      await controller.fetchCompanyProfile();
-                    },
-                    onUpload: () async {
-                      await Future.delayed(const Duration(milliseconds: 1000));
-                      await controller.fetchCompanyProfile();
-                    },
-                    videoUrl: company.elevatorPitch?.id != null
-                        ? "${ApiConstants.baseUrl}/elevator-pitch/stream/${company.elevatorPitch!.id}"
-                        : null,
+                    isOwnProfile: true,
+                    hasPitch: pitch?.id.isNotEmpty == true,
+                    processingState: pitch?.processing.state,
+                    onVideoChanged: controller.fetchCompanyProfile,
+                    videoUrl: PitchPlaybackService.profileStreamUrl(
+                      id: pitch?.id,
+                      status: pitch?.status,
+                      processingState: pitch?.processing.state,
+                      hlsUrl: pitch?.video.hlsUrl,
+                    ),
                     httpHeaders: {
-                      "Custom-Header": "value",
                       if (_accessToken != null) ...{
                         "Authorization": "Bearer $_accessToken",
                       },

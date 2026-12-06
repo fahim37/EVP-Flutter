@@ -574,6 +574,11 @@ class CompanyAccountController extends BaseController {
     String services,
     String recruiters,
   ) async {
+    if (Get.isRegistered<RecruiterController>() &&
+        Get.find<RecruiterController>().isVideoUploading.value) {
+      return;
+    }
+
     final validationError = FormValidation.company(
       creating: true,
       name: cname,
@@ -603,17 +608,6 @@ class CompanyAccountController extends BaseController {
 
     setLoading(true);
     setError('');
-
-    if (Get.isRegistered<RecruiterController>() &&
-        !Get.find<RecruiterController>().successVideoUploaded.value) {
-      setError('Upload elevator pitch before creating a company profile.');
-      Get.snackbar(
-        'Elevator Pitch Required',
-        'Please upload your elevator pitch before creating the company profile.',
-      );
-      setLoading(false);
-      return;
-    }
 
     final userId = await _authStorageService.getUserId();
     if (userId == null || userId.isEmpty) {
@@ -693,6 +687,11 @@ class CompanyAccountController extends BaseController {
     bool removeLogo = false,
     bool removeBanner = false,
   }) async {
+    if (Get.isRegistered<RecruiterController>() &&
+        Get.find<RecruiterController>().isVideoUploading.value) {
+      return;
+    }
+
     final validationError = FormValidation.company(
       creating: false,
       name: cname,
@@ -869,17 +868,6 @@ class CompanyAccountController extends BaseController {
   ) async {
     setLoading(true);
     setError('');
-
-    if (Get.isRegistered<RecruiterController>() &&
-        !Get.find<RecruiterController>().successVideoUploaded.value) {
-      setError('Upload elevator pitch before creating a company profile.');
-      Get.snackbar(
-        'Elevator Pitch Required',
-        'Please upload your elevator pitch before creating the company profile.',
-      );
-      setLoading(false);
-      return;
-    }
 
     final userId = await _authStorageService.getUserId();
     if (userId == null || userId.isEmpty) {

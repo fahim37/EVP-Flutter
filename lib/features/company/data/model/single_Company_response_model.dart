@@ -167,9 +167,9 @@ class ElevatorPitch {
 
   factory ElevatorPitch.fromJson(Map<String, dynamic> json) => ElevatorPitch(
     
-        video: Video.fromJson(json['video']),
-        metadata: VideoMetadata.fromJson(json['metadata']),
-        processing: Processing.fromJson(json['processing']),
+        video: Video.fromJson(json['video'] ?? {}),
+        metadata: VideoMetadata.fromJson(json['metadata'] ?? {}),
+        processing: Processing.fromJson(json['processing'] ?? {}),
         id: json['_id'],
         userId: json['userId'],
         status: json['status'],
@@ -222,12 +222,12 @@ class VideoMetadata {
   });
 
   factory VideoMetadata.fromJson(Map<String, dynamic> json) => VideoMetadata(
-        duration: (json['duration'] as num).toDouble(),
-        format: json['format'],
-        vcodec: json['vcodec'],
+        duration: (json['duration'] as num?)?.toDouble() ?? 0,
+        format: json['format'] ?? '',
+        vcodec: json['vcodec'] ?? '',
         rotation: json['rotation'] ?? 0,
-        width: json['width'],
-        height: json['height'],
+        width: json['width'] ?? 0,
+        height: json['height'] ?? 0,
       );
 }
 
@@ -253,7 +253,7 @@ class Processing {
   });
 
   factory Processing.fromJson(Map<String, dynamic> json) => Processing(
-        state: json['state'],
+        state: json['state'] ?? '',
         startedAt: json['startedAt'] != null
             ? DateTime.parse(json['startedAt'])
             : null,
@@ -265,8 +265,8 @@ class Processing {
             : null,
         retries: json['retries'] ?? 0,
         error: json['error'],
-        fileSize: json['fileSize'],
-        fileName: json['fileName'],
+        fileSize: json['fileSize'] ?? 0,
+        fileName: json['fileName'] ?? '',
       );
 }
 class Honor {

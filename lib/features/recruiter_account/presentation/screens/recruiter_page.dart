@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutx_core/core/debug_print.dart';
 import 'package:get/get.dart';
 import 'package:giveandtake/core/common/widgets/app_scaffold.dart';
-import 'package:giveandtake/core/network/constants/api_constants.dart';
 import 'package:giveandtake/core/network/services/auth_storage_service.dart';
+import 'package:giveandtake/core/network/services/pitch_playback_service.dart';
 import 'package:giveandtake/features/notifications/presentation/controller/notifications_controller.dart';
 import 'package:giveandtake/features/notifications/presentation/widgets/notification_bell.dart';
 import 'package:giveandtake/features/recruiter_account/presentation/controller/recruiter_controller.dart';
@@ -90,6 +89,7 @@ class _RecruiterPageScreenState extends State<RecruiterPageScreen> {
           }
 
           final user = recruiterController.userInfo.value!;
+          final pitch = user.elevatorPitch;
           final initials = _initials(user.firstName, user.sureName);
 
           /// ✅ FILTER VALID SOCIAL LINKS
@@ -293,44 +293,21 @@ class _RecruiterPageScreenState extends State<RecruiterPageScreen> {
                 // ----- Elevator Pitch (shown ABOVE the bio) -----
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 8),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      border: Border.all(
-                        color: const Color(0xFF999999),
-                        width: 1,
-                      ),
-                      borderRadius: BorderRadius.circular(12),
+                  child: ElevatorPitchSection(
+                    isOwnProfile: true,
+                    hasPitch: pitch?.id.isNotEmpty == true,
+                    processingState: pitch?.processing.state,
+                    onVideoChanged: recruiterController.fetchProfile,
+                    videoUrl: PitchPlaybackService.profileStreamUrl(
+                      id: pitch?.id,
+                      status: pitch?.status,
+                      processingState: pitch?.processing.state,
+                      hlsUrl: pitch?.video.hlsUrl,
                     ),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(4),
-                        color: const Color(0xFF191919),
-                      ),
-                      height: 280,
-                      width: double.infinity,
-                      child: Builder(
-                        builder: (context) {
-                          DPrint.log("DEBUG: VIDEO INFO CLEAN TEST");
-                          DPrint.log(
-                            "Video URL: ${ApiConstants.baseUrl}/elevator-pitch/stream/${user.elevatorPitch?.id ?? ''}",
-                          );
-
-                          return ElevatorPitchSection(
-                            isOwnProfile: true,
-                            videoUrl: user.elevatorPitch?.id != null
-                                ? "${ApiConstants.baseUrl}/elevator-pitch/stream/${user.elevatorPitch!.id}"
-                                : null,
-                            httpHeaders: {
-                              "Custom-Header": "value",
-                              if (_accessToken != null) ...{
-                                "Authorization": "Bearer $_accessToken",
-                              },
-                            },
-                          );
-                        },
-                      ),
-                    ),
+                    httpHeaders: {
+                      if (_accessToken != null)
+                        "Authorization": "Bearer $_accessToken",
+                    },
                   ),
                 ),
 
