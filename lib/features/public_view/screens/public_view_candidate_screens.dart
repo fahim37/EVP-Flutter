@@ -4,6 +4,7 @@ import 'package:giveandtake/core/common/widgets/profile_education_entry.dart';
 import 'package:giveandtake/core/services/qualification_catalog_service.dart';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_html/flutter_html.dart';
 import 'package:get/get.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -373,16 +374,44 @@ class _PublicViewCandidateScreenState extends State<PublicViewCandidateScreen> {
   }
 
   Widget _experienceItem(Experience e) {
+    final position = (e.position ?? '').trim();
+    final company = (e.company ?? '').trim();
+    final location = [e.city, e.country]
+        .map((part) => (part ?? '').trim())
+        .where((part) => part.isNotEmpty)
+        .join(', ');
+    final description = (e.jobDescription ?? '').trim();
     return ListTile(
       leading: const Icon(Icons.work_outline),
-      title: Text(e.company ?? ""),
+      title: Text(
+        position.isNotEmpty ? position : company,
+        style: const TextStyle(fontWeight: FontWeight.w600),
+      ),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (position.isNotEmpty && company.isNotEmpty) Text(company),
           Text(
             "${_formatDate(e.startDate)} - ${e.endDate != null ? _formatDate(e.endDate) : "Present"}",
           ),
-          Text(e.country ?? ""),
+          if (location.isNotEmpty) Text(location),
+          if (description.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Html(
+                data: description,
+                style: {
+                  "body": Style(
+                    fontSize: FontSize(13),
+                    color: const Color(0xFF4A5568),
+                    lineHeight: const LineHeight(1.5),
+                    margin: Margins.zero,
+                    padding: HtmlPaddings.zero,
+                  ),
+                  "p": Style(margin: Margins.zero, padding: HtmlPaddings.zero),
+                },
+              ),
+            ),
         ],
       ),
     );
