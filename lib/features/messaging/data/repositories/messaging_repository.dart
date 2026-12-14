@@ -7,6 +7,7 @@ import '../../../../core/network/constants/api_constants.dart';
 import '../../../../core/network/constants/key_constants.dart';
 import '../../../../core/network/services/secure_store_services.dart';
 import '../models/chat_message_model.dart';
+import '../models/job_invite_model.dart';
 import '../models/message_room_model.dart';
 
 class MessagingRepository {
@@ -167,5 +168,63 @@ class MessagingRepository {
       return ChatMessageModel.fromJson(data);
     }
     return null;
+  }
+
+  /// Server message from a failed request, for showing to the user.
+  static String errorMessage(Object error, String fallback) {
+    if (error is DioException) {
+      final data = error.response?.data;
+      final message = data is Map ? data['message']?.toString() : null;
+      if (message != null && message.trim().isNotEmpty) return message;
+    }
+    return fallback;
+  }
+
+  /// The signed-in recruiter's or company's open jobs for [candidateId].
+  Future<InvitableJobsResult> fetchInvitableJobs(String candidateId) async {
+    final dio = await _dio();
+    final response = await dio.get(
+      ApiConstants.jobInvites.invitableJobs(candidateId),
+    );
+    final data = response.data is Map ? response.data['data'] : null;
+    return InvitableJobsResult.fromJson(
+      data is Map ? data.cast<String, dynamic>() : <String, dynamic>{},
+    );
+  }
+
+  /// Sends a job invitation and returns the id of the chat it was posted in.
+  Future<String> sendJobInvite({
+    required String candidateId,
+    required String jobId,
+    String note = '',
+  }) async {
+    final dio = await _dio();
+    final response = await dio.post(
+      ApiConstants.jobInvites.create,
+      data: {'candidateId': candidateId, 'jobId': jobId, 'note': note.trim()},
+    );
+    final data = response.data is Map ? response.data['data'] : null;
+    return data is Map ? '${data['roomId'] ?? ''}' : '';
+  }
+
+  /// The candidate's "not interested" answer to an invitation.
+  Future<void> declineJobInvite(String inviteId) async {
+    final dio = await _dio();
+    await dio.patch(ApiConstants.jobInvites.decline(inviteId));
+  }
+
+  Future<bool> fetchAllowJobInvites() async {
+    final dio = await _dio();
+    final response = await dio.get(ApiConstants.jobInvites.preferences);
+    final data = response.data is Map ? response.data['data'] : null;
+    return !(data is Map && data['allowJobInvites'] == false);
+  }
+
+  Future<void> updateAllowJobInvites(bool allow) async {
+    final dio = await _dio();
+    await dio.patch(
+      ApiConstants.jobInvites.preferences,
+      data: {'allowJobInvites': allow},
+    );
   }
 }

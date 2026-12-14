@@ -50,6 +50,7 @@ class ApiConstants {
   static UserEndpoints get user => UserEndpoints();
   static NotificationEndpoints get notification => NotificationEndpoints();
   static MessagingEndpoints get messaging => MessagingEndpoints();
+  static JobInviteEndpoints get jobInvites => JobInviteEndpoints();
   static BookmarkEndpoints get bookmarks => BookmarkEndpoints();
 
   static TeamEndpointcs get team => TeamEndpointcs();
@@ -230,6 +231,19 @@ class MessagingEndpoints {
   }) => '$_messageBase/$roomId?page=$page&limit=$limit';
 
   String get sendMessage => _messageBase;
+}
+
+class JobInviteEndpoints {
+  static const String _base = '${ApiConstants.baseUrl}/job-invites';
+
+  String get create => _base;
+  String get preferences => '$_base/preferences';
+
+  String invitableJobs(String candidateId) =>
+      '$_base/jobs?candidateId=${Uri.encodeQueryComponent(candidateId)}';
+
+  String decline(String inviteId) =>
+      '$_base/${Uri.encodeComponent(inviteId)}/decline';
 }
 
 class BookmarkEndpoints {

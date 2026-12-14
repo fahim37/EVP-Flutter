@@ -177,6 +177,11 @@ class NotificationsScreen extends StatelessWidget {
       // New chat message -> messaging.
       case 'message':
         return MessagingScreen();
+      // Job invitations and their answers -> the conversation they're in.
+      case 'job_invite':
+      case 'job_invite_applied':
+      case 'job_invite_declined':
+        return MessagingScreen(roomId: notification.relatedId);
       default:
         return null;
     }

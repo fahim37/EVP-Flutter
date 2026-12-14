@@ -7,6 +7,7 @@ import 'package:giveandtake/core/network/services/auth_storage_service.dart';
 import 'package:giveandtake/features/company/presentation/controller/company_details_controller.dart';
 import 'package:giveandtake/features/company/presentation/widget/elevator-pitch_company_widget.dart';
 import 'package:giveandtake/features/messaging/presentation/screens/messaging_screen.dart';
+import 'package:giveandtake/features/messaging/presentation/widgets/invite_to_apply_sheet.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -32,12 +33,33 @@ class _CandidateDetailsScreenState extends State<CandidateDetailsScreen> {
   // stream (and the signed resume download).
   String? _accessToken;
 
+  /// Recruiters and companies can invite the candidate to apply for a job.
+  bool _canInvite = false;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await _loadCandidateData();
     });
+    Get.find<AuthStorageService>().getUserRole().then((role) {
+      if (mounted) {
+        setState(() => _canInvite = role == 'recruiter' || role == 'company');
+      }
+    });
+  }
+
+  Future<void> _inviteToApply() async {
+    final candidateUserId = widget.applicant.user.id;
+    if (candidateUserId.isEmpty) return;
+    final roomId = await showInviteToApplySheet(
+      context,
+      candidateId: candidateUserId,
+      candidateName: widget.applicant.user.name,
+    );
+    if (roomId != null && roomId.isNotEmpty && mounted) {
+      await Get.to(() => MessagingScreen(roomId: roomId));
+    }
   }
 
   Future<void> _loadCandidateData() async {
@@ -459,7 +481,25 @@ class _CandidateDetailsScreenState extends State<CandidateDetailsScreen> {
                   const SizedBox(height: 24),
                 ],
 
-                // ==================== MESSAGE ====================
+                // ==================== MESSAGE / INVITE ====================
+                if (_canInvite) ...[
+                  Center(
+                    child: OutlinedButton.icon(
+                      onPressed: _inviteToApply,
+                      icon: const Icon(Icons.work_outline, size: 18),
+                      label: const Text("Invite to apply"),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: const Color(0xFF2B7FD0),
+                        side: const BorderSide(color: Color(0xFF2B7FD0)),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 28,
+                          vertical: 14,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                ],
                 Center(
                   child: ElevatedButton.icon(
                     onPressed: _startConversation,

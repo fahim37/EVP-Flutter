@@ -43,12 +43,19 @@ class MessagingController extends GetxController {
   String? _joinedRoomId;
   Function(dynamic)? _newMessageHandler;
   Function(dynamic)? _unreadCountHandler;
+  Function(dynamic)? _inviteUpdatedHandler;
   String? _pendingRecipientUserId;
 
   final isOpeningConversation = false.obs;
 
   String? get userId => _userId;
   String? get userRole => _userRole;
+  bool get isCandidate => _userRole == 'candidate';
+  bool get isInviter => _userRole == 'recruiter' || _userRole == 'company';
+
+  /// Candidate setting: whether recruiters may send job invitations.
+  final allowJobInvites = true.obs;
+  final decliningInviteIds = <String>{}.obs;
   bool get hasPendingRecipient =>
       _pendingRecipientUserId != null && _pendingRecipientUserId!.isNotEmpty;
 
@@ -82,9 +89,7 @@ class MessagingController extends GetxController {
 
       _upsertRoomPreview(
         roomId: newMessage.roomId,
-        lastMessage: newMessage.message.trim().isNotEmpty
-            ? newMessage.message
-            : 'Attachment',
+        lastMessage: _previewOf(newMessage),
       );
 
       if (selectedRoom.value?.id == newMessage.roomId) {
@@ -102,10 +107,127 @@ class MessagingController extends GetxController {
       if (count != null) unreadCount.value = count;
     };
 
+    _inviteUpdatedHandler = (payload) {
+      final roomId = payload is Map ? payload['roomId']?.toString() : null;
+      if (roomId != null && roomId == selectedRoom.value?.id) {
+        refreshInvites();
+      }
+    };
+
     _socketService.on('newMessage', _newMessageHandler!);
     _socketService.on('msg_count', _unreadCountHandler!);
+    _socketService.on('jobInviteUpdated', _inviteUpdatedHandler!);
     _socketService.joinNotification(_userId!);
-    await Future.wait([loadRooms(), loadUnreadCount()]);
+    await Future.wait([
+      loadRooms(),
+      loadUnreadCount(),
+      if (isCandidate) loadInvitePreference(),
+    ]);
+  }
+
+  String _previewOf(ChatMessageModel message) {
+    final invite = message.jobInvite;
+    if (invite != null) {
+      return 'Job invitation: ${invite.job?.title ?? 'a job'}';
+    }
+    return message.message.trim().isNotEmpty ? message.message : 'Attachment';
+  }
+
+  Future<void> loadInvitePreference() async {
+    try {
+      allowJobInvites.value = await _repository.fetchAllowJobInvites();
+    } catch (e) {
+      error.value = e.toString();
+    }
+  }
+
+  Future<void> setAllowJobInvites(bool allow) async {
+    final previous = allowJobInvites.value;
+    allowJobInvites.value = allow;
+    try {
+      await _repository.updateAllowJobInvites(allow);
+      Get.snackbar(
+        allow ? 'Job invitations on' : 'Job invitations off',
+        allow
+            ? 'Recruiters can invite you to apply for jobs.'
+            : 'Recruiters can no longer send you job invitations.',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    } catch (e) {
+      allowJobInvites.value = previous;
+      Get.snackbar(
+        'Not saved',
+        'Could not save your setting. Please try again.',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    }
+  }
+
+  /// Re-reads the newest page so invite cards show their latest status.
+  Future<void> refreshInvites() async {
+    final room = selectedRoom.value;
+    if (room == null) return;
+    try {
+      final response = await _repository.fetchMessages(
+        roomId: room.id,
+        page: 1,
+      );
+      if (selectedRoom.value?.id != room.id) return;
+      final fresh = {
+        for (final m in response.data)
+          if (m.jobInvite != null) m.id: m.jobInvite,
+      };
+      for (var i = 0; i < messages.length; i++) {
+        final invite = fresh[messages[i].id];
+        if (invite != null) messages[i] = messages[i].withJobInvite(invite);
+      }
+    } catch (e) {
+      error.value = e.toString();
+    }
+  }
+
+  /// The candidate's "Not interested" answer to an invitation.
+  Future<void> declineInvite(ChatMessageModel message) async {
+    final invite = message.jobInvite;
+    if (invite == null || decliningInviteIds.contains(invite.id)) return;
+    decliningInviteIds.add(invite.id);
+    try {
+      await _repository.declineJobInvite(invite.id);
+      final index = messages.indexWhere((m) => m.id == message.id);
+      if (index != -1) {
+        messages[index] = messages[index].withJobInvite(
+          invite.copyWith(status: 'declined'),
+        );
+      }
+      Get.snackbar(
+        'Thanks',
+        "We've let them know.",
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    } catch (e) {
+      Get.snackbar(
+        'Not updated',
+        MessagingRepository.errorMessage(e, 'Please try again.'),
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    } finally {
+      decliningInviteIds.remove(invite.id);
+    }
+  }
+
+  /// Opens a conversation by id, e.g. from a notification or after an invite.
+  Future<void> openRoomById(String roomId) async {
+    if (roomId.isEmpty) return;
+    isOpeningConversation.value = true;
+    try {
+      _userId ??= await _authStorageService.getUserId();
+      _userRole ??= await _authStorageService.getUserRole();
+      await loadRooms();
+      final room = rooms.firstWhereOrNull((r) => r.id == roomId);
+      if (room != null) await selectRoom(room);
+    } finally {
+      isOpeningConversation.value = false;
+    }
   }
 
   Future<void> loadUnreadCount() async {
@@ -373,6 +495,9 @@ class MessagingController extends GetxController {
     }
     if (_unreadCountHandler != null) {
       _socketService.off('msg_count', _unreadCountHandler!);
+    }
+    if (_inviteUpdatedHandler != null) {
+      _socketService.off('jobInviteUpdated', _inviteUpdatedHandler!);
     }
     messageController.dispose();
     super.onClose();
