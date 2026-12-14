@@ -10,6 +10,9 @@ import 'package:get/get.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/network/constants/api_constants.dart';
+import '../../../core/network/services/auth_storage_service.dart';
+import '../../messaging/presentation/screens/messaging_screen.dart';
+import '../../messaging/presentation/widgets/invite_to_apply_sheet.dart';
 import '../../company/presentation/controller/company_details_controller.dart';
 import '../models/get_resume_public_view_response_model.dart';
 import '../widgets/public_profile_action_row.dart';
@@ -27,14 +30,38 @@ class PublicViewCandidateScreen extends StatefulWidget {
 class _PublicViewCandidateScreenState extends State<PublicViewCandidateScreen> {
   final controller = Get.find<CompanyDetailsController>();
 
+  /// Recruiters and companies can invite the candidate or message them.
+  bool _canInvite = false;
+  String? _myId;
+
   @override
   void initState() {
     super.initState();
     QualificationCatalogService.refresh();
+    final auth = Get.find<AuthStorageService>();
+    Future.wait([auth.getUserRole(), auth.getUserId()]).then((r) {
+      if (mounted) {
+        setState(() {
+          _canInvite = r[0] == 'recruiter' || r[0] == 'company';
+          _myId = r[1];
+        });
+      }
+    });
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       controller.getCandidatePublicView(widget.slug);
     });
+  }
+
+  Future<void> _inviteToApply(Resume resume) async {
+    final roomId = await showInviteToApplySheet(
+      context,
+      candidateId: resume.userId!,
+      candidateName: resume.firstName,
+    );
+    if (roomId != null && roomId.isNotEmpty && mounted) {
+      await Get.to(() => MessagingScreen(roomId: roomId));
+    }
   }
 
   @override
@@ -197,6 +224,48 @@ class _PublicViewCandidateScreenState extends State<PublicViewCandidateScreen> {
                     ],
                   ),
                 ),
+
+                if (_canInvite &&
+                    (resume.userId ?? '').isNotEmpty &&
+                    resume.userId != _myId) ...[
+                  const SizedBox(height: 16),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: ElevatedButton.icon(
+                            onPressed: () => _inviteToApply(resume),
+                            icon: const Icon(Icons.work_outline, size: 18),
+                            label: const Text('Invite to apply'),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFF2B7FD0),
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: () => Get.to(
+                              () => MessagingScreen(
+                                candidateUserId: resume.userId,
+                              ),
+                            ),
+                            icon: const Icon(Icons.message_outlined, size: 18),
+                            label: const Text('Message'),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: const Color(0xFF2B7FD0),
+                              side: const BorderSide(color: Color(0xFF2B7FD0)),
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
 
                 const SizedBox(height: 20),
 
