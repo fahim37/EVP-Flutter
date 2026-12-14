@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/common/widgets/profile_placeholders.dart';
 import 'package:giveandtake/core/common/widgets/profile_credentials.dart';
 import 'package:giveandtake/core/utils/candidate_display.dart';
 import 'package:giveandtake/core/common/widgets/profile_education_entry.dart';
@@ -13,8 +14,6 @@ import '../../company/presentation/controller/company_details_controller.dart';
 import '../models/get_resume_public_view_response_model.dart';
 import '../widgets/public_profile_action_row.dart';
 
-const Color _mediaPlaceholderBg = Color(0xFFDBEAFE);
-const Color _mediaPlaceholderText = Color(0xFF1E3A8A);
 
 class PublicViewCandidateScreen extends StatefulWidget {
   final String slug;
@@ -81,13 +80,10 @@ class _PublicViewCandidateScreenState extends State<PublicViewCandidateScreen> {
                   clipBehavior: Clip.none,
                   children: [
                     /// Banner
-                    Container(
+                    SizedBox(
                       height: 200,
                       width: double.infinity,
-                      color: _mediaPlaceholderBg,
-                      child: resume.banner != null && resume.banner!.isNotEmpty
-                          ? Image.network(resume.banner!, fit: BoxFit.cover)
-                          : null,
+                      child: ProfileBannerImage(url: resume.banner),
                     ),
 
                     /// Profile Image
@@ -110,17 +106,11 @@ class _PublicViewCandidateScreenState extends State<PublicViewCandidateScreen> {
                         ),
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(6),
-                          child:
-                              resume.photo != null && resume.photo!.isNotEmpty
-                              ? Image.network(resume.photo!, fit: BoxFit.cover)
-                              : Container(
-                                  color: _mediaPlaceholderBg,
-                                  child: const Icon(
-                                    Icons.person,
-                                    size: 50,
-                                    color: _mediaPlaceholderText,
-                                  ),
-                                ),
+                          child: ProfileAvatarImage(
+                            url: resume.photo,
+                            name: [resume.firstName, resume.lastName],
+                            fontSize: 28,
+                          ),
                         ),
                       ),
                     ),

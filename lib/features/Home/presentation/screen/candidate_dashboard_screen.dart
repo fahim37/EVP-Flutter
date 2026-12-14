@@ -1,10 +1,10 @@
+import 'package:giveandtake/core/common/widgets/profile_placeholders.dart';
 import 'package:giveandtake/core/common/widgets/profile_credentials.dart';
 import 'package:giveandtake/core/utils/candidate_display.dart';
 import 'package:giveandtake/core/common/widgets/profile_education_entry.dart';
 import 'package:giveandtake/core/services/qualification_catalog_service.dart';
 import 'dart:async';
 
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:flutx_core/flutx_core.dart';
@@ -177,18 +177,7 @@ class _CandidateDashboardScreenState extends State<CandidateDashboardScreen>
                           left: 0,
                           right: 0,
                           height: 150,
-                          child:
-                              resume?.banner != null &&
-                                  resume!.banner!.isNotEmpty
-                              ? CachedNetworkImage(
-                                  imageUrl: resume.banner!,
-                                  fit: BoxFit.cover,
-                                  placeholder: (context, url) =>
-                                      Container(color: Colors.grey.shade300),
-                                  errorWidget: (context, url, error) =>
-                                      Container(color: Colors.grey.shade300),
-                                )
-                              : Container(color: Colors.grey.shade300),
+                          child: ProfileBannerImage(url: resume?.banner),
                         ),
 
                         // Profile Photo (overlapping banner)
@@ -201,27 +190,16 @@ class _CandidateDashboardScreenState extends State<CandidateDashboardScreen>
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(8),
                               border: Border.all(color: Colors.white, width: 3),
-                              color: Colors.grey.shade300,
-                              image:
-                                  (resume?.photo != null &&
-                                      resume!.photo!.isNotEmpty)
-                                  ? DecorationImage(
-                                      image: CachedNetworkImageProvider(
-                                        resume.photo!,
-                                      ),
-                                      fit: BoxFit.cover,
-                                    )
-                                  : null,
+                              color: Colors.white,
                             ),
-                            child:
-                                (resume?.photo == null ||
-                                    resume!.photo!.isEmpty)
-                                ? const Icon(
-                                    Icons.person,
-                                    size: 50,
-                                    color: Colors.grey,
-                                  )
-                                : null,
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(5),
+                              child: ProfileAvatarImage(
+                                url: resume?.photo,
+                                name: [resume?.firstName, resume?.lastName],
+                                fontSize: 30,
+                              ),
+                            ),
                           ),
                         ),
                       ],

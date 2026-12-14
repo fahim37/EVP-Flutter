@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/common/widgets/profile_placeholders.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:giveandtake/core/common/widgets/app_scaffold.dart';
@@ -23,8 +24,6 @@ class _RecruiterPageScreenState extends State<RecruiterPageScreen> {
   final RecruiterController recruiterController =
       Get.find<RecruiterController>();
   final ScrollController horizontalScrollController = ScrollController();
-  static const Color _mediaPlaceholderBg = Color(0xFFDBEAFE);
-  static const Color _mediaPlaceholderText = Color(0xFF1E3A8A);
 
   String _parseHtmlString(String htmlString) {
     final document = RegExp(r'<[^>]*>', multiLine: true, caseSensitive: true);
@@ -90,7 +89,6 @@ class _RecruiterPageScreenState extends State<RecruiterPageScreen> {
 
           final user = recruiterController.userInfo.value!;
           final pitch = user.elevatorPitch;
-          final initials = _initials(user.firstName, user.sureName);
 
           /// ✅ FILTER VALID SOCIAL LINKS
           final socialLinks = user.sLink
@@ -114,17 +112,7 @@ class _RecruiterPageScreenState extends State<RecruiterPageScreen> {
                         left: 0,
                         right: 0,
                         height: 200,
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: _mediaPlaceholderBg,
-                            image: user.banner.isNotEmpty
-                                ? DecorationImage(
-                                    image: NetworkImage(user.banner),
-                                    fit: BoxFit.cover,
-                                  )
-                                : null,
-                          ),
-                        ),
+                        child: ProfileBannerImage(url: user.banner),
                       ),
 
                       // Avatar (sits across the banner edge — small gap below it)
@@ -137,25 +125,16 @@ class _RecruiterPageScreenState extends State<RecruiterPageScreen> {
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(color: Colors.white, width: 2),
-                            color: _mediaPlaceholderBg,
-                            image: user.photo.isNotEmpty
-                                ? DecorationImage(
-                                    image: NetworkImage(user.photo),
-                                    fit: BoxFit.cover,
-                                  )
-                                : null,
+                            color: Colors.white,
                           ),
-                          alignment: Alignment.center,
-                          child: user.photo.isEmpty
-                              ? Text(
-                                  initials,
-                                  style: const TextStyle(
-                                    color: _mediaPlaceholderText,
-                                    fontSize: 30,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                )
-                              : null,
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(6),
+                            child: ProfileAvatarImage(
+                              url: user.photo,
+                              name: [user.firstName, user.sureName],
+                              fontSize: 36,
+                            ),
+                          ),
                         ),
                       ),
 
@@ -488,16 +467,6 @@ class _RecruiterPageScreenState extends State<RecruiterPageScreen> {
       default:
         return 'assets/icons/world.png';
     }
-  }
-
-  String _initials(String firstName, String surname) {
-    final parts = [
-      firstName,
-      surname,
-    ].map((value) => value.trim()).where((value) => value.isNotEmpty).toList();
-    final value = parts.map((part) => part[0]).join().toUpperCase();
-    if (value.isEmpty) return 'EV';
-    return value.length > 2 ? value.substring(0, 2) : value;
   }
 
   // /// Safe date formatter — accepts String or DateTime (or null)

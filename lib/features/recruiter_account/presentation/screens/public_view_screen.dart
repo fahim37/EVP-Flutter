@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/common/widgets/profile_placeholders.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:giveandtake/core/common/widgets/app_scaffold.dart';
@@ -115,17 +116,9 @@ class _PublicViewScreenState extends State<PublicViewScreen> {
                           left: 0,
                           right: 0,
                           height: 200,
-                          child: Container(
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(4),
-                              color: Colors.grey.shade300,
-                              image: user.banner.isNotEmpty
-                                  ? DecorationImage(
-                                      image: NetworkImage(user.banner),
-                                      fit: BoxFit.cover,
-                                    )
-                                  : null,
-                            ),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(4),
+                            child: ProfileBannerImage(url: user.banner),
                           ),
                         ),
                         Positioned(
@@ -137,13 +130,15 @@ class _PublicViewScreenState extends State<PublicViewScreen> {
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(8),
                               border: Border.all(color: Colors.white, width: 2),
-                              color: Colors.grey.shade300,
-                              image: user.photo.isNotEmpty
-                                  ? DecorationImage(
-                                      image: NetworkImage(user.photo),
-                                      fit: BoxFit.cover,
-                                    )
-                                  : null,
+                              color: Colors.white,
+                            ),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(6),
+                              child: ProfileAvatarImage(
+                                url: user.photo,
+                                name: [user.firstName, user.sureName],
+                                fontSize: 36,
+                              ),
                             ),
                           ),
                         ),

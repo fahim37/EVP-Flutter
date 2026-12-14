@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/common/widgets/profile_placeholders.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:giveandtake/features/company/presentation/screen/company_edit_profile.dart';
@@ -288,24 +289,17 @@ class _CompanyDetailsPageState extends State<CompanyDetailsPage> {
                               colors: [Color(0xFF2B7FD0), Color(0xFF4DA3F0)],
                             ),
                           ),
-                          child: CircleAvatar(
-                            radius: 32,
-                            backgroundColor: Colors.grey.shade100,
-                            backgroundImage: company.clogo.isNotEmpty
-                                ? NetworkImage(company.clogo)
-                                : null,
-                            child: company.clogo.isEmpty
-                                ? Text(
-                                    company.cname.isNotEmpty
-                                        ? company.cname[0].toUpperCase()
-                                        : "C",
-                                    style: const TextStyle(
-                                      fontSize: 24,
-                                      fontWeight: FontWeight.bold,
-                                      color: Color(0xFF2B7FD0),
-                                    ),
-                                  )
-                                : null,
+                          child: ClipOval(
+                            child: SizedBox(
+                              width: 64,
+                              height: 64,
+                              child: ProfileAvatarImage(
+                                url: company.clogo,
+                                name: [company.cname],
+                                isCompany: true,
+                                fontSize: 22,
+                              ),
+                            ),
                           ),
                         ),
                         const SizedBox(width: 14),
