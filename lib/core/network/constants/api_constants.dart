@@ -9,6 +9,9 @@ class ApiConstants {
   /// (e.g. `$webBaseUrl/rp/<slug>` for a recruiter).
   static const String webBaseUrl = 'https://evpitch.com';
 
+  /// Public list of all subscription plans (the same one the website shows).
+  static const String subscriptionPlans = '$baseUrl/subscription/plans';
+
   // add by zafor
   // static const String baseDomain = 'https://api.evpitch.com';
   // static const String baseDomain = 'http://10.10.5.88:5001'; // zafor
