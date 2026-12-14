@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/common/widgets/social_link_field.dart';
 import 'package:giveandtake/features/elevator/presentation/widgets/skills_section.dart';
 import 'package:giveandtake/core/common/widgets/about_word_counter.dart';
 import 'package:giveandtake/core/utils/form_validation.dart';
@@ -710,40 +711,13 @@ class EditCandidateProfileScreen extends StatelessWidget {
     Object icon,
     TextEditingController ctrl,
   ) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14),
-        ),
-        const SizedBox(height: 6),
-        TextFormField(
-          controller: ctrl,
-          maxLength: FormValidation.candidateUrlLimit,
-          decoration: InputDecoration(
-            prefixIcon: _buildSocialIcon(icon),
-            border: const OutlineInputBorder(),
-            hintText: label,
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 12,
-              vertical: 14,
-            ),
-          ),
-          validator: (value) => FormValidation.candidateSocialUrl(value, label),
-          autovalidateMode: AutovalidateMode.onUserInteraction,
-          keyboardType: TextInputType.url,
-        ),
-      ],
+    return SocialLinkField(
+      platform: label,
+      label: label == 'Portfolio' ? 'Portfolio Website' : null,
+      controller: ctrl,
+      maxLength: FormValidation.candidateUrlLimit,
+      validator: (value) => FormValidation.candidateSocialUrl(value, label),
     );
-  }
-
-  Widget _buildSocialIcon(Object icon) {
-    if (icon is FaIconData) {
-      return FaIcon(icon, size: 18);
-    }
-
-    return Icon(icon as IconData, size: 18);
   }
 
   Widget _buildAddButton(String label, VoidCallback onPressed) {

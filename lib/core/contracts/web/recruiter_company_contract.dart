@@ -156,6 +156,11 @@ class RecruiterPayloadBuilder {
       payload.putField('sLink[$index][label]', link.label);
       payload.putField('sLink[$index][url]', link.url);
     }
+    // No indexed fields reads as "unchanged" to the server, so on update say
+    // "none" explicitly, or the last remaining link can never be removed.
+    if (!includeIdentityFields && input.socialLinks.isEmpty) {
+      payload.putField('sLink', '[]');
+    }
 
     payload.putFile('photo', input.photo);
     payload.putFile('banner', input.banner);
