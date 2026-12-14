@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:giveandtake/core/common/widgets/app_scaffold.dart';
+import 'package:giveandtake/core/common/widgets/video_upload_error_box.dart';
 import 'package:video_player/video_player.dart';
 
 import '../controller/recruiter_controller.dart';
@@ -19,6 +20,25 @@ class _VideoUploadScreenState extends State<VideoUploadScreen> {
   );
 
   final recruiterController = Get.find<RecruiterController>();
+  Worker? _videoChangedWorker;
+
+  @override
+  void initState() {
+    super.initState();
+    // A rejection from an earlier visit doesn't apply to this one, and a
+    // newly picked video replaces the rejected one.
+    recruiterController.videoUploadError.value = null;
+    _videoChangedWorker = ever<String>(
+      elevatorPitchController.selectedVideoPath,
+      (_) => recruiterController.videoUploadError.value = null,
+    );
+  }
+
+  @override
+  void dispose() {
+    _videoChangedWorker?.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -216,6 +236,46 @@ class _VideoUploadScreenState extends State<VideoUploadScreen> {
             }),
 
             SizedBox(height: 12),
+            Obx(() {
+              final hasVideo =
+                  elevatorPitchController.selectedVideoPath.value.isNotEmpty;
+              final error = recruiterController.videoUploadError.value;
+              final busy =
+                  recruiterController.isVideoUploading.value ||
+                  elevatorPitchController.isUploading.value;
+              if (!hasVideo) return const SizedBox.shrink();
+              return Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                child: error != null
+                    // Rejected (e.g. too long): say why, offer another video.
+                    ? VideoUploadErrorBox(
+                        message: error,
+                        enabled: !busy,
+                        onChooseAnother:
+                            elevatorPitchController.pickAndUploadVideo,
+                      )
+                    : SizedBox(
+                        width: 250,
+                        child: OutlinedButton.icon(
+                          onPressed: busy
+                              ? null
+                              : elevatorPitchController.pickAndUploadVideo,
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: Colors.blue,
+                            side: const BorderSide(color: Colors.blue),
+                          ),
+                          icon: const Icon(
+                            Icons.video_library_outlined,
+                            size: 18,
+                          ),
+                          label: const Text(
+                            'Change Video',
+                            style: TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                      ),
+              );
+            }),
             SizedBox(
               width: 250,
               child: ElevatedButton(
