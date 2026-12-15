@@ -798,18 +798,9 @@ class EditCandidateProfileController extends GetxController {
       final existing = existingSocialLinksByLabel[label.toLowerCase()];
       final url = controller.text.trim();
 
-      if (url.isEmpty && existing != null) {
-        result.add(
-          ResumeSocialLinkInput(
-            id: existing.id,
-            label: existing.label,
-            url: existing.url,
-            mutation: WebMutationType.delete,
-          ),
-        );
-        return;
-      }
-
+      // The server replaces the whole list with what we send, so a cleared
+      // field is removed simply by leaving it out. (Sending it back with a
+      // "delete" flag kept the old URL, which is why removals never stuck.)
       if (url.isEmpty) return;
 
       result.add(

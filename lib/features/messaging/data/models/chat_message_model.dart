@@ -1,3 +1,5 @@
+import 'job_invite_model.dart';
+
 class MessageUserModel {
   MessageUserModel({
     required this.id,
@@ -51,6 +53,7 @@ class ChatMessageModel {
     required this.files,
     this.createdAt,
     this.updatedAt,
+    this.jobInvite,
   });
 
   final String id;
@@ -60,6 +63,20 @@ class ChatMessageModel {
   final List<MessageAttachmentModel> files;
   final DateTime? createdAt;
   final DateTime? updatedAt;
+
+  /// Set when this message is a job invitation; shown as a job card.
+  final JobInviteModel? jobInvite;
+
+  ChatMessageModel withJobInvite(JobInviteModel? invite) => ChatMessageModel(
+    id: id,
+    userId: userId,
+    message: message,
+    roomId: roomId,
+    files: files,
+    createdAt: createdAt,
+    updatedAt: updatedAt,
+    jobInvite: invite,
+  );
 
   factory ChatMessageModel.fromJson(Map<String, dynamic> json) {
     final userData = json['userId'];
@@ -79,6 +96,7 @@ class ChatMessageModel {
           .toList(),
       createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? ''),
       updatedAt: DateTime.tryParse(json['updatedAt']?.toString() ?? ''),
+      jobInvite: JobInviteModel.tryParse(json['jobInvite']),
     );
   }
 }

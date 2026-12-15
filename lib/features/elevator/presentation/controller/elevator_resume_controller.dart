@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/common/widgets/video_upload_error_box.dart';
 import 'package:giveandtake/core/utils/profile_credentials.dart';
 import 'package:giveandtake/core/services/qualification_catalog_service.dart';
 import 'package:giveandtake/core/utils/form_validation.dart';
@@ -61,6 +62,10 @@ class ElevatorResumeController extends GetxController {
   var isUploadingResume = false.obs;
   var elevatorVideoPath = ''.obs;
   var isVideoUploaded = false.obs;
+
+  /// Why the last upload was rejected (e.g. the video is too long); shown
+  /// with a button to pick a different video. Cleared when a new one is picked.
+  final RxnString videoUploadError = RxnString();
   var isVideoInitialized = false.obs;
   var isPlaying = false.obs;
   var currentPosition = Duration.zero.obs;
@@ -383,6 +388,7 @@ class ElevatorResumeController extends GetxController {
       elevatorVideoPath.value = video.path;
       isVideoInitialized.value = false;
       isVideoUploaded.value = false;
+      videoUploadError.value = null;
 
       videoPlayerController?.dispose();
 
@@ -582,6 +588,7 @@ class ElevatorResumeController extends GetxController {
         }
 
         isVideoUploaded.value = true;
+        videoUploadError.value = null;
 
         Get.snackbar(
           'Success',
@@ -602,9 +609,10 @@ class ElevatorResumeController extends GetxController {
       if (Get.isDialogOpen ?? false) {
         Get.back();
       }
+      videoUploadError.value = videoUploadErrorText(e);
       Get.snackbar(
         'Error',
-        'Failed to upload video: ${e.toString()}',
+        videoUploadError.value!,
         backgroundColor: Colors.red.shade100,
         colorText: Colors.red.shade900,
         duration: const Duration(seconds: 5),
@@ -619,6 +627,7 @@ class ElevatorResumeController extends GetxController {
     videoPlayerController = null;
     elevatorVideoPath.value = '';
     isVideoUploaded.value = false;
+    videoUploadError.value = null;
     isVideoInitialized.value = false;
     isPlaying.value = false;
     currentPosition.value = Duration.zero;

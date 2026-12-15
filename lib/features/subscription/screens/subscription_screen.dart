@@ -149,6 +149,11 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(24, 40, 24, 48),
             children: [
+              _FreePlanCard(
+                plan: subscriptionController.freePlan.value,
+                isPremiumActive: isPremiumActive,
+              ),
+              const SizedBox(height: 20),
               for (final ProductDetails product in products) ...[
                 _CandidatePlanCard(
                   product: product,
@@ -409,6 +414,115 @@ class _CandidatePlanCard extends StatelessWidget {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The free plan every candidate has, shown first as on the website. Nothing
+/// to buy, so its button only shows how it relates to the candidate's plan.
+class _FreePlanCard extends StatelessWidget {
+  const _FreePlanCard({required this.plan, required this.isPremiumActive});
+
+  final FreePlanInfo plan;
+  final bool isPremiumActive;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xffE5E9F0)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.06),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            plan.title,
+            style: const TextStyle(
+              fontSize: 16,
+              color: Color(0xff2E7DD1),
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 10),
+          const Text(
+            'Free',
+            style: TextStyle(
+              fontSize: 30,
+              color: Color(0xff1A1A1A),
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 20),
+          const Text(
+            'What you will get',
+            style: TextStyle(
+              fontSize: 14,
+              color: Color(0xff8593A3),
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 14),
+          ...plan.features.map(
+            (feature) => Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Icon(
+                    Icons.verified,
+                    color: Color(0xff2E7DD1),
+                    size: 20,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      feature,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        color: Color(0xff2B2F33),
+                        height: 1.3,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton(
+              onPressed: null,
+              style: OutlinedButton.styleFrom(
+                foregroundColor: const Color(0xff2E7DD1),
+                side: const BorderSide(color: Color(0xff2E7DD1), width: 1.5),
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(25),
+                ),
+              ),
+              child: Text(
+                isPremiumActive ? 'Included in your plan' : 'Current Plan',
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             ),
           ),
         ],

@@ -95,23 +95,23 @@ class Company {
   });
 
   factory Company.fromJson(Map<String, dynamic> json) => Company(
-        id: json['_id'],
-        userId: json['userId'],
-        clogo: json['clogo'],
-        banner: json['banner'],
-        aboutUs: json['aboutUs'],
-        slug: json['slug'],
-        cname: json['cname'],
-        country: json['country'],
-        city: json['city'],
-        zipcode: json['zipcode'],
-        cemail: json['cemail'],
-        sLink: (json['sLink'] as List)
+        id: json['_id'] ?? '',
+        userId: json['userId'] ?? '',
+        clogo: json['clogo'] ?? '',
+        banner: json['banner'] ?? '',
+        aboutUs: json['aboutUs'] ?? '',
+        slug: json['slug'] ?? '',
+        cname: json['cname'] ?? '',
+        country: json['country'] ?? '',
+        city: json['city'] ?? '',
+        zipcode: json['zipcode'] ?? '',
+        cemail: json['cemail'] ?? '',
+        sLink: (json['sLink'] as List? ?? const [])
             .map((e) => SocialLink.fromJson(e))
             .toList(),
-        industry: json['industry'],
+        industry: json['industry'] ?? '',
         service: json['service'] ?? [],
-        employeesId: List<String>.from(json['employeesId']),
+        employeesId: List<String>.from(json['employeesId'] ?? const []),
         createdAt: DateTime.parse(json['createdAt']),
         updatedAt: DateTime.parse(json['updatedAt']),
         elevatorPitch: json['elevatorPitch'] != null

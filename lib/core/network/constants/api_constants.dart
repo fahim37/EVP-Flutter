@@ -9,6 +9,9 @@ class ApiConstants {
   /// (e.g. `$webBaseUrl/rp/<slug>` for a recruiter).
   static const String webBaseUrl = 'https://evpitch.com';
 
+  /// Public list of all subscription plans (the same one the website shows).
+  static const String subscriptionPlans = '$baseUrl/subscription/plans';
+
   // add by zafor
   // static const String baseDomain = 'https://api.evpitch.com';
   // static const String baseDomain = 'http://10.10.5.88:5001'; // zafor
@@ -47,6 +50,7 @@ class ApiConstants {
   static UserEndpoints get user => UserEndpoints();
   static NotificationEndpoints get notification => NotificationEndpoints();
   static MessagingEndpoints get messaging => MessagingEndpoints();
+  static JobInviteEndpoints get jobInvites => JobInviteEndpoints();
   static BookmarkEndpoints get bookmarks => BookmarkEndpoints();
 
   static TeamEndpointcs get team => TeamEndpointcs();
@@ -229,6 +233,19 @@ class MessagingEndpoints {
   String get sendMessage => _messageBase;
 }
 
+class JobInviteEndpoints {
+  static const String _base = '${ApiConstants.baseUrl}/job-invites';
+
+  String get create => _base;
+  String get preferences => '$_base/preferences';
+
+  String invitableJobs(String candidateId) =>
+      '$_base/jobs?candidateId=${Uri.encodeQueryComponent(candidateId)}';
+
+  String decline(String inviteId) =>
+      '$_base/${Uri.encodeComponent(inviteId)}/decline';
+}
+
 class BookmarkEndpoints {
   static const String _base = '${ApiConstants.baseUrl}/bookmarks';
 
@@ -310,6 +327,8 @@ class CompanyAccountApi {
       '${ApiConstants.baseUrl}/all-jobs-for-company/company/$companyId';
 
   final String connectRecruiter = '$_base/add-employee-to-company';
+  final String recruiterInvites = '$_base/recruiter-invites';
+  final String sentInvites = '$_base/sent-invites';
   final String removeRecruiter = '$_base/remove-employee-to-company';
   String archiveJobs(String jobId) =>
       '${ApiConstants.baseUrl}/jobs/$jobId/archive';

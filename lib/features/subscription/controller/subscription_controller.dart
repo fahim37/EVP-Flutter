@@ -26,6 +26,11 @@ class SubscriptionController extends GetxController {
   final RxBool isRestoring = false.obs;
   final RxnString purchasingProductId = RxnString();
 
+  /// The free candidate plan, shown before the paid plans as on the web.
+  /// Starts with the same wording the website uses and is replaced by the
+  /// server's plan record once loaded.
+  final Rx<FreePlanInfo> freePlan = FreePlanInfo.fallback.obs;
+
   /// Purchase-stream batches still being verified with the backend.
   final Set<Future<void>> _inFlightUpdates = <Future<void>>{};
 
@@ -94,6 +99,7 @@ class SubscriptionController extends GetxController {
     await Future.wait<void>(<Future<void>>[
       initializeSubscriptions(),
       refreshPremiumStatus(),
+      loadFreePlan(),
     ]);
     await _retryUnverifiedPurchases();
   }
@@ -143,6 +149,35 @@ class SubscriptionController extends GetxController {
     subscriptions.assignAll(orderedProducts);
     notFoundIds.assignAll(response.notFoundIDs);
     return orderedProducts;
+  }
+
+  /// Loads the free candidate plan (price 0) from the same plan list the
+  /// website shows. Keeps the built-in wording if the request fails.
+  Future<void> loadFreePlan() async {
+    try {
+      final result = await Get.find<ApiClient>().get<List<dynamic>>(
+        ApiConstants.subscriptionPlans,
+        fromJsonT: (data) => data is List ? data : const <dynamic>[],
+      );
+      result.fold<void>(
+        (failure) => DPrint.log('Free plan unavailable: ${failure.message}'),
+        (success) {
+          for (final item in success.data) {
+            if (item is! Map) continue;
+            final price = item['price'];
+            if (item['for'] == 'candidate' &&
+                item['archived'] != true &&
+                price is num &&
+                price == 0) {
+              freePlan.value = FreePlanInfo.fromJson(item);
+              return;
+            }
+          }
+        },
+      );
+    } catch (error) {
+      DPrint.log('Free plan unavailable: $error');
+    }
   }
 
   /// Asks the backend whether the candidate currently has Premium, from any
@@ -394,4 +429,35 @@ class SubscriptionController extends GetxController {
     _purchaseSubscription?.cancel();
     super.onClose();
   }
+}
+
+/// Title and features of the free candidate plan.
+class FreePlanInfo {
+  const FreePlanInfo({required this.title, required this.features});
+
+  static const FreePlanInfo fallback = FreePlanInfo(
+    title: 'Basic Plan (Free)',
+    features: <String>[
+      'Record or upload a 30-second Elevator Video Pitch©',
+      'Apply for jobs with Elevator Video Pitch©',
+      'Receive recruiter updates',
+    ],
+  );
+
+  factory FreePlanInfo.fromJson(Map<dynamic, dynamic> json) {
+    final title = (json['title'] ?? '').toString().trim();
+    final features = (json['features'] is List)
+        ? (json['features'] as List)
+              .map((feature) => feature.toString().trim())
+              .where((feature) => feature.isNotEmpty)
+              .toList()
+        : <String>[];
+    return FreePlanInfo(
+      title: title.isEmpty ? fallback.title : title,
+      features: features.isEmpty ? fallback.features : features,
+    );
+  }
+
+  final String title;
+  final List<String> features;
 }

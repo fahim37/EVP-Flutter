@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/common/widgets/profile_placeholders.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
@@ -18,8 +19,6 @@ import '../controller/company_details_controller.dart';
 import '../widget/elevator-pitch_company_widget.dart';
 import '../widget/search_job_card.dart';
 
-const Color _mediaPlaceholderBg = Color(0xFFDBEAFE);
-const Color _mediaPlaceholderText = Color(0xFF1E3A8A);
 
 class PublicViewSeachScreen extends StatefulWidget {
   final String slug;
@@ -107,19 +106,7 @@ class _PublicViewSeachScreenState extends State<PublicViewSeachScreen> {
                   banner: SizedBox(
                     width: double.infinity,
                     height: 200,
-                    child: Image.network(
-                      company.banner,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => Container(
-                        color: _mediaPlaceholderBg,
-                        alignment: Alignment.center,
-                        child: const Icon(
-                          Icons.image_not_supported,
-                          color: _mediaPlaceholderText,
-                          size: 40,
-                        ),
-                      ),
-                    ),
+                    child: ProfileBannerImage(url: company.banner),
                   ),
                   avatar: Container(
                     width: 96,
@@ -137,18 +124,11 @@ class _PublicViewSeachScreenState extends State<PublicViewSeachScreen> {
                     ),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(6),
-                      child: Image.network(
-                        company.clogo,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => Container(
-                          color: _mediaPlaceholderBg,
-                          alignment: Alignment.center,
-                          child: const Icon(
-                            Icons.business,
-                            color: _mediaPlaceholderText,
-                            size: 32,
-                          ),
-                        ),
+                      child: ProfileAvatarImage(
+                        url: company.clogo,
+                        name: [company.cname],
+                        isCompany: true,
+                        fontSize: 28,
                       ),
                     ),
                   ),

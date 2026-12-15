@@ -46,6 +46,14 @@ class CustomQuestionField extends StatelessWidget {
                   null,
           controller: controller,
           maxLines: maxLines,
+          // Close the keyboard when the user taps anywhere outside the field
+          // or presses the keyboard's done key, instead of leaving it stuck
+          // on screen until they find the checkmark.
+          textInputAction: maxLines == 1
+              ? TextInputAction.done
+              : TextInputAction.newline,
+          onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
+          onSubmitted: (_) => FocusManager.instance.primaryFocus?.unfocus(),
           decoration: InputDecoration(
             hintText: hintText,
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),

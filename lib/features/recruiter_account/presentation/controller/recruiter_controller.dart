@@ -130,6 +130,10 @@ class RecruiterController extends BaseController {
 
   final RxBool isVideoUploading = false.obs;
 
+  /// Why the last video upload was rejected (e.g. the video is too long);
+  /// the upload screen shows it with a button to pick a different video.
+  final RxnString videoUploadError = RxnString();
+
   @override
   void onInit() {
     super.onInit();
@@ -384,7 +388,8 @@ class RecruiterController extends BaseController {
     result.fold(
       (fail) {
         setError(fail.message);
-        DPrint.log("connect company success result : ${fail.message}");
+        DPrint.log("connect company failed: ${fail.message}");
+        Get.snackbar('Error', fail.message);
         setLoading(false);
       },
       (success) async {
@@ -434,7 +439,8 @@ class RecruiterController extends BaseController {
     result.fold(
       (fail) {
         setError(fail.message);
-        DPrint.log("leave company success result : ${fail.message}");
+        DPrint.log("leave company failed: ${fail.message}");
+        Get.snackbar('Error', fail.message);
         setLoading(false);
       },
       (success) async {
@@ -579,6 +585,7 @@ class RecruiterController extends BaseController {
 
     isVideoUploading.value = true;
     setError('');
+    videoUploadError.value = null;
     String? uploadError;
     try {
       final userId = await _authStorageService.getUserId();
@@ -679,6 +686,7 @@ class RecruiterController extends BaseController {
 
         uploadedVideoPath.value = videoPath;
         successVideoUploaded.value = true;
+        videoUploadError.value = null;
         DPrint.log('Upload video success');
         Get.snackbar(
           backgroundColor: Colors.green,
@@ -705,13 +713,15 @@ class RecruiterController extends BaseController {
       }
     } catch (e) {
       DPrint.log('Error uploading video: $e');
+      final message = uploadError?.isNotEmpty == true
+          ? uploadError!
+          : 'Unable to upload video. Try again or save your profile without it.';
+      videoUploadError.value = message;
       Get.snackbar(
         backgroundColor: Colors.red,
         colorText: Colors.white,
         'Failed',
-        uploadError?.isNotEmpty == true
-            ? uploadError!
-            : 'Unable to upload video. Try again or save your profile without it.',
+        message,
       );
       return null;
     } finally {

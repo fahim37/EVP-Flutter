@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/common/widgets/video_upload_error_box.dart';
 import 'package:giveandtake/core/common/widgets/profile_search_dropdown.dart';
 export 'package:giveandtake/core/common/widgets/profile_search_dropdown.dart';
 import 'package:giveandtake/core/utils/form_validation.dart';
@@ -330,6 +331,47 @@ class _ElevatorResumeScreenState extends State<ElevatorResumeScreen> {
                           ),
                         ),
                         const SizedBox(height: 12),
+                        // Rejected upload (e.g. too long): say why and offer
+                        // a clear way to pick another video.
+                        if (!isUploaded &&
+                            controller.videoUploadError.value != null) ...[
+                          VideoUploadErrorBox(
+                            message: controller.videoUploadError.value!,
+                            onChooseAnother: controller.pickElevatorVideo,
+                          ),
+                          const SizedBox(height: 12),
+                        ],
+                        // Visible way to swap the selected video before upload
+                        if (!isUploaded &&
+                            controller.videoUploadError.value == null) ...[
+                          SizedBox(
+                            width: double.infinity,
+                            child: OutlinedButton.icon(
+                              onPressed: controller.pickElevatorVideo,
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: const Color(0xFF2563EB),
+                                side: const BorderSide(
+                                  color: Color(0xFF2563EB),
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 12,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                              ),
+                              icon: const Icon(
+                                Icons.video_library_outlined,
+                                size: 18,
+                              ),
+                              label: const Text(
+                                'Change Video',
+                                style: TextStyle(fontWeight: FontWeight.w600),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                        ],
                         // Upload button (show only if not uploaded)
                         if (!isUploaded)
                           SizedBox(

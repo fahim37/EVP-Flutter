@@ -6,6 +6,8 @@ import 'package:giveandtake/features/company/data/model/company_details_model.da
 
 import '../controller/company_details_controller.dart';
 import '../controller/employee_screen_controller.dart';
+import '../widget/company_invites_section.dart';
+import 'connect_company_dialog_screen.dart';
 
 class CompanyEmployeesScreen extends StatefulWidget {
   const CompanyEmployeesScreen({super.key});
@@ -33,8 +35,8 @@ class _CompanyEmployeesScreenState extends State<CompanyEmployeesScreen> {
         title: const Text("Remove Recruiter"),
         content: Text(
           name.isNotEmpty
-              ? "Are you sure you want to remove $name from your internal recruiters?"
-              : "Are you sure you want to remove this recruiter?",
+              ? "Are you sure you want to remove $name from your internal recruiters? Jobs they posted for you will stay with your company."
+              : "Are you sure you want to remove this recruiter? Jobs they posted for you will stay with your company.",
         ),
         actions: [
           TextButton(
@@ -72,8 +74,25 @@ class _CompanyEmployeesScreenState extends State<CompanyEmployeesScreen> {
           "Internal Recruiters",
           style: TextStyle(fontWeight: FontWeight.w700, color: Colors.white),
         ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.person_add_alt, color: Colors.white),
+            tooltip: 'Invite Internal Recruiter',
+            onPressed: () => Get.to(() => const RecruiterDialogContent()),
+          ),
+        ],
       ),
-      body: Obx(() {
+      body: Column(
+        children: [
+          const CompanyInvitesSection(isCompany: true),
+          Expanded(child: _recruiterList()),
+        ],
+      ),
+    );
+  }
+
+  Widget _recruiterList() {
+    return Obx(() {
         if (controller.isLoading.value) {
           return const Center(child: CircularProgressIndicator());
         }
@@ -197,7 +216,6 @@ class _CompanyEmployeesScreenState extends State<CompanyEmployeesScreen> {
             ),
           ),
         );
-      }),
-    );
+      });
   }
 }

@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/common/widgets/social_link_field.dart';
 import 'package:giveandtake/core/common/widgets/about_word_counter.dart';
 import 'package:giveandtake/core/utils/form_validation.dart';
 import 'dart:io';
@@ -606,299 +607,91 @@ class _EditProfilePageState extends State<EditProfilePage> {
                                       ),
                                     ),
                                     SizedBox(height: 12),
-                                    Text(
-                                      'LinkedIn URL',
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w500,
-                                      ),
-                                    ),
-                                    SizedBox(height: 6),
-                                    TextFormField(
-                                      maxLength: 2048,
-                                      buildCounter:
-                                          (
-                                            _, {
-                                            required currentLength,
-                                            required isFocused,
-                                            maxLength,
-                                          }) => null,
+                                    SocialLinkField(
+                                      platform: 'LinkedIn',
                                       controller: _linkedINTEController,
                                       focusNode: _linkedINFocusNode,
-                                      keyboardType: TextInputType.url,
-                                      textInputAction: TextInputAction.next,
-                                      decoration: context.primaryInputDecoration
-                                          .copyWith(
-                                            hintText: "LinkedIn URL",
-                                            hintStyle: TextStyle(
-                                              color: Color(0xFF787878),
-                                              fontSize: 14,
-                                              fontWeight: FontWeight.w400,
-                                            ),
-                                          ),
+                                      maxLength: 2048,
+                                      decoration: context.primaryInputDecoration,
                                       validator: (value) =>
                                           FormValidation.url(value),
-                                      autovalidateMode:
-                                          AutovalidateMode.onUserInteraction,
                                     ),
 
                                     SizedBox(height: 12),
-                                    Text(
-                                      'Twitter URL',
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w500,
-                                      ),
-                                    ),
-                                    SizedBox(height: 6),
-                                    TextFormField(
-                                      maxLength: 2048,
-                                      buildCounter:
-                                          (
-                                            _, {
-                                            required currentLength,
-                                            required isFocused,
-                                            maxLength,
-                                          }) => null,
+                                    SocialLinkField(
+                                      platform: 'Twitter',
                                       controller: _twitterTEController,
                                       focusNode: _twitterFocusNode,
-                                      keyboardType: TextInputType.url,
-                                      textInputAction: TextInputAction.next,
-                                      decoration: context.primaryInputDecoration
-                                          .copyWith(
-                                            hintText: "Twitter URL",
-                                            hintStyle: TextStyle(
-                                              color: Color(0xFF787878),
-                                              fontSize: 14,
-                                              fontWeight: FontWeight.w400,
-                                            ),
-                                          ),
+                                      maxLength: 2048,
+                                      decoration: context.primaryInputDecoration,
                                       validator: (value) =>
                                           FormValidation.url(value),
-                                      autovalidateMode:
-                                          AutovalidateMode.onUserInteraction,
                                     ),
 
                                     SizedBox(height: 12),
-                                    Text(
-                                      'Upwork URL',
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w500,
-                                      ),
-                                    ),
-                                    SizedBox(height: 6),
-                                    TextFormField(
-                                      maxLength: 2048,
-                                      buildCounter:
-                                          (
-                                            _, {
-                                            required currentLength,
-                                            required isFocused,
-                                            maxLength,
-                                          }) => null,
+                                    SocialLinkField(
+                                      platform: 'Upwork',
                                       controller: _upworkTEController,
                                       focusNode: _upworkFocusNode,
-                                      keyboardType: TextInputType.url,
-                                      textInputAction: TextInputAction.next,
-                                      decoration: context.primaryInputDecoration
-                                          .copyWith(
-                                            hintText: "Upwork URL",
-                                            hintStyle: TextStyle(
-                                              color: Color(0xFF787878),
-                                              fontSize: 14,
-                                              fontWeight: FontWeight.w400,
-                                            ),
-                                          ),
+                                      maxLength: 2048,
+                                      decoration: context.primaryInputDecoration,
                                       validator: (value) =>
                                           FormValidation.url(value),
-                                      autovalidateMode:
-                                          AutovalidateMode.onUserInteraction,
                                     ),
 
                                     SizedBox(height: 12),
-                                    Text(
-                                      'Facebook URL',
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w500,
-                                      ),
-                                    ),
-                                    SizedBox(height: 6),
-                                    TextFormField(
-                                      maxLength: 2048,
-                                      buildCounter:
-                                          (
-                                            _, {
-                                            required currentLength,
-                                            required isFocused,
-                                            maxLength,
-                                          }) => null,
+                                    SocialLinkField(
+                                      platform: 'Facebook',
                                       controller: _facebookTEController,
                                       focusNode: _facebookFocusNode,
-                                      keyboardType: TextInputType.url,
-                                      textInputAction: TextInputAction.next,
-                                      decoration: context.primaryInputDecoration
-                                          .copyWith(
-                                            hintText: "Facebook URL",
-                                            hintStyle: TextStyle(
-                                              color: Color(0xFF787878),
-                                              fontSize: 14,
-                                              fontWeight: FontWeight.w400,
-                                            ),
-                                          ),
+                                      maxLength: 2048,
+                                      decoration: context.primaryInputDecoration,
                                       validator: (value) =>
                                           FormValidation.url(value),
-                                      autovalidateMode:
-                                          AutovalidateMode.onUserInteraction,
                                     ),
 
                                     SizedBox(height: 12),
-                                    Text(
-                                      'TikTok URL',
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w500,
-                                      ),
-                                    ),
-                                    SizedBox(height: 6),
-                                    TextFormField(
-                                      maxLength: 2048,
-                                      buildCounter:
-                                          (
-                                            _, {
-                                            required currentLength,
-                                            required isFocused,
-                                            maxLength,
-                                          }) => null,
+                                    SocialLinkField(
+                                      platform: 'TikTok',
                                       controller: _tiktokTEController,
                                       focusNode: _tiktokFocusNode,
-                                      keyboardType: TextInputType.url,
-                                      textInputAction: TextInputAction.next,
-                                      decoration: context.primaryInputDecoration
-                                          .copyWith(
-                                            hintText: "TikTok URL",
-                                            hintStyle: TextStyle(
-                                              color: Color(0xFF787878),
-                                              fontSize: 14,
-                                              fontWeight: FontWeight.w400,
-                                            ),
-                                          ),
+                                      maxLength: 2048,
+                                      decoration: context.primaryInputDecoration,
                                       validator: (value) =>
                                           FormValidation.url(value),
-                                      autovalidateMode:
-                                          AutovalidateMode.onUserInteraction,
                                     ),
 
                                     SizedBox(height: 12),
-                                    Text(
-                                      'Instagram URL',
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w500,
-                                      ),
-                                    ),
-                                    SizedBox(height: 6),
-                                    TextFormField(
-                                      maxLength: 2048,
-                                      buildCounter:
-                                          (
-                                            _, {
-                                            required currentLength,
-                                            required isFocused,
-                                            maxLength,
-                                          }) => null,
+                                    SocialLinkField(
+                                      platform: 'Instagram',
                                       controller: _instaTEController,
                                       focusNode: _instaFocusNode,
-                                      keyboardType: TextInputType.url,
-                                      textInputAction: TextInputAction.next,
-                                      decoration: context.primaryInputDecoration
-                                          .copyWith(
-                                            hintText: "Instagram URL",
-                                            hintStyle: TextStyle(
-                                              color: Color(0xFF787878),
-                                              fontSize: 14,
-                                              fontWeight: FontWeight.w400,
-                                            ),
-                                          ),
+                                      maxLength: 2048,
+                                      decoration: context.primaryInputDecoration,
                                       validator: (value) =>
                                           FormValidation.url(value),
-                                      autovalidateMode:
-                                          AutovalidateMode.onUserInteraction,
                                     ),
 
                                     SizedBox(height: 12),
-                                    Text(
-                                      'Fiverr URL',
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w500,
-                                      ),
-                                    ),
-                                    SizedBox(height: 6),
-                                    TextFormField(
-                                      maxLength: 2048,
-                                      buildCounter:
-                                          (
-                                            _, {
-                                            required currentLength,
-                                            required isFocused,
-                                            maxLength,
-                                          }) => null,
+                                    SocialLinkField(
+                                      platform: 'Fiverr',
                                       controller: _fiverrTEController,
                                       focusNode: _fiverrFocusNode,
-                                      keyboardType: TextInputType.url,
-                                      textInputAction: TextInputAction.next,
-                                      decoration: context.primaryInputDecoration
-                                          .copyWith(
-                                            hintText: "Fiverr URL",
-                                            hintStyle: TextStyle(
-                                              color: Color(0xFF787878),
-                                              fontSize: 14,
-                                              fontWeight: FontWeight.w400,
-                                            ),
-                                          ),
+                                      maxLength: 2048,
+                                      decoration: context.primaryInputDecoration,
                                       validator: (value) =>
                                           FormValidation.url(value),
-                                      autovalidateMode:
-                                          AutovalidateMode.onUserInteraction,
                                     ),
 
                                     SizedBox(height: 12),
-                                    Text(
-                                      'Company Website URL',
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w500,
-                                      ),
-                                    ),
-                                    SizedBox(height: 6),
-                                    TextFormField(
-                                      maxLength: 2048,
-                                      buildCounter:
-                                          (
-                                            _, {
-                                            required currentLength,
-                                            required isFocused,
-                                            maxLength,
-                                          }) => null,
+                                    SocialLinkField(
+                                      platform: 'Company Website',
                                       controller: _companyTEController,
                                       focusNode: _companyFocusNode,
-                                      keyboardType: TextInputType.url,
-                                      textInputAction: TextInputAction.next,
-                                      decoration: context.primaryInputDecoration
-                                          .copyWith(
-                                            hintText: "Company Website URL",
-                                            hintStyle: TextStyle(
-                                              color: Color(0xFF787878),
-                                              fontSize: 14,
-                                              fontWeight: FontWeight.w400,
-                                            ),
-                                          ),
+                                      maxLength: 2048,
+                                      decoration: context.primaryInputDecoration,
                                       validator: (value) =>
                                           FormValidation.url(value),
-                                      autovalidateMode:
-                                          AutovalidateMode.onUserInteraction,
                                     ),
                                   ],
                                 ),

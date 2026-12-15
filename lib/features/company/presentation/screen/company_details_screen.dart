@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/common/widgets/profile_placeholders.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:giveandtake/features/company/presentation/screen/company_edit_profile.dart';
@@ -5,6 +6,7 @@ import 'package:giveandtake/features/company/presentation/screen/company_edit_pr
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/common/widgets/app_scaffold.dart';
+import '../../../../core/common/widgets/dashboard_actions.dart';
 import '../../../../core/network/services/pitch_playback_service.dart';
 import '../../../../core/utils/debug_print.dart';
 import '../../../Home/presentation/widgets/app_drawer.dart';
@@ -22,6 +24,7 @@ import 'company_change_password_screen.dart';
 import 'connect_company_dialog_screen.dart';
 import 'employee_screen.dart';
 import 'manage_job_req_screen.dart';
+import 'public_view_seach_screen.dart';
 import 'recruiter_request_screen.dart';
 
 class CompanyDetailsPage extends StatefulWidget {
@@ -288,24 +291,17 @@ class _CompanyDetailsPageState extends State<CompanyDetailsPage> {
                               colors: [Color(0xFF2B7FD0), Color(0xFF4DA3F0)],
                             ),
                           ),
-                          child: CircleAvatar(
-                            radius: 32,
-                            backgroundColor: Colors.grey.shade100,
-                            backgroundImage: company.clogo.isNotEmpty
-                                ? NetworkImage(company.clogo)
-                                : null,
-                            child: company.clogo.isEmpty
-                                ? Text(
-                                    company.cname.isNotEmpty
-                                        ? company.cname[0].toUpperCase()
-                                        : "C",
-                                    style: const TextStyle(
-                                      fontSize: 24,
-                                      fontWeight: FontWeight.bold,
-                                      color: Color(0xFF2B7FD0),
-                                    ),
-                                  )
-                                : null,
+                          child: ClipOval(
+                            child: SizedBox(
+                              width: 64,
+                              height: 64,
+                              child: ProfileAvatarImage(
+                                url: company.clogo,
+                                name: [company.cname],
+                                isCompany: true,
+                                fontSize: 22,
+                              ),
+                            ),
                           ),
                         ),
                         const SizedBox(width: 14),
@@ -357,6 +353,45 @@ class _CompanyDetailsPageState extends State<CompanyDetailsPage> {
                         ),
                       ],
                     ),
+                  ),
+
+                  const SizedBox(height: 16),
+
+                  DashboardActions(
+                    actions: [
+                      DashboardAction(
+                        'Invite Internal Recruiter to Connect',
+                        Icons.person_add_alt,
+                        () => Get.to(() => const RecruiterDialogContent()),
+                      ),
+                      if (company.slug.isNotEmpty)
+                        DashboardAction(
+                          'Public View',
+                          Icons.public,
+                          () => Get.to(
+                            () => PublicViewSeachScreen(slug: company.slug),
+                          ),
+                        ),
+                      DashboardAction(
+                        'Post a Job',
+                        Icons.post_add_outlined,
+                        () => Get.to(() => CreateJobScreen()),
+                      ),
+                      DashboardAction(
+                        'Manage Jobs',
+                        Icons.work_outline,
+                        () => Get.to(() => ManageJobPostScreen()),
+                      ),
+                      DashboardAction(
+                        'Edit Profile',
+                        Icons.edit,
+                        () => Get.to(
+                          () => CompanyEditAccountPage(
+                            companyData: controller.userInfo.value!,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
 
                   const SizedBox(height: 16),

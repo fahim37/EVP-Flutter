@@ -1154,6 +1154,12 @@ class CompanyAccountController extends BaseController {
       (fail) {
         setError(fail.message);
         DPrint.log("connect recruiter failed: ${fail.message}");
+        Get.snackbar(
+          "Error",
+          fail.message,
+          backgroundColor: Colors.red,
+          colorText: Colors.white,
+        );
         setLoading(false);
       },
       (success) {
@@ -1173,7 +1179,7 @@ class CompanyAccountController extends BaseController {
 
         Get.snackbar(
           "Success",
-          "Recruiter added successfully",
+          success.message,
           backgroundColor: Colors.green,
           colorText: Colors.white,
         );

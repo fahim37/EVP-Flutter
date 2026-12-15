@@ -33,7 +33,7 @@ class _RecruiterDialogContentState extends State<RecruiterDialogContent> {
           onPressed: () => Get.back(),
         ),
         title: const Text(
-          "Company Recruiters",
+          "Invite Recruiters",
           style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
         ),
       ),
@@ -49,7 +49,7 @@ class _RecruiterDialogContentState extends State<RecruiterDialogContent> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      "View your Company Recruiters",
+                      "Invite Internal Recruiters to Connect",
                       style: TextStyle(
                         color: AppColors.textBlack,
                         fontSize: 20,
@@ -58,7 +58,7 @@ class _RecruiterDialogContentState extends State<RecruiterDialogContent> {
                     ),
                     const SizedBox(height: 8),
                     const Text(
-                      "Select one or more recruiter profiles to add to your company.",
+                      "Select one or more recruiters. They will be connected to your company once they accept.",
                       style: TextStyle(color: Colors.black54, fontSize: 14),
                     ),
                     const SizedBox(height: 22),
@@ -144,7 +144,7 @@ class _RecruiterDialogContentState extends State<RecruiterDialogContent> {
                                     employeeIds,
                                   );
                                 },
-                          child: const Text("Add"),
+                          child: const Text("Send Invitation"),
                         ),
                       ],
                     ),

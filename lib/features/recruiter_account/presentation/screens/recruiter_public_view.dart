@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/common/widgets/profile_placeholders.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:giveandtake/core/network/services/auth_storage_service.dart';
@@ -12,8 +13,6 @@ import 'package:url_launcher/url_launcher.dart';
 import '../widgets/elevator_pitch.dart';
 import '../widgets/social_media.dart';
 
-const Color _mediaPlaceholderBg = Color(0xFFDBEAFE);
-const Color _mediaPlaceholderText = Color(0xFF1E3A8A);
 
 class RecruiterPublicViewScreen extends StatefulWidget {
   const RecruiterPublicViewScreen({super.key, required this.slug});
@@ -186,29 +185,7 @@ class _RecruiterPublicViewScreenState extends State<RecruiterPublicViewScreen> {
                   banner: SizedBox(
                     width: double.infinity,
                     height: 200,
-                    child: user.banner.isNotEmpty
-                        ? Image.network(
-                            user.banner,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => Container(
-                              color: _mediaPlaceholderBg,
-                              alignment: Alignment.center,
-                              child: const Icon(
-                                Icons.image_not_supported,
-                                color: _mediaPlaceholderText,
-                                size: 40,
-                              ),
-                            ),
-                          )
-                        : Container(
-                            color: _mediaPlaceholderBg,
-                            alignment: Alignment.center,
-                            child: const Icon(
-                              Icons.image_not_supported,
-                              color: _mediaPlaceholderText,
-                              size: 40,
-                            ),
-                          ),
+                    child: ProfileBannerImage(url: user.banner),
                   ),
                   avatar: Container(
                     width: 96,
@@ -226,29 +203,11 @@ class _RecruiterPublicViewScreenState extends State<RecruiterPublicViewScreen> {
                     ),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(6),
-                      child: user.photo.isNotEmpty
-                          ? Image.network(
-                              user.photo,
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) => Container(
-                                color: _mediaPlaceholderBg,
-                                alignment: Alignment.center,
-                                child: const Icon(
-                                  Icons.person,
-                                  color: _mediaPlaceholderText,
-                                  size: 32,
-                                ),
-                              ),
-                            )
-                          : Container(
-                              color: _mediaPlaceholderBg,
-                              alignment: Alignment.center,
-                              child: const Icon(
-                                Icons.person,
-                                color: _mediaPlaceholderText,
-                                size: 32,
-                              ),
-                            ),
+                      child: ProfileAvatarImage(
+                        url: user.photo,
+                        name: [user.firstName, user.sureName],
+                        fontSize: 28,
+                      ),
                     ),
                   ),
                   actions: PublicProfileActionRow(
