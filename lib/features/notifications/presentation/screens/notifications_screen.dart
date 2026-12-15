@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 
+import 'package:giveandtake/features/company/presentation/screen/employee_screen.dart';
+import 'package:giveandtake/features/recruiter_account/presentation/screens/recruiter_page.dart';
 import 'package:giveandtake/features/messaging/presentation/screens/messaging_screen.dart';
 import 'package:giveandtake/features/profile_dasboard/presentation/screens/job_history.dart';
 import 'package:giveandtake/features/subscription/screens/subscription_screen.dart';
@@ -177,6 +179,13 @@ class NotificationsScreen extends StatelessWidget {
       // New chat message -> messaging.
       case 'message':
         return MessagingScreen();
+      // A company invited this recruiter -> dashboard, where it is answered.
+      case 'company_invite':
+        return const RecruiterPageScreen();
+      // A recruiter answered this company's invitation.
+      case 'company_invite_accepted':
+      case 'company_invite_declined':
+        return const CompanyEmployeesScreen();
       // Job invitations and their answers -> the conversation they're in.
       case 'job_invite':
       case 'job_invite_applied':

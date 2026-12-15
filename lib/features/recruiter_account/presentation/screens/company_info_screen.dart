@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:giveandtake/core/common/widgets/app_scaffold.dart';
+import 'package:giveandtake/core/common/widgets/profile_placeholders.dart';
 import 'package:giveandtake/features/recruiter_account/presentation/controller/recruiter_controller.dart';
 import 'package:html/parser.dart' as html_parser;
 
@@ -100,9 +101,10 @@ class _CompanyInformationState extends State<CompanyInformation> {
                           width: 115,
                           height: 115,
                           color: Colors.green.shade100,
-                          child: Image.network(
-                            company.clogo,
-                            fit: BoxFit.cover,
+                          child: ProfileAvatarImage(
+                            url: company.clogo,
+                            name: [company.cname],
+                            isCompany: true,
                           ),
                         ),
                       ),
@@ -218,7 +220,7 @@ class _CompanyInformationState extends State<CompanyInformation> {
                                         vertical: 8.0,
                                       ),
                                       child: Text(
-                                        "You will be disconnected from this company and your future job posts will no longer link to it.",
+                                        "You will be disconnected from this company. Jobs you posted for it will stay with the company, and you will no longer be able to manage them or see their applicants.",
                                         textAlign: TextAlign.center,
                                       ),
                                     ),

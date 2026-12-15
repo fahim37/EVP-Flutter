@@ -327,6 +327,8 @@ class CompanyAccountApi {
       '${ApiConstants.baseUrl}/all-jobs-for-company/company/$companyId';
 
   final String connectRecruiter = '$_base/add-employee-to-company';
+  final String recruiterInvites = '$_base/recruiter-invites';
+  final String sentInvites = '$_base/sent-invites';
   final String removeRecruiter = '$_base/remove-employee-to-company';
   String archiveJobs(String jobId) =>
       '${ApiConstants.baseUrl}/jobs/$jobId/archive';

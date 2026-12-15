@@ -41,26 +41,28 @@ class LeaveCompanyResponseModel {
 
   factory LeaveCompanyResponseModel.fromJson(Map<String, dynamic> json) {
     return LeaveCompanyResponseModel(
-      id: json['_id'],
-      userId: json['userId'],
-      clogo: json['clogo'],
-      banner: json['banner'],
-      aboutUs: json['aboutUs'],
-      slug: json['slug'],
-      cname: json['cname'],
-      country: json['country'],
-      city: json['city'],
-      zipcode: json['zipcode'],
-      cemail: json['cemail'],
-      sLink: (json['sLink'] as List)
+      // Most company fields are optional. A company without a logo used to fail
+      // here, so leaving it looked like an error although it had worked.
+      id: json['_id'] ?? '',
+      userId: json['userId'] ?? '',
+      clogo: json['clogo'] ?? '',
+      banner: json['banner'] ?? '',
+      aboutUs: json['aboutUs'] ?? '',
+      slug: json['slug'] ?? '',
+      cname: json['cname'] ?? '',
+      country: json['country'] ?? '',
+      city: json['city'] ?? '',
+      zipcode: json['zipcode'] ?? '',
+      cemail: json['cemail'] ?? '',
+      sLink: (json['sLink'] as List? ?? const [])
           .map((e) => SocialLink.fromJson(e))
           .toList(),
-      industry: json['industry'],
-      service: List<dynamic>.from(json['service']),
-      employeesId: List<String>.from(json['employeesId']),
-      createdAt: DateTime.parse(json['createdAt']),
-      updatedAt: DateTime.parse(json['updatedAt']),
-      v: json['__v'],
+      industry: json['industry'] ?? '',
+      service: List<dynamic>.from(json['service'] ?? const []),
+      employeesId: List<String>.from(json['employeesId'] ?? const []),
+      createdAt: DateTime.tryParse(json['createdAt'] ?? '') ?? DateTime.now(),
+      updatedAt: DateTime.tryParse(json['updatedAt'] ?? '') ?? DateTime.now(),
+      v: json['__v'] ?? 0,
     );
   }
 
@@ -101,9 +103,9 @@ class SocialLink {
 
   factory SocialLink.fromJson(Map<String, dynamic> json) {
     return SocialLink(
-      id: json['_id'],
-      label: json['label'],
-      url: json['url'],
+      id: json['_id'] ?? '',
+      label: json['label'] ?? '',
+      url: json['url'] ?? '',
     );
   }
 

@@ -11,7 +11,15 @@ import 'package:giveandtake/features/Home/presentation/widgets/app_drawer.dart';
 import 'package:giveandtake/features/recruiter_account/presentation/widgets/elevator_pitch.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../core/common/widgets/dashboard_actions.dart';
+import '../../../company/presentation/widget/company_invites_section.dart';
 import '../widgets/social_media.dart';
+import 'all_jobs_screen.dart';
+import 'company_info_screen.dart';
+import 'connect_with_company_page.dart';
+import 'create_job_screen.dart';
+import 'edit_profile_page.dart';
+import 'public_view_screen.dart';
 
 class RecruiterPageScreen extends StatefulWidget {
   const RecruiterPageScreen({super.key});
@@ -199,6 +207,53 @@ class _RecruiterPageScreenState extends State<RecruiterPageScreen> {
                       ),
                     ],
                   ),
+                ),
+
+                const SizedBox(height: 12),
+
+                DashboardActions(
+                  actions: [
+                    if (user.companyId == null)
+                      DashboardAction(
+                        'Connect with a Company',
+                        Icons.post_add,
+                        () => Get.to(() => ConnectCompanyPage()),
+                      )
+                    else
+                      DashboardAction(
+                        'Leave Company',
+                        Icons.logout,
+                        () => Get.to(() => CompanyInformation()),
+                      ),
+                    DashboardAction(
+                      'Public View',
+                      Icons.public,
+                      () => Get.to(() => const PublicViewScreen()),
+                    ),
+                    DashboardAction(
+                      'Post a Job',
+                      Icons.business_center_outlined,
+                      () => Get.to(() => CreateJobScreen()),
+                    ),
+                    DashboardAction(
+                      'Manage Jobs',
+                      Icons.business_center,
+                      () => Get.to(() => const AllJobsScreen()),
+                    ),
+                    DashboardAction(
+                      'Edit Profile',
+                      Icons.edit,
+                      () => Get.to(
+                        () => EditProfilePage(recruiterResponseModel: user),
+                      ),
+                    ),
+                  ],
+                ),
+
+                CompanyInvitesSection(
+                  isCompany: false,
+                  currentCompanyName: user.companyId?.cname,
+                  onAnswered: recruiterController.fetchProfile,
                 ),
 
                 const SizedBox(height: 12),

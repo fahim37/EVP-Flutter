@@ -388,7 +388,8 @@ class RecruiterController extends BaseController {
     result.fold(
       (fail) {
         setError(fail.message);
-        DPrint.log("connect company success result : ${fail.message}");
+        DPrint.log("connect company failed: ${fail.message}");
+        Get.snackbar('Error', fail.message);
         setLoading(false);
       },
       (success) async {
@@ -438,7 +439,8 @@ class RecruiterController extends BaseController {
     result.fold(
       (fail) {
         setError(fail.message);
-        DPrint.log("leave company success result : ${fail.message}");
+        DPrint.log("leave company failed: ${fail.message}");
+        Get.snackbar('Error', fail.message);
         setLoading(false);
       },
       (success) async {

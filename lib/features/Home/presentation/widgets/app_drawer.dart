@@ -455,6 +455,13 @@ class _AppDrawerState extends State<AppDrawer> {
     ];
   }
 
+  String get _companySlug {
+    if (!Get.isRegistered<CompanyDetailsController>()) return '';
+    final companies =
+        Get.find<CompanyDetailsController>().userInfo.value?.companies;
+    return companies == null || companies.isEmpty ? '' : companies.first.slug;
+  }
+
   List<Widget> _companyTiles() {
     return [
       if (!_hasCompanyProfile)
@@ -487,9 +494,19 @@ class _AppDrawerState extends State<AppDrawer> {
         title: "Edit Profile",
         onTap: _openCompanyEditProfile,
       ),
+      if (_companySlug.isNotEmpty)
+        ListTileForNav(
+          icon: Icons.public,
+          title: "Public View",
+          onTap: () {
+            final slug = _companySlug;
+            Get.back();
+            Get.to(() => PublicViewSeachScreen(slug: slug));
+          },
+        ),
       ListTileForNav(
         icon: Icons.person_add_alt,
-        title: "Add Company Recruiters",
+        title: "Invite Recruiter to Connect",
         onTap: () {
           Get.back();
           Get.to(() => const RecruiterDialogContent());
