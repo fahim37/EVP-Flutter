@@ -12,11 +12,17 @@ class ChatbotRepository {
 
   NetworkResult<ChatbotResponse> ask({
     required String question,
+    required String currency,
     List<Map<String, String>> history = const [],
   }) {
     return _apiClient.post<ChatbotResponse>(
       ApiConstants.chatbot.chat,
-      data: {'question': question, if (history.isNotEmpty) 'history': history},
+      data: {
+        'question': question,
+        'cards': true,
+        'currency': currency,
+        if (history.isNotEmpty) 'history': history,
+      },
       // The web chatbot is public. Avoid attempting token refresh for guests.
       options: Options(
         headers: {'X-Skip-Auth': true},

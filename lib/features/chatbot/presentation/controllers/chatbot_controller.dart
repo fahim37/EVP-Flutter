@@ -1,5 +1,8 @@
+import 'dart:ui';
+
 import 'package:get/get.dart';
 
+import '../../data/models/chatbot_card.dart';
 import '../../data/repositories/chatbot_repository.dart';
 
 enum ChatbotMessageSender { assistant, user }
@@ -11,6 +14,7 @@ class ChatbotMessage {
   final DateTime timestamp;
   final String? thoughtSignature;
   final bool includeInHistory;
+  final List<ChatbotCard> cards;
 
   const ChatbotMessage({
     required this.id,
@@ -19,11 +23,18 @@ class ChatbotMessage {
     required this.timestamp,
     this.thoughtSignature,
     this.includeInHistory = true,
+    this.cards = const [],
   });
 
   Map<String, String> toHistoryJson() => {
     'role': sender == ChatbotMessageSender.user ? 'user' : 'assistant',
-    'content': text,
+    // The bot only remembers text, so list the jobs it showed.
+    'content': [
+      text,
+      for (final card in cards.whereType<ChatbotJobsCard>())
+        for (final (index, job) in card.jobs.indexed)
+          '${index + 1}. ${job.summary}',
+    ].join('\n'),
     if (thoughtSignature != null) 'thoughtSignature': thoughtSignature!,
   };
 }
@@ -45,6 +56,9 @@ class ChatbotController extends GetxController {
   ].obs;
   final isLoading = false.obs;
   final errorMessage = RxnString();
+  final currency = chatbotCurrency(
+    PlatformDispatcher.instance.locale.countryCode,
+  );
 
   Future<void> sendMessage(String rawQuestion) async {
     final question = rawQuestion.trim();
@@ -66,7 +80,11 @@ class ChatbotController extends GetxController {
     isLoading.value = true;
     errorMessage.value = null;
 
-    final result = await _repository.ask(question: question, history: history);
+    final result = await _repository.ask(
+      question: question,
+      currency: currency,
+      history: history,
+    );
     result.fold(
       (failure) {
         errorMessage.value = failure.message;
@@ -92,6 +110,7 @@ class ChatbotController extends GetxController {
             sender: ChatbotMessageSender.assistant,
             timestamp: DateTime.now(),
             thoughtSignature: success.data.thoughtSignature,
+            cards: success.data.cards,
           ),
         );
       },

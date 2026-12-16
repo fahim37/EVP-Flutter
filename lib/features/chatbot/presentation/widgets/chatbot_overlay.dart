@@ -5,6 +5,8 @@ import 'package:get/get.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../controllers/chatbot_controller.dart';
+import 'chatbot_cards.dart';
+import 'chatbot_navigation.dart';
 
 class ChatbotOverlay extends StatefulWidget {
   const ChatbotOverlay({super.key, required this.child});
@@ -116,6 +118,7 @@ class _ChatbotSheetState extends State<_ChatbotSheet> {
   final TextEditingController _inputController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
   final FocusNode _inputFocus = FocusNode();
+  final GlobalKey _latestKey = GlobalKey();
   bool _hasInput = false;
 
   @override
@@ -135,9 +138,25 @@ class _ChatbotSheetState extends State<_ChatbotSheet> {
     await _controller.sendMessage(text);
   }
 
-  void _scrollToLatest() {
+  void _open(VoidCallback page) {
+    Navigator.of(context).pop();
+    page();
+  }
+
+  void _scrollToLatest({required bool showStart}) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_scrollController.hasClients) return;
+      if (showStart) {
+        // Cards can be taller than the chat, so start at the answer's text.
+        _scrollController.jumpTo(_scrollController.position.maxScrollExtent);
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          final latest = _latestKey.currentContext;
+          if (latest != null && latest.mounted) {
+            Scrollable.ensureVisible(latest);
+          }
+        });
+        return;
+      }
       _scrollController.animateTo(
         _scrollController.position.maxScrollExtent,
         duration: const Duration(milliseconds: 220),
@@ -229,7 +248,9 @@ class _ChatbotSheetState extends State<_ChatbotSheet> {
             child: Obx(() {
               final messages = _controller.messages.toList(growable: false);
               final loading = _controller.isLoading.value;
-              _scrollToLatest();
+              _scrollToLatest(
+                showStart: !loading && messages.last.cards.isNotEmpty,
+              );
               return ListView.builder(
                 controller: _scrollController,
                 padding: const EdgeInsets.all(16),
@@ -238,7 +259,22 @@ class _ChatbotSheetState extends State<_ChatbotSheet> {
                   if (index == messages.length) {
                     return const _TypingIndicator();
                   }
-                  return _MessageBubble(message: messages[index]);
+                  final message = messages[index];
+                  return Column(
+                    key: index == messages.length - 1 ? _latestKey : null,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _MessageBubble(message: message),
+                      if (message.cards.isNotEmpty)
+                        ChatbotCards(
+                          cards: message.cards,
+                          currency: _controller.currency,
+                          onOpenPage: (path) =>
+                              _open(() => openChatbotPage(path)),
+                          onOpenJob: (id) => _open(() => openChatbotJob(id)),
+                        ),
+                    ],
+                  );
                 },
               );
             }),
