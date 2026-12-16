@@ -25,10 +25,20 @@ class PaymentHistoryResponseModel {
   }
 }
 
+const Map<String, String> _currencySymbols = {
+  'USD': '\$',
+  'GBP': '£',
+  'EUR': '€',
+  'CAD': 'CA\$',
+  'AUD': 'A\$',
+};
+
 class PaymentTransaction {
   final String id;
   final String userId;
   final double amount;
+  // Currency the payment was taken in; older payments omit it (USD).
+  final String currency;
   final PaymentPlan? planId;
   final String paymentStatus;
   final String duration;
@@ -46,6 +56,7 @@ class PaymentTransaction {
     required this.id,
     required this.userId,
     required this.amount,
+    this.currency = 'USD',
     this.planId,
     required this.paymentStatus,
     required this.duration,
@@ -59,11 +70,19 @@ class PaymentTransaction {
     required this.updatedAt,
   });
 
+  /// The amount with its currency symbol, e.g. "£195.99".
+  String get formattedAmount {
+    final String value = amount.toStringAsFixed(2);
+    final String? symbol = _currencySymbols[currency];
+    return symbol == null ? '$value $currency' : '$symbol$value';
+  }
+
   factory PaymentTransaction.fromJson(Map<String, dynamic> json) {
     return PaymentTransaction(
       id: json['_id'] as String? ?? '',
       userId: json['userId'] as String? ?? '',
       amount: (json['amount'] as num?)?.toDouble() ?? 0.0,
+      currency: (json['currency'] as String? ?? 'USD').toUpperCase(),
       planId: json['planId'] != null
           ? PaymentPlan.fromJson(json['planId'] as Map<String, dynamic>)
           : null,
@@ -85,6 +104,7 @@ class PaymentTransaction {
       '_id': id,
       'userId': userId,
       'amount': amount,
+      'currency': currency,
       'planId': planId?.toJson(),
       'paymentStatus': paymentStatus,
       'duration': duration,

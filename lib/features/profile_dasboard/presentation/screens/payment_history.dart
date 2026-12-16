@@ -140,7 +140,6 @@ class PaymentHistoryScreen extends StatelessWidget {
     }
 
     final String plan = transaction.planId?.title ?? 'N/A';
-    final double amount = transaction.amount;
     final String status = transaction.paymentStatus;
     final bool isRefunded =
         transaction.planStatus.toLowerCase() == 'refunded' ||
@@ -299,7 +298,7 @@ class PaymentHistoryScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    '\$${amount.toStringAsFixed(2)}',
+                    transaction.formattedAmount,
                     style: const TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,

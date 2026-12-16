@@ -54,7 +54,9 @@ class ReceiptPdfService {
     final transactionId = transaction.transactionId.isNotEmpty
         ? transaction.transactionId
         : 'N/A';
-    final amount = transaction.amount;
+    // The PDF's default font has no € glyph, so the receipt uses the ISO code.
+    final currency = transaction.currency;
+    final amount = '${transaction.amount.toStringAsFixed(2)} $currency';
 
     pdf.addPage(
       pw.Page(
@@ -265,7 +267,7 @@ class ReceiptPdfService {
                             ),
                             pw.SizedBox(height: 4),
                             pw.Text(
-                              '\$${amount.toStringAsFixed(2)}',
+                              amount,
                               style: pw.TextStyle(
                                 fontSize: 11,
                                 fontWeight: pw.FontWeight.bold,
@@ -285,7 +287,7 @@ class ReceiptPdfService {
                             ),
                             pw.SizedBox(height: 4),
                             pw.Text(
-                              '\$0.00',
+                              '0.00 $currency',
                               style: pw.TextStyle(
                                 fontSize: 11,
                                 fontWeight: pw.FontWeight.bold,
@@ -316,7 +318,7 @@ class ReceiptPdfService {
                           ),
                         ),
                         pw.Text(
-                          '\$${amount.toStringAsFixed(2)}',
+                          amount,
                           style: pw.TextStyle(
                             fontSize: 16,
                             fontWeight: pw.FontWeight.bold,
