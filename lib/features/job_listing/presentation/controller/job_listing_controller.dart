@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import '../../../../core/services/job_catalog_updates.dart';
 import 'package:get/get.dart';
+import 'package:giveandtake/features/job_listing/data/models/job_model.dart';
 import 'package:giveandtake/features/job_listing/domain/usecases/get_jobs_usecase.dart';
 import 'package:giveandtake/features/job_listing/presentation/screens/job_details_screen.dart';
 import 'package:giveandtake/core/network/services/auth_storage_service.dart';
@@ -25,8 +28,19 @@ class JobListingController extends GetxController with WidgetsBindingObserver {
   bool get canApply =>
       !['recruiter', 'company'].contains(role.value?.trim().toLowerCase());
 
+  /// True while the server is asked for a search that no loaded job matches.
+  final isSearching = false.obs;
+
+  /// Corrected spelling used for the jobs shown; empty when not corrected.
+  final correctedQuery = ''.obs;
+
   Worker? _jobsWorker;
   int _jobsRequest = 0;
+  Timer? _serverSearchDelay;
+  int _serverSearchRequest = 0;
+
+  /// The search whose server results are on screen.
+  String _serverQuery = '';
 
   @override
   void onInit() {
@@ -65,18 +79,16 @@ class JobListingController extends GetxController with WidgetsBindingObserver {
         );
       },
       (success) {
-        // Convert JobModel list to Map format for UI compatibility
-        final jobMaps = success.data.jobs.map((job) {
-          final map = job.toDisplayMap();
-          map['raw'] = job.toJson();
-          return map;
-        }).toList();
-        jobs.assignAll(jobMaps);
+        jobs.assignAll(success.data.jobs.map(_toJobMap));
         applyFilters();
         isLoading.value = false;
       },
     );
   }
+
+  // The UI works with maps rather than JobModel.
+  Map<String, dynamic> _toJobMap(JobModel job) =>
+      job.toDisplayMap()..['raw'] = job.toJson();
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
@@ -86,6 +98,8 @@ class JobListingController extends GetxController with WidgetsBindingObserver {
   @override
   void onClose() {
     _jobsRequest++;
+    _serverSearchRequest++;
+    _serverSearchDelay?.cancel();
     _jobsWorker?.dispose();
     WidgetsBinding.instance.removeObserver(this);
     super.onClose();
@@ -132,11 +146,7 @@ class JobListingController extends GetxController with WidgetsBindingObserver {
       }
 
       // Location filter
-      if (selectedLocation.value != 'All Locations' &&
-          job['location'].toString().toLowerCase() !=
-              selectedLocation.value.toString().toLowerCase()) {
-        return false;
-      }
+      if (!_isInSelectedLocation(job)) return false;
 
       // Job Type filter
       if (selectedFilters.contains('Job Type')) {
@@ -151,7 +161,47 @@ class JobListingController extends GetxController with WidgetsBindingObserver {
       return true;
     }).toList();
 
-    filteredJobs.assignAll(filtered);
+    _serverSearchDelay?.cancel();
+    _serverSearchRequest++;
+    final query = searchQuery.value.trim();
+    if (filtered.isNotEmpty || jobs.isEmpty || query.length < 3) {
+      _serverQuery = '';
+      correctedQuery.value = '';
+      isSearching.value = false;
+      filteredJobs.assignAll(filtered);
+      return;
+    }
+
+    // No loaded job matches. The server also reads descriptions and corrects
+    // typos, so ask it once the person stops typing.
+    if (query != _serverQuery) {
+      filteredJobs.clear();
+      correctedQuery.value = '';
+    }
+    isSearching.value = filteredJobs.isEmpty;
+    _serverSearchDelay = Timer(
+      const Duration(milliseconds: 400),
+      () => _searchServer(query),
+    );
+  }
+
+  bool _isInSelectedLocation(Map<String, dynamic> job) =>
+      selectedLocation.value == 'All Locations' ||
+      job['location'].toString().toLowerCase() ==
+          selectedLocation.value.toLowerCase();
+
+  Future<void> _searchServer(String query) async {
+    final request = ++_serverSearchRequest;
+    final result = await _getJobsUseCase(limit: 100, search: query);
+    if (isClosed || request != _serverSearchRequest) return;
+    result.fold((_) {}, (success) {
+      _serverQuery = query;
+      correctedQuery.value = success.data.correctedQuery;
+      filteredJobs.assignAll(
+        success.data.jobs.map(_toJobMap).where(_isInSelectedLocation),
+      );
+    });
+    isSearching.value = false;
   }
 
   void onJobTap(Map<String, dynamic> job) {

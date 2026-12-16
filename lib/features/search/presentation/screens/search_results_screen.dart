@@ -1,5 +1,6 @@
 import 'package:giveandtake/features/job_listing/presentation/controllers/job_details_controller.dart';
 import 'package:giveandtake/core/common/widgets/app_search_bar.dart';
+import 'package:giveandtake/core/common/widgets/search_correction_notice.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:giveandtake/features/company/data/model/seach_all_user_response_model.dart';
@@ -140,6 +141,15 @@ class _SearchResultsScreenState extends State<SearchResultsScreen>
     return Column(
       children: [
         _buildPeopleFilters(),
+        Obx(
+          () => SearchCorrectionNotice(
+            query: controller.query.value,
+            correctedQuery: controller.isPeopleLoading.value
+                ? ''
+                : controller.peopleCorrectedQuery.value,
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+          ),
+        ),
         Expanded(
           child: Obx(() {
             if (controller.isPeopleLoading.value &&
@@ -359,8 +369,19 @@ class _SearchResultsScreenState extends State<SearchResultsScreen>
         },
         child: ListView.builder(
           padding: const EdgeInsets.only(top: 8, bottom: 16),
-          itemCount: controller.jobs.length + 1,
-          itemBuilder: (context, index) {
+          itemCount: controller.jobs.length + 2,
+          itemBuilder: (context, position) {
+            if (position == 0) {
+              return Obx(
+                () => SearchCorrectionNotice(
+                  query: controller.query.value,
+                  correctedQuery: controller.isJobsLoading.value
+                      ? ''
+                      : controller.jobsCorrectedQuery.value,
+                ),
+              );
+            }
+            final index = position - 1;
             if (index == controller.jobs.length) {
               return controller.isJobsMoreLoading.value
                   ? const Padding(

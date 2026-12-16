@@ -1,4 +1,5 @@
 import 'package:giveandtake/core/common/widgets/app_search_bar.dart';
+import 'package:giveandtake/core/common/widgets/search_correction_notice.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:giveandtake/core/network/api_client.dart';
@@ -172,6 +173,17 @@ class AllJobsScreen extends GetView<AllJobsController> {
               ),
 
               const SliverToBoxAdapter(child: SizedBox(height: 10)),
+
+              SliverToBoxAdapter(
+                child: Obx(
+                  () => SearchCorrectionNotice(
+                    query: controller.searchText.value,
+                    correctedQuery: controller.isLoading.value
+                        ? ''
+                        : controller.correctedQuery.value,
+                  ),
+                ),
+              ),
 
               // Job List Sliver
               Obx(() {

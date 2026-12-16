@@ -1,5 +1,6 @@
 import 'package:giveandtake/features/job_listing/presentation/controllers/job_details_controller.dart';
 import 'package:giveandtake/core/common/widgets/app_search_bar.dart';
+import 'package:giveandtake/core/common/widgets/search_correction_notice.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:giveandtake/core/theme/app_colors.dart';
@@ -52,10 +53,20 @@ class JobListingScreen extends StatelessWidget {
             ),
           ),
 
+          Obx(
+            () => SearchCorrectionNotice(
+              query: controller.searchQuery.value,
+              correctedQuery: controller.filteredJobs.isEmpty
+                  ? ''
+                  : controller.correctedQuery.value,
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+            ),
+          ),
+
           // Job list
           Expanded(
             child: Obx(() {
-              if (controller.isLoading.value) {
+              if (controller.isLoading.value || controller.isSearching.value) {
                 return const Center(
                   child: CircularProgressIndicator(
                     valueColor: AlwaysStoppedAnimation<Color>(

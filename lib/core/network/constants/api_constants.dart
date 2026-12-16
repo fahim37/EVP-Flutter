@@ -79,9 +79,10 @@ class ChatbotEndpoints {
 /// GlobalSearch -> /all-users behaviour.
 class SearchEndpoints {
   /// People search (candidate / recruiter / company). Returns the full filtered
-  /// list (no server pagination). `q` is URL-encoded.
+  /// list (no server pagination). `q` is URL-encoded. `correction=1` asks the
+  /// server to also say when it corrected the spelling.
   String people(String q) =>
-      '${ApiConstants.baseUrl}/fetch/all/users?q=${Uri.encodeQueryComponent(q)}';
+      '${ApiConstants.baseUrl}/fetch/all/users?q=${Uri.encodeQueryComponent(q)}&correction=1';
 
   /// Job search. The backend reads the free-text param as `title` (NOT q/search)
   /// and paginates server-side.

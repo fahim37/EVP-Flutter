@@ -26,6 +26,7 @@ import '../../../search/presentation/controller/search_controller.dart';
 import '../../../company/presentation/screen/public_view_seach_screen.dart';
 import '../../../search/presentation/screens/search_results_screen.dart';
 import 'package:giveandtake/core/common/widgets/app_search_bar.dart';
+import 'package:giveandtake/core/common/widgets/search_correction_notice.dart';
 import '../../../home_static_screens/presentation/screen/Terms_screen.dart';
 import '../../../home_static_screens/presentation/screen/aboutus_screen.dart';
 import '../../../home_static_screens/presentation/screen/blog.dart';
@@ -922,6 +923,20 @@ class _AppDrawerState extends State<AppDrawer> {
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
+                            Obx(
+                              () => SearchCorrectionNotice(
+                                query: controller.query.value,
+                                correctedQuery: controller.isPeopleLoading.value
+                                    ? ''
+                                    : controller.peopleCorrectedQuery.value,
+                                padding: const EdgeInsets.fromLTRB(
+                                  16,
+                                  12,
+                                  16,
+                                  4,
+                                ),
+                              ),
+                            ),
                             // Scrollable list
                             Flexible(
                               child: ListView.builder(

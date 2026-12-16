@@ -36,6 +36,9 @@ class GlobalSearchController extends GetxController
   final isPeopleLoading = false.obs;
   final peopleError = ''.obs;
 
+  /// Corrected spelling used for the people shown; empty when not corrected.
+  final peopleCorrectedQuery = ''.obs;
+
   int _peoplePage = 1;
   static const int _peoplePageSize = 12;
   final peopleHasMore = false.obs;
@@ -52,6 +55,9 @@ class GlobalSearchController extends GetxController
   final isJobsLoading = false.obs;
   final isJobsMoreLoading = false.obs;
   final jobsError = ''.obs;
+
+  /// Corrected spelling used for the jobs shown; empty when not corrected.
+  final jobsCorrectedQuery = ''.obs;
   final jobsTotalItems = 0.obs;
   final jobsHasMore = false.obs;
   int _jobsPage = 1;
@@ -92,6 +98,8 @@ class GlobalSearchController extends GetxController
       jobsHasMore.value = false;
       peopleError.value = '';
       jobsError.value = '';
+      peopleCorrectedQuery.value = '';
+      jobsCorrectedQuery.value = '';
       _jobsRequest++;
       isJobsLoading.value = false;
       isJobsMoreLoading.value = false;
@@ -115,7 +123,8 @@ class GlobalSearchController extends GetxController
     if (token.isCancelled) return;
 
     result.fold((failure) => peopleError.value = failure.message, (success) {
-      final filtered = success.data.where((u) {
+      peopleCorrectedQuery.value = success.data.correctedQuery;
+      final filtered = success.data.users.where((u) {
         final r = u.role.toLowerCase();
         return r != 'admin' && r != 'super-admin' && r != 'superadmin';
       }).toList();
@@ -228,6 +237,7 @@ class GlobalSearchController extends GetxController
     if (isClosed || request != _jobsRequest || q != query.value.trim()) return;
     result.fold((failure) => jobsError.value = failure.message, (success) {
       final data = success.data;
+      jobsCorrectedQuery.value = data.correctedQuery;
       if (data.meta != null) {
         _jobsPage = data.meta!.currentPage;
         _jobsTotalPages = data.meta!.totalPages;
@@ -265,14 +275,15 @@ class GlobalSearchController extends GetxController
     _refreshingVisible = true;
     final request = ++_jobsRequest;
     final refreshed = <JobModel>[];
+    var corrected = '';
     try {
       for (var page = 1; page <= _jobsPage; page++) {
         final result = await _repo.searchJobs(title: q, page: page, limit: 10);
         var failed = false;
-        result.fold(
-          (_) => failed = true,
-          (reply) => refreshed.addAll(reply.data.jobs),
-        );
+        result.fold((_) => failed = true, (reply) {
+          refreshed.addAll(reply.data.jobs);
+          corrected = reply.data.correctedQuery;
+        });
         if (failed ||
             isClosed ||
             request != _jobsRequest ||
@@ -281,6 +292,7 @@ class GlobalSearchController extends GetxController
         }
       }
       jobs.assignAll(refreshed);
+      jobsCorrectedQuery.value = corrected;
     } finally {
       _refreshingVisible = false;
     }

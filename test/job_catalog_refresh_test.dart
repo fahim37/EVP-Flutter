@@ -15,7 +15,7 @@ import 'package:giveandtake/features/job_listing/domain/repo/job_listing_reposit
 import 'package:giveandtake/features/job_listing/domain/usecases/get_jobs_usecase.dart';
 import 'package:giveandtake/features/job_listing/presentation/controller/all_jobs_controller.dart';
 import 'package:giveandtake/features/job_listing/presentation/controller/job_listing_controller.dart';
-import 'package:giveandtake/features/company/data/model/seach_all_user_response_model.dart';
+import 'package:giveandtake/features/search/data/models/people_search_result.dart';
 import 'package:giveandtake/features/search/domain/repo/search_repository.dart';
 import 'package:giveandtake/features/search/presentation/controller/search_controller.dart';
 
@@ -29,11 +29,12 @@ class _Search implements SearchRepository {
     int limit = 10,
   }) => jobs.getJobs(page: page, limit: limit, search: title);
   @override
-  NetworkResult<List<SeachAllUserResponseModel>> searchPeople(
+  NetworkResult<PeopleSearchResult> searchPeople(
     String q, {
     CancelToken? cancelToken,
-  }) async =>
-      const Right(ServerSuccess(data: [], message: 'OK', statusCode: 200));
+  }) async => const Right(
+    ServerSuccess(data: PeopleSearchResult(), message: 'OK', statusCode: 200),
+  );
 }
 
 class _Store extends AuthStorageService {

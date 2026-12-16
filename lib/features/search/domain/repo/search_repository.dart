@@ -1,8 +1,8 @@
 import 'package:dio/dio.dart';
 
 import '../../../../core/network/network_result.dart';
-import '../../../company/data/model/seach_all_user_response_model.dart';
 import '../../../job_listing/data/models/job_listing_response_model.dart';
+import '../../data/models/people_search_result.dart';
 
 /// Search across the two entity types the web global-search covers:
 /// people (candidate / recruiter / company) and jobs.
@@ -10,7 +10,7 @@ abstract class SearchRepository {
   /// People search via GET /fetch/all/users?q=. Returns the full filtered list
   /// (the backend does not paginate this endpoint). A [cancelToken] lets the
   /// caller abort an in-flight request when a newer keystroke arrives.
-  NetworkResult<List<SeachAllUserResponseModel>> searchPeople(
+  NetworkResult<PeopleSearchResult> searchPeople(
     String q, {
     CancelToken? cancelToken,
   });

@@ -38,6 +38,9 @@ class AllJobsController extends GetxController with WidgetsBindingObserver {
   // Search
   final searchController = TextEditingController();
   var searchText = ''.obs;
+
+  /// Corrected spelling used for the jobs shown; empty when not corrected.
+  final correctedQuery = ''.obs;
   Worker? _debounceWorker;
   Worker? _sessionWorker;
   int _roleRequest = 0;
@@ -119,6 +122,7 @@ class AllJobsController extends GetxController with WidgetsBindingObserver {
       },
       (success) {
         final data = success.data;
+        correctedQuery.value = data.correctedQuery;
         print(
           "DEBUG: AllJobsController fetchJobs success. Jobs count: ${data.jobs.length}",
         );
@@ -161,6 +165,7 @@ class AllJobsController extends GetxController with WidgetsBindingObserver {
     final query = searchText.value.trim();
     final lastPage = currentPage.value;
     final refreshed = <JobModel>[];
+    var corrected = '';
     try {
       for (var page = 1; page <= lastPage; page++) {
         final result = await _getJobsUseCase(
@@ -169,10 +174,10 @@ class AllJobsController extends GetxController with WidgetsBindingObserver {
           search: query.isEmpty ? null : query,
         );
         var failed = false;
-        result.fold(
-          (_) => failed = true,
-          (reply) => refreshed.addAll(reply.data.jobs),
-        );
+        result.fold((_) => failed = true, (reply) {
+          refreshed.addAll(reply.data.jobs);
+          corrected = reply.data.correctedQuery;
+        });
         if (failed ||
             isClosed ||
             request != _jobsRequest ||
@@ -181,6 +186,7 @@ class AllJobsController extends GetxController with WidgetsBindingObserver {
         }
       }
       jobList.assignAll(refreshed);
+      correctedQuery.value = corrected;
     } finally {
       _refreshingVisible = false;
     }
