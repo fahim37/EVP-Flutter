@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+import 'package:giveandtake/features/company/presentation/widget/top_matches_button.dart';
 import 'package:giveandtake/features/recruiter_account/presentation/screens/single_job_details_screen.dart';
 
 import '../../../../core/common/widgets/app_scaffold.dart';
@@ -119,6 +120,12 @@ class _AllJobsScreenState extends State<AllJobsScreen> {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
+                  ),
+
+                  const SizedBox(height: 10),
+                  TopMatchesButton(
+                    jobId: job.id,
+                    applicantCount: job.applicantCount,
                   ),
 
                   const Divider(height: 24),

@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 // import '../../../../core/network/api_client.dart';
 // import '../../../../core/network/constants/api_constants.dart';
 // import '../../../../core/network/network_result.dart';
@@ -192,33 +193,33 @@ class CompanyRepoImplementation extends CompanyRepository {
 
   @override
   NetworkResult<List<ApplicantListResponseModel>> applicantJob(
-    String jobId,
-  ) async {
+    String jobId, {
+    int limit = 20,
+  }) {
     return _apiClient.get(
       ApiConstants.company.applicantJob(jobId),
-      fromJsonT: (json) {
-        if (json == null) return <ApplicantListResponseModel>[];
-
-        if (json is Map<String, dynamic> && json.containsKey('data')) {
-          final data = json['data'];
-          if (data is! List) return <ApplicantListResponseModel>[];
-          final List<dynamic> dataList = data;
-          return dataList
-              .whereType<Map<String, dynamic>>()
-              .map((item) => ApplicantListResponseModel.fromJson(item))
-              .toList();
-        }
-
-        if (json is List) {
-          return json
-              .whereType<Map<String, dynamic>>()
-              .map((item) => ApplicantListResponseModel.fromJson(item))
-              .toList();
-        }
-
-        return <ApplicantListResponseModel>[];
-      },
+      queryParameters: {'limit': limit},
+      fromJsonT: _parseApplicants,
     );
+  }
+
+  @override
+  NetworkResult<List<ApplicantListResponseModel>> topMatches(String jobId) {
+    return _apiClient.get(
+      ApiConstants.company.topMatches(jobId),
+      // The first ranking of a job waits for AI, so allow more than usual.
+      options: Options(receiveTimeout: const Duration(seconds: 60)),
+      fromJsonT: _parseApplicants,
+    );
+  }
+
+  List<ApplicantListResponseModel> _parseApplicants(dynamic json) {
+    final data = json is Map<String, dynamic> ? json['data'] : json;
+    if (data is! List) return <ApplicantListResponseModel>[];
+    return data
+        .whereType<Map<String, dynamic>>()
+        .map(ApplicantListResponseModel.fromJson)
+        .toList();
   }
 
   @override

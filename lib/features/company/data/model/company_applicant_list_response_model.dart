@@ -9,6 +9,7 @@ class ApplicantListResponseModel {
   final String updatedAt;
   final int version;
   final Resume? resume; // nullable
+  final ApplicantMatch? match; // only in the Top 50 matches list
 
   ApplicantListResponseModel({
     required this.id,
@@ -21,6 +22,7 @@ class ApplicantListResponseModel {
     required this.updatedAt,
     this.version = 0,
     required this.resume,
+    this.match,
   });
 
   factory ApplicantListResponseModel.fromJson(Map<String, dynamic> json) {
@@ -46,6 +48,39 @@ class ApplicantListResponseModel {
       resume: json["resume"] is Map<String, dynamic>
           ? Resume.fromJson(json["resume"])
           : null,
+      match: json["match"] is Map<String, dynamic>
+          ? ApplicantMatch.fromJson(json["match"])
+          : null,
+    );
+  }
+}
+
+class ApplicantMatch {
+  final int rank;
+  final int score;
+  final List<String> matchedKeywords;
+  final List<String> missingKeywords;
+
+  /// True when the AI service was unavailable and the ranking is less precise.
+  final bool isLimited;
+
+  ApplicantMatch({
+    required this.rank,
+    required this.score,
+    required this.matchedKeywords,
+    required this.missingKeywords,
+    required this.isLimited,
+  });
+
+  factory ApplicantMatch.fromJson(Map<String, dynamic> json) {
+    List<String> words(dynamic value) =>
+        (value as List?)?.whereType<String>().toList() ?? [];
+    return ApplicantMatch(
+      rank: (json["rank"] as num?)?.toInt() ?? 0,
+      score: (json["score"] as num?)?.round() ?? 0,
+      matchedKeywords: words(json["matchedKeywords"]),
+      missingKeywords: words(json["missingKeywords"]),
+      isLimited: json["mode"] == "limited",
     );
   }
 }

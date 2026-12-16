@@ -64,6 +64,57 @@ class CompanyDetailsController extends BaseController {
 
   var jobId = ''.obs;
 
+  /// Whether [venue] holds the Top 50 matches instead of all applicants.
+  final showTopMatches = false.obs;
+  final hasMoreApplicants = false.obs;
+  final isLoadingMore = false.obs;
+  static const _applicantPageSize = 20;
+  int _applicantLimit = _applicantPageSize;
+  int _applicantRequest = 0;
+
+  /// Opens a job's applicants, or switches between the two lists.
+  Future<void> openApplicants(String id, {required bool topMatches}) {
+    jobId.value = id;
+    showTopMatches.value = topMatches;
+    _applicantLimit = _applicantPageSize;
+    hasMoreApplicants.value = false;
+    return fetchApplicantList();
+  }
+
+  /// Asks for a longer list rather than the next page, so a refresh after a
+  /// status change still shows everyone already loaded.
+  Future<void> loadMoreApplicants() async {
+    if (isLoadingMore.value || !hasMoreApplicants.value) return;
+    isLoadingMore.value = true;
+    _applicantLimit += _applicantPageSize;
+    await _loadApplicants(
+      onError: (message) {
+        _applicantLimit -= _applicantPageSize;
+        Get.snackbar('Error', message);
+      },
+    );
+    isLoadingMore.value = false;
+  }
+
+  Future<void> _loadApplicants({
+    required void Function(String message) onError,
+  }) async {
+    final request = ++_applicantRequest;
+    final topMatches = showTopMatches.value;
+    final limit = _applicantLimit;
+    final result = topMatches
+        ? await _companyRepo.topMatches(jobId.value)
+        : await _companyRepo.applicantJob(jobId.value, limit: limit);
+    // Ignore a slow response once another list has been requested.
+    if (request != _applicantRequest) return;
+
+    result.fold((fail) => onError(fail.message), (success) {
+      venue.value = success.data;
+      hasMoreApplicants.value = !topMatches && success.data.length >= limit;
+    });
+    setLoading(false);
+  }
+
   var isCompanyLoading = true.obs;
   var isEmployeeLoading = true.obs;
   final Rx<CandidateResumeResponseModel?> candidate = Rx(null);
@@ -239,18 +290,7 @@ class CompanyDetailsController extends BaseController {
       return;
     }
 
-    final result = await _companyRepo.applicantJob(jobId.value);
-
-    result.fold(
-      (fail) {
-        setError(fail.message);
-        setLoading(false);
-      },
-      (success) {
-        venue.value = success.data;
-        setLoading(false);
-      },
-    );
+    await _loadApplicants(onError: setError);
   }
 
   Future<void> fetchCandidate() async {

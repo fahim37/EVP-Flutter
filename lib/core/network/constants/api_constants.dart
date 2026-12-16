@@ -334,6 +334,8 @@ class CompanyAccountApi {
       '${ApiConstants.baseUrl}/jobs/$jobId/archive';
   String applicantJob(String jobId) =>
       '${ApiConstants.baseUrl}/applied-jobs/job/$jobId';
+  String topMatches(String jobId) =>
+      '${ApiConstants.baseUrl}/applied-jobs/job/$jobId/top-matches';
   final String candidateResume =
       '${ApiConstants.baseUrl}/create-resume/get-resume/anjolie-reed';
   String status(String jobId) =>

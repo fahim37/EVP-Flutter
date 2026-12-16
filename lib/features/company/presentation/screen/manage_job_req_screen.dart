@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:giveandtake/features/company/presentation/controller/company_account_controller.dart';
 import 'package:giveandtake/features/company/presentation/controller/company_details_controller.dart';
 import 'package:giveandtake/features/company/data/model/manage_job_response_model.dart';
+import 'package:giveandtake/features/company/presentation/widget/top_matches_button.dart';
 import 'package:giveandtake/features/job_listing/presentation/screens/job_details_screen.dart';
 import 'package:giveandtake/features/recruiter_account/presentation/controller/recruiter_controller.dart';
 
@@ -142,11 +143,6 @@ class _ManageJobPostScreenState extends State<ManageJobPostScreen> {
 
                           GestureDetector(
                             onTap: () {
-                              final controller =
-                                  Get.find<CompanyDetailsController>();
-                              controller.jobId.value = job.id;
-                              controller.fetchApplicantList();
-
                               Get.to(
                                 () =>
                                     CompanyApplicantsListScreen(jobId: job.id),
@@ -159,6 +155,12 @@ class _ManageJobPostScreenState extends State<ManageJobPostScreen> {
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
+                          ),
+
+                          const SizedBox(height: 10),
+                          TopMatchesButton(
+                            jobId: job.id,
+                            applicantCount: job.applicantCount,
                           ),
 
                           const Divider(height: 24),

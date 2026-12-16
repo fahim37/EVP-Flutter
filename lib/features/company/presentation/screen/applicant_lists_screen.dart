@@ -9,7 +9,14 @@ import '../../data/model/company_applicant_list_response_model.dart';
 class CompanyApplicantsListScreen extends StatefulWidget {
   final String jobId;
 
-  const CompanyApplicantsListScreen({super.key, required this.jobId});
+  /// Opens on the Top 50 matches instead of all applicants.
+  final bool showTopMatches;
+
+  const CompanyApplicantsListScreen({
+    super.key,
+    required this.jobId,
+    this.showTopMatches = false,
+  });
 
   @override
   State<CompanyApplicantsListScreen> createState() =>
@@ -24,16 +31,11 @@ class _CompanyApplicantsListScreenState
   void initState() {
     super.initState();
     controller = Get.find<CompanyDetailsController>();
-    controller.jobId.value = widget.jobId;
+    _open(widget.showTopMatches);
+  }
 
-    controller.fetchApplicantList().then((_) {
-      for (var applicant in controller.venue) {
-        final candidateUserId = applicant.user.id;
-        if (candidateUserId.isNotEmpty) {
-          controller.fetchResume(candidateUserId);
-        }
-      }
-    });
+  void _open(bool topMatches) {
+    controller.openApplicants(widget.jobId, topMatches: topMatches);
   }
 
   String formatAppliedDate(String isoString) {
@@ -77,30 +79,82 @@ class _CompanyApplicantsListScreenState
 
             const SizedBox(height: 16),
 
+            Obx(
+              () => SizedBox(
+                width: double.infinity,
+                child: SegmentedButton<bool>(
+                  showSelectedIcon: false,
+                  segments: const [
+                    ButtonSegment(value: false, label: Text("All applicants")),
+                    ButtonSegment(value: true, label: Text("Top 50 matches")),
+                  ],
+                  selected: {controller.showTopMatches.value},
+                  onSelectionChanged: (selection) => _open(selection.first),
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 16),
+
             Expanded(
               child: Obx(() {
+                final topMatches = controller.showTopMatches.value;
                 if (controller.isLoading.value) {
-                  return const Center(child: CircularProgressIndicator());
+                  return Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const CircularProgressIndicator(),
+                        if (topMatches) ...[
+                          const SizedBox(height: 12),
+                          const Text("Comparing applicants with this job…"),
+                        ],
+                      ],
+                    ),
+                  );
                 }
 
                 if (controller.venue.isEmpty) {
                   final message = controller.errorMessage.value.isNotEmpty
                       ? controller.errorMessage.value
+                      : topMatches
+                      ? "No applicants to rank. Applicants marked Unsuccessful or without an available pitch are not included."
                       : "No applications found";
                   return Center(
-                    child: Text(
-                      message,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(color: Colors.black54),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          message,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(color: Colors.black54),
+                        ),
+                        if (controller.errorMessage.value.isNotEmpty)
+                          TextButton(
+                            onPressed: controller.fetchApplicantList,
+                            child: const Text("Try again"),
+                          ),
+                      ],
                     ),
                   );
                 }
 
                 /// ✅ MOBILE CARD LIST
                 return ListView.builder(
-                  itemCount: controller.venue.length,
-                  itemBuilder: (context, index) {
-                    final applicant = controller.venue[index];
+                  // One extra row: the note above matches, or "Load more".
+                  itemCount: controller.venue.length + 1,
+                  itemBuilder: (context, row) {
+                    if (topMatches && row == 0) {
+                      return _topMatchesNote(
+                        isLimited:
+                            controller.venue.first.match?.isLimited ?? false,
+                      );
+                    }
+                    if (!topMatches && row == controller.venue.length) {
+                      return _loadMore(controller);
+                    }
+                    final applicant =
+                        controller.venue[topMatches ? row - 1 : row];
                     final user = applicant.user;
 
                     return Container(
@@ -124,7 +178,9 @@ class _CompanyApplicantsListScreenState
                         children: [
                           /// NAME
                           Text(
-                            user.name,
+                            applicant.match == null
+                                ? user.name
+                                : "${applicant.match!.rank}. ${user.name}",
                             style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
@@ -132,6 +188,9 @@ class _CompanyApplicantsListScreenState
                           ),
 
                           const SizedBox(height: 6),
+
+                          if (applicant.match != null)
+                            _matchDetails(applicant.match!),
 
                           _infoRow(
                             "Applied",
@@ -283,6 +342,107 @@ class _CompanyApplicantsListScreenState
       ),
     );
   }
+}
+
+Widget _topMatchesNote({required bool isLimited}) {
+  return Padding(
+    padding: const EdgeInsets.only(bottom: 14),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          "Ranked by how well each profile matches this job. Applicants marked Unsuccessful or without an available pitch are not included.",
+          style: TextStyle(fontSize: 13, color: Colors.black54),
+        ),
+        if (isLimited)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              "AI matching is limited right now, so this ranking is less precise. Please try again later.",
+              style: TextStyle(fontSize: 13, color: Colors.orange.shade900),
+            ),
+          ),
+      ],
+    ),
+  );
+}
+
+Widget _loadMore(CompanyDetailsController controller) {
+  return Obx(() {
+    if (!controller.hasMoreApplicants.value) return const SizedBox.shrink();
+    return Center(
+      child: controller.isLoadingMore.value
+          ? const Padding(
+              padding: EdgeInsets.all(12),
+              child: CircularProgressIndicator(),
+            )
+          : TextButton(
+              onPressed: controller.loadMoreApplicants,
+              child: const Text("Load more applicants"),
+            ),
+    );
+  });
+}
+
+const _maxKeywords = 6;
+
+Widget _matchDetails(ApplicantMatch match) {
+  final extra = match.matchedKeywords.length - _maxKeywords;
+  return Padding(
+    padding: const EdgeInsets.only(bottom: 8),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          "${match.score}% match",
+          style: TextStyle(
+            fontWeight: FontWeight.w700,
+            color: Colors.green.shade800,
+          ),
+        ),
+        if (match.matchedKeywords.isNotEmpty) ...[
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              for (final keyword in match.matchedKeywords.take(_maxKeywords))
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.green.shade50,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    keyword,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: Colors.green.shade900,
+                    ),
+                  ),
+                ),
+              if (extra > 0)
+                Text(
+                  "+$extra more",
+                  style: const TextStyle(fontSize: 12, color: Colors.black54),
+                ),
+            ],
+          ),
+        ],
+        if (match.missingKeywords.isNotEmpty) ...[
+          const SizedBox(height: 6),
+          Text(
+            "Not in profile: ${match.missingKeywords.take(_maxKeywords).join(', ')}",
+            style: const TextStyle(fontSize: 12, color: Colors.black54),
+          ),
+        ],
+      ],
+    ),
+  );
 }
 
 /// LABEL + VALUE ROW

@@ -46,7 +46,11 @@ abstract class CompanyRepository {
     String jobId,
     Map<String, dynamic> data,
   );
-  NetworkResult<List<ApplicantListResponseModel>> applicantJob(String jobId);
+  NetworkResult<List<ApplicantListResponseModel>> applicantJob(
+    String jobId, {
+    int limit = 20,
+  });
+  NetworkResult<List<ApplicantListResponseModel>> topMatches(String jobId);
   NetworkResult<CandidateResumeResponseModel> fetchCandidateInfo();
   NetworkResult<StatusUpdateResponseModel> status(
     String jobId,
