@@ -1,5 +1,5 @@
 import 'package:giveandtake/features/job_listing/presentation/controllers/job_details_controller.dart';
-import 'package:giveandtake/core/utils/form_validation.dart';
+import 'package:giveandtake/core/common/widgets/app_search_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:giveandtake/features/company/data/model/seach_all_user_response_model.dart';
@@ -95,30 +95,17 @@ class _SearchResultsScreenState extends State<SearchResultsScreen>
           ),
         ),
         bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(108),
+          // Field (52) + gaps (4 + 16) + tabs (48)
+          preferredSize: const Size.fromHeight(120),
           child: Column(
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                child: TextField(
-                  inputFormatters: FormValidation.limit(200),
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                child: AppSearchBar(
+                  hintText: 'People, companies or jobs',
+                  height: 52,
                   controller: _searchField,
                   onChanged: controller.onQueryChanged,
-                  textInputAction: TextInputAction.search,
-                  decoration: InputDecoration(
-                    hintText: 'Search people, companies, jobs...',
-                    prefixIcon: const Icon(Icons.search),
-                    filled: true,
-                    fillColor: Colors.white,
-                    contentPadding: const EdgeInsets.symmetric(
-                      vertical: 0,
-                      horizontal: 16,
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: BorderSide.none,
-                    ),
-                  ),
                 ),
               ),
               Container(
@@ -128,6 +115,9 @@ class _SearchResultsScreenState extends State<SearchResultsScreen>
                   labelColor: _accent,
                   unselectedLabelColor: Colors.black54,
                   indicatorColor: _accent,
+                  // Otherwise Flutter turns the line white, as it matches the app bar
+                  automaticIndicatorColorAdjustment: false,
+                  dividerColor: const Color(0xFFE2E8F0),
                   tabs: const [
                     Tab(text: 'People'),
                     Tab(text: 'Jobs'),
@@ -212,8 +202,9 @@ class _SearchResultsScreenState extends State<SearchResultsScreen>
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF0F2F9),
-                  borderRadius: BorderRadius.circular(8),
+                  color: Colors.white,
+                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                  borderRadius: BorderRadius.circular(12),
                 ),
                 child: DropdownButtonHideUnderline(
                   child: DropdownButton<String>(
@@ -250,6 +241,12 @@ class _SearchResultsScreenState extends State<SearchResultsScreen>
               selected: controller.isImmediate.value,
               selectedColor: Colors.green.withOpacity(0.15),
               checkmarkColor: Colors.green,
+              backgroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+              side: const BorderSide(color: Color(0xFFE2E8F0)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
               onSelected: controller.toggleImmediate,
             ),
           ],

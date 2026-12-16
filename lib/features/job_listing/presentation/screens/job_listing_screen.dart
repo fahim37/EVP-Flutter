@@ -1,5 +1,5 @@
 import 'package:giveandtake/features/job_listing/presentation/controllers/job_details_controller.dart';
-import 'package:giveandtake/core/utils/form_validation.dart';
+import 'package:giveandtake/core/common/widgets/app_search_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:giveandtake/core/theme/app_colors.dart';
@@ -43,46 +43,12 @@ class JobListingScreen extends StatelessWidget {
         children: [
           // Search bar (single field)
           Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: Color(0xffF5F6FF),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Column(
-              children: [
-                // Search TextField
-                TextField(
-                  inputFormatters: FormValidation.limit(200),
-                  onChanged: controller.updateSearchQuery,
-                  decoration: InputDecoration(
-                    hintText:
-                        'Search by job title, keywords, company or country',
-                    hintStyle: const TextStyle(
-                      fontSize: 14,
-                      color: AppColors.textGrey,
-                    ),
-                    prefixIcon: const Icon(
-                      Icons.search,
-                      color: AppColors.textGrey,
-                    ),
-                    filled: true,
-                    fillColor: AppColors.primaryWhite,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: BorderSide(
-                        color: AppColors.primaryLightBlue.withValues(
-                          alpha: 0.3,
-                        ),
-                        width: 0.5,
-                      ),
-                    ),
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 12,
-                    ),
-                  ),
-                ),
-              ],
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
+            color: const Color(0xffF5F6FF),
+            child: AppSearchBar(
+              hintText: 'Job title, company or country',
+              initialText: controller.searchQuery.value,
+              onChanged: controller.updateSearchQuery,
             ),
           ),
 

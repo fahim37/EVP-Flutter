@@ -1,4 +1,4 @@
-import 'package:giveandtake/core/utils/form_validation.dart';
+import 'package:giveandtake/core/common/widgets/app_search_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:giveandtake/core/network/api_client.dart';
@@ -146,62 +146,12 @@ class AllJobsScreen extends GetView<AllJobsController> {
               // Search Sliver
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF0F2F9),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      children: [
-                        TextField(
-                          inputFormatters: FormValidation.limit(200),
-                          controller: controller.searchController,
-                          onChanged: (val) => controller.searchText.value = val,
-                          onSubmitted: (_) =>
-                              controller.fetchJobs(isRefresh: true),
-                          textInputAction: TextInputAction.search,
-                          decoration: InputDecoration(
-                            hintText: "Title, Skill, Category, Location...",
-                            prefixIcon: const Icon(Icons.search),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(8),
-                              borderSide: BorderSide.none,
-                            ),
-                            filled: true,
-                            fillColor: Colors.white,
-                            contentPadding: const EdgeInsets.symmetric(
-                              vertical: 0,
-                              horizontal: 16,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        SizedBox(
-                          width: double.infinity,
-                          height: 48,
-                          child: ElevatedButton(
-                            onPressed: () {
-                              controller.fetchJobs(isRefresh: true);
-                            },
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF2E86DE),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                            ),
-                            child: const Text(
-                              "Search",
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 16,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
+                  padding: const EdgeInsets.fromLTRB(16, 20, 16, 24),
+                  child: AppSearchBar(
+                    hintText: "Title, skill, category or location",
+                    controller: controller.searchController,
+                    onChanged: (val) => controller.searchText.value = val,
+                    onSearch: () => controller.fetchJobs(isRefresh: true),
                   ),
                 ),
               ),

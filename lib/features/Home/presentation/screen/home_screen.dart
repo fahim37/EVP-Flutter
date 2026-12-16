@@ -185,18 +185,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ),
                     const SizedBox(height: 14),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: SizedBox(
-                            height: 48,
-                            child: CustomSearchBox(
-                              hintText:
-                                  "Search by job title, keywords, company or country",
-                            ),
-                          ),
-                        ),
-                      ],
+                    const CustomSearchBox(
+                      hintText: "Job title, company or country",
                     ),
                   ],
                 ),

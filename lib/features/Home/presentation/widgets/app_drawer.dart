@@ -25,7 +25,7 @@ import 'package:giveandtake/features/recruiter_account/presentation/screens/recr
 import '../../../search/presentation/controller/search_controller.dart';
 import '../../../company/presentation/screen/public_view_seach_screen.dart';
 import '../../../search/presentation/screens/search_results_screen.dart';
-import '../../../company/presentation/widget/custom_search_company.dart';
+import 'package:giveandtake/core/common/widgets/app_search_bar.dart';
 import '../../../home_static_screens/presentation/screen/Terms_screen.dart';
 import '../../../home_static_screens/presentation/screen/aboutus_screen.dart';
 import '../../../home_static_screens/presentation/screen/blog.dart';
@@ -854,17 +854,14 @@ class _AppDrawerState extends State<AppDrawer> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    SizedBox(
-                      height: 48,
-                      child: CustomSearchCompany(
-                        hintText: "Search people...",
-                        controller: _searchController,
-                        onChanged: (value) {
-                          controller.onQueryChanged(value);
-                        },
-                      ),
+                    AppSearchBar(
+                      hintText: "People or companies",
+                      height: 50,
+                      maxLength: 254,
+                      controller: _searchController,
+                      onChanged: controller.onQueryChanged,
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 12),
 
                     // Reactive search results
                     Obx(() {
