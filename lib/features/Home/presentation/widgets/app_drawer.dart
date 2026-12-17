@@ -226,14 +226,6 @@ class _AppDrawerState extends State<AppDrawer> {
 
     return [
       ListTileForNav(
-        liconPath: "assets/icons/home.png",
-        title: "My Profile",
-        onTap: () {
-          Get.back();
-          Get.to(() => const CandidateProfileScreen());
-        },
-      ),
-      ListTileForNav(
         icon: Icons.video_library_outlined,
         title: "Elevator Video Pitch",
         onTap: () {
@@ -275,6 +267,14 @@ class _AppDrawerState extends State<AppDrawer> {
         onTap: () {
           Get.back();
           Get.to(() => BookmarkJobsScreen());
+        },
+      ),
+      ListTileForNav(
+        liconPath: "assets/icons/home.png",
+        title: "My Profile",
+        onTap: () {
+          Get.back();
+          Get.to(() => const CandidateProfileScreen());
         },
       ),
       ListTileForNav(
@@ -981,8 +981,12 @@ class _AppDrawerState extends State<AppDrawer> {
                 ),
               ),
 
-              // Same order as the website menu: site pages, help, more, then the
-              // account items just above Logout.
+              // ── MY ACCOUNT (after login only — role-specific flow) ──
+              if (_effectiveIsLoggedIn) ...[
+                _sectionHeader("My Account"),
+                ..._accountTilesForRole(),
+              ],
+
               // ── BROWSE ──────────────────────────────────────────────
               _sectionHeader("Browse"),
               if (!_effectiveIsLoggedIn)
@@ -1063,12 +1067,6 @@ class _AppDrawerState extends State<AppDrawer> {
                     Get.toNamed('/pages/${Uri.encodeComponent(slug)}');
                   },
                 ),
-
-              // ── MY ACCOUNT (after login only — role-specific flow) ──
-              if (_effectiveIsLoggedIn) ...[
-                _sectionHeader("My Account"),
-                ..._accountTilesForRole(),
-              ],
 
               const Divider(
                 height: 24,

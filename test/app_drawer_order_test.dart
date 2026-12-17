@@ -81,20 +81,25 @@ void main() {
     expect(tester.takeException(), isNull);
     return [
       for (final text in tester.widgetList<Text>(
-        find.descendant(
-          of: find.byType(ListView),
-          matching: find.byType(Text),
-        ),
+        find.descendant(of: find.byType(ListView), matching: find.byType(Text)),
       ))
         ?text.data,
     ];
   }
 
-  testWidgets('menu follows the website, with My Account above Logout', (
+  testWidgets('My Account comes first, with My Profile lower down in it', (
     tester,
   ) async {
     final items = await menu(tester, login: true);
-    expect(items.sublist(items.indexOf('BROWSE')), [
+    expect(items.sublist(items.indexOf('MY ACCOUNT')), [
+      'MY ACCOUNT',
+      'Elevator Video Pitch',
+      'Job History',
+      'Payment History',
+      'All Plans',
+      'Bookmarked Jobs',
+      'My Profile',
+      'Change Password',
       'BROWSE',
       'Jobs',
       'Blogs',
@@ -105,14 +110,6 @@ void main() {
       'MORE',
       'Privacy Policy',
       'Terms & Conditions',
-      'MY ACCOUNT',
-      'My Profile',
-      'Elevator Video Pitch',
-      'Job History',
-      'Payment History',
-      'All Plans',
-      'Bookmarked Jobs',
-      'Change Password',
       'Logout',
     ]);
   });
