@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutx_core/core/debug_print.dart';
 import 'package:get/get.dart';
 import 'package:giveandtake/core/network/constants/api_constants.dart';
 import 'package:giveandtake/features/recruiter_account/presentation/controller/recruiter_controller.dart';
@@ -9,17 +8,13 @@ import 'package:giveandtake/features/auth/data/models/user_model.dart';
 import 'package:giveandtake/features/auth/presentation/controller/auth_controller.dart';
 import 'package:giveandtake/features/auth/presentation/screens/login_screen.dart';
 import 'package:giveandtake/features/Home/presentation/controllers/candidate_dashboard_controller.dart';
-import 'package:giveandtake/features/company/presentation/controller/company_account_controller.dart';
 import 'package:giveandtake/features/company/presentation/controller/company_details_controller.dart';
 import 'package:giveandtake/features/content_pages/data/models/content_page.dart';
 import 'package:giveandtake/features/content_pages/data/repositories/content_pages_repository.dart';
 import 'package:giveandtake/features/content_pages/domain/content_page_filter.dart';
-import 'package:giveandtake/features/elevator/presentation/controller/resume_check_controller.dart';
 import 'package:giveandtake/features/home_static_screens/data/models/contactus_model.dart';
 import 'package:giveandtake/features/home_static_screens/presentation/screen/contact_us_screen.dart';
 import 'package:giveandtake/features/job_listing/presentation/screens/bookmark_jobs_screen.dart';
-import 'package:giveandtake/features/recruiter_account/presentation/screens/create_recruiter_account.dart';
-import 'package:giveandtake/features/recruiter_account/presentation/screens/recruiter_page.dart';
 import 'package:giveandtake/features/recruiter_account/presentation/screens/recruiter_public_view.dart';
 
 import '../../../search/presentation/controller/search_controller.dart';
@@ -40,6 +35,7 @@ import '../../../public_view/screens/public_view_candidate_screens.dart';
 import '../../../subscription/screens/subscription_screen.dart';
 import '../screen/candidate_dashboard_screen.dart';
 import '../screen/candidate_profile_screen.dart';
+import 'elevator_pitch_navigation.dart';
 
 // ---- Role-flow screens (recruiter) ----
 import '../../../recruiter_account/presentation/screens/edit_profile_page.dart';
@@ -209,81 +205,6 @@ class _AppDrawerState extends State<AppDrawer> {
   String get _effectiveRole =>
       (_profileService?.userInfoRx.value?.role ?? _role ?? '').toLowerCase();
 
-  /// Handles the "Elevator Pitch & Resume" button with role-based navigation:
-  ///  - Guest (no token)  → LoginScreen
-  ///  - Candidate         → existing ResumeCheckController flow (unchanged)
-  ///  - Recruiter         → calls fetchRecruiterInfo API; if not found → setup,
-  ///                        else → RecruiterPageScreen
-  ///  - Company           → calls fetchCompanyInfo API; if companies list is
-  ///                        non-empty → company dashboard, else → account setup
-  Future<void> _handleElevatorPitch() async {
-    final authController = Get.find<AuthController>();
-
-    // 1. Guest: no access token → go to LoginScreen
-    final accessToken = await authController.authStorageService
-        .getAccessToken();
-    if (accessToken == null || accessToken.isEmpty) {
-      Get.to(() => const LoginScreen());
-      return;
-    }
-
-    final userRole = await authController.authStorageService.getUserRole();
-
-    // 2. Candidate: keep existing behaviour
-    if (userRole == 'candidate') {
-      final resumeController = Get.put(ResumeCheckController());
-      resumeController.checkResumeAndNavigate();
-      return;
-    }
-
-    // 3. Recruiter: fetch recruiter profile and navigate accordingly
-    if (userRole == 'recruiter') {
-      final userId = await authController.authStorageService.getUserId();
-      if (userId == null || userId.isEmpty) {
-        Get.snackbar('Error', 'User ID not found. Please log in again.');
-        return;
-      }
-
-      // Show loading overlay
-      Get.dialog(
-        const Center(child: CircularProgressIndicator()),
-        barrierDismissible: false,
-      );
-
-      try {
-        // Route on a real recruiter profile, not the always-null message.
-        final hasProfile = await Get.find<RecruiterController>()
-            .hasRecruiterProfile();
-        if (Get.isDialogOpen ?? false) Get.back();
-        DPrint.log('Recruiter hasProfile: $hasProfile');
-        if (hasProfile) {
-          Get.to(() => const RecruiterPageScreen());
-        } else {
-          Get.to(() => CreateRecruiterAccount());
-        }
-      } catch (e) {
-        if (Get.isDialogOpen ?? false) Get.back();
-        DPrint.log('Recruiter fetch error: $e');
-        Get.to(() => CreateRecruiterAccount());
-      }
-      return;
-    }
-
-    // 4. Company: fetch company info and navigate based on whether company exists
-    if (userRole == 'company') {
-      final companyController = Get.find<CompanyAccountController>();
-      await companyController.navigateFromElevatorPitch();
-      return;
-    }
-
-    // 5. Other roles: fallback
-    Get.snackbar(
-      'Not Available',
-      'This feature is not available for your account type.',
-      snackPosition: SnackPosition.BOTTOM,
-    );
-  }
-
   // ---- Role-specific "My Account" menu -------------------------------------
 
   /// Picks the menu items for the logged-in user's role. Candidate is the
@@ -320,7 +241,7 @@ class _AppDrawerState extends State<AppDrawer> {
           if (hasCandidatePitch) {
             Get.to(() => const CandidateDashboardScreen());
           } else {
-            _handleElevatorPitch();
+            openElevatorPitch();
           }
         },
       ),
@@ -375,7 +296,7 @@ class _AppDrawerState extends State<AppDrawer> {
           title: "Elevator Video Pitch",
           onTap: () {
             Get.back();
-            _handleElevatorPitch();
+            openElevatorPitch();
           },
         ),
       ListTileForNav(
@@ -471,7 +392,7 @@ class _AppDrawerState extends State<AppDrawer> {
           title: "Elevator Video Pitch",
           onTap: () {
             Get.back();
-            _handleElevatorPitch();
+            openElevatorPitch();
           },
         ),
       ListTileForNav(
@@ -1068,7 +989,7 @@ class _AppDrawerState extends State<AppDrawer> {
                   title: "Elevator Video Pitch",
                   onTap: () {
                     Get.back();
-                    _handleElevatorPitch();
+                    openElevatorPitch();
                   },
                 ),
               ListTileForNav(

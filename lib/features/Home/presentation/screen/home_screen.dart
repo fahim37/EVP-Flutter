@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'package:giveandtake/core/constants/contact_information.dart';
 import 'package:giveandtake/core/services/get_user_profile_service.dart';
 import 'package:giveandtake/core/theme/app_colors.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../auth/presentation/controller/auth_controller.dart';
 import '../../../auth/presentation/screens/login_screen.dart';
@@ -15,6 +12,7 @@ import '../../../messaging/presentation/widgets/message_bell.dart';
 import '../controllers/home_controller.dart';
 import '../widgets/app_drawer.dart';
 import '../widgets/custom_searchbox.dart';
+import '../widgets/home_footer.dart';
 import '../widgets/home_main_card.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -42,68 +40,6 @@ class _HomeScreenState extends State<HomeScreen> {
       Get.put(NotificationsController(Get.find(), Get.find(), Get.find()));
     } else {
       Get.find<NotificationsController>();
-    }
-  }
-
-  // Helper method to launch email
-  Future<void> _launchEmail(String email) async {
-    // Prefer opening Gmail web compose (works on devices without native mail client)
-    final String encodedTo = Uri.encodeComponent(email);
-    final Uri gmailWeb = Uri.parse(
-      'https://mail.google.com/mail/?view=cm&fs=1&to=$encodedTo',
-    );
-    final Uri mailUri = Uri.parse('mailto:$email');
-
-    try {
-      // 1) Try Gmail web compose in external browser
-      if (await canLaunchUrl(gmailWeb)) {
-        await launchUrl(gmailWeb, mode: LaunchMode.externalApplication);
-        return;
-      }
-
-      // 2) Fallback to native mail client via mailto
-      if (await canLaunchUrl(mailUri)) {
-        await launchUrl(mailUri, mode: LaunchMode.externalApplication);
-        return;
-      }
-
-      // 3) Final fallback: copy email to clipboard and notify user
-      await Clipboard.setData(ClipboardData(text: email));
-      Get.snackbar(
-        'Email copied',
-        'Email address copied to clipboard: $email',
-        snackPosition: SnackPosition.BOTTOM,
-      );
-    } catch (e) {
-      // On any exception, copy to clipboard and notify
-      await Clipboard.setData(ClipboardData(text: email));
-      Get.snackbar(
-        'Email copied',
-        'Email address copied to clipboard: $email',
-        snackPosition: SnackPosition.BOTTOM,
-      );
-    }
-  }
-
-  // Helper method to launch phone dialer
-  Future<void> _launchPhone(String phoneNumber) async {
-    final Uri phoneUri = Uri.parse('tel:$phoneNumber');
-    try {
-      if (await canLaunchUrl(phoneUri)) {
-        await launchUrl(phoneUri, mode: LaunchMode.externalApplication);
-      } else {
-        Get.snackbar(
-          'Error',
-          'Could not open phone dialer',
-          snackPosition: SnackPosition.BOTTOM,
-        );
-      }
-    } catch (e) {
-      Get.snackbar(
-        'Error',
-        'Could not open phone dialer: $e',
-        snackPosition: SnackPosition.BOTTOM,
-      );
     }
   }
 
@@ -257,151 +193,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
                       SizedBox(height: 1, width: double.infinity),
 
-                      // Footer Container
                       const SizedBox(height: 24),
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(20),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF2B7BC9),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            // Logo and Title
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Container(
-                                  width: 50,
-                                  height: 50,
-                                  padding: const EdgeInsets.all(8),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: Image.asset(
-                                    'assets/images/app_logo_blue.png',
-                                    fit: BoxFit.contain,
-                                  ),
-                                ),
-                                const SizedBox(width: 12),
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      'EVP',
-                                      style: TextStyle(
-                                        fontSize: 24,
-                                        fontWeight: FontWeight.w700,
-                                        color: Colors.white,
-                                        letterSpacing: 2,
-                                      ),
-                                    ),
-                                    Text(
-                                      'ELEVATOR\nVIDEO PITCH',
-                                      style: TextStyle(
-                                        fontSize: 8,
-                                        fontWeight: FontWeight.w600,
-                                        color: Colors.white,
-                                        height: 1.2,
-                                        letterSpacing: 1.5,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 16),
-
-                            // Tagline
-                            Text(
-                              'Connecting talent with opportunities and businesses\nwith clients all in one pitch!',
-                              style: TextStyle(
-                                fontSize: 11,
-                                color: Colors.white,
-                                height: 1.4,
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
-                            const SizedBox(height: 10),
-
-                            // Address
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Icon(
-                                  Icons.location_on,
-                                  color: Colors.white,
-                                  size: 16,
-                                ),
-                                const SizedBox(width: 8),
-                                Text(
-                                  ContactInformation.address,
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 12),
-
-                            // Email (Clickable)
-                            InkWell(
-                              onTap: () => _launchEmail(ContactInformation.email),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    Icons.email,
-                                    color: Colors.white,
-                                    size: 16,
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Text(
-                                    ContactInformation.email,
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      color: Colors.white,
-                                      decoration: TextDecoration.underline,
-                                      decorationColor: Colors.white,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-
-                            // Phone (Clickable)
-                            InkWell(
-                              onTap: () => _launchPhone(ContactInformation.phoneNumber),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    Icons.phone,
-                                    color: Colors.white,
-                                    size: 16,
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Text(
-                                    ContactInformation.phone,
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      color: Colors.white,
-                                      decoration: TextDecoration.underline,
-                                      decorationColor: Colors.white,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+                      const HomeFooter(),
                       const SizedBox(height: 8),
                     ],
                   ),
