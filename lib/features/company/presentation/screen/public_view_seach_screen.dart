@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/common/widgets/profile_photo_viewer.dart';
 import 'package:giveandtake/core/common/widgets/profile_placeholders.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -106,7 +107,7 @@ class _PublicViewSeachScreenState extends State<PublicViewSeachScreen> {
                   banner: SizedBox(
                     width: double.infinity,
                     height: 200,
-                    child: ProfileBannerImage(url: company.banner),
+                    child: ProfilePhotoTap(url: company.banner, title: 'Cover photo', child: ProfileBannerImage(url: company.banner),),
                   ),
                   avatar: Container(
                     width: 96,
@@ -124,12 +125,12 @@ class _PublicViewSeachScreenState extends State<PublicViewSeachScreen> {
                     ),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(6),
-                      child: ProfileAvatarImage(
+                      child: ProfilePhotoTap(url: company.clogo, title: 'Company logo', child: ProfileAvatarImage(
                         url: company.clogo,
                         name: [company.cname],
                         isCompany: true,
                         fontSize: 28,
-                      ),
+                      ),),
                     ),
                   ),
                   actions: PublicProfileActionRow(
@@ -502,6 +503,8 @@ String _getSocialIcon(String? label) {
     case 'fiverr':
       return 'assets/icons/fiverrIcon.png';
     case 'website':
+    case 'others':
+    case 'other':
       return 'assets/icons/webIcon.png';
     default:
       return 'assets/icons/link.png';

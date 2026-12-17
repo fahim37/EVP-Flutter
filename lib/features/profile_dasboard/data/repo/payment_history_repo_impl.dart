@@ -1,6 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 
+import '../../../../core/network/api_client.dart';
 import '../../../../core/network/constants/api_constants.dart';
 import '../../../../core/network/constants/key_constants.dart';
 import '../../../../core/network/models/network_failure.dart';
@@ -29,21 +30,33 @@ class PaymentHistoryRepoImpl implements PaymentHistoryRepo {
       // Create Dio instance
       final dio = Dio();
 
-      // Get auth token
-      final token = await _secureStoreServices.retrieveData(
-        KeyConstants.accessToken,
-      );
+      Future<Response<dynamic>> request() async {
+        final token = await _secureStoreServices.retrieveData(
+          KeyConstants.accessToken,
+        );
+        return dio.get(
+          endpoint,
+          options: Options(
+            headers: {
+              'Authorization': 'Bearer $token',
+              'Content-Type': 'application/json',
+            },
+          ),
+        );
+      }
 
-      // Make request with Dio directly to access both 'data' and 'meta'
-      final response = await dio.get(
-        endpoint,
-        options: Options(
-          headers: {
-            'Authorization': 'Bearer $token',
-            'Content-Type': 'application/json',
-          },
-        ),
-      );
+      // Using Dio directly to access both 'data' and 'meta'. Payments need a
+      // valid login, so an expired one is renewed and the request repeated.
+      Response<dynamic> response;
+      try {
+        response = await request();
+      } on DioException catch (e) {
+        if (e.response?.statusCode != 401 ||
+            !await ApiClient().refreshSession()) {
+          rethrow;
+        }
+        response = await request();
+      }
 
       // Check success
       final responseData = response.data as Map<String, dynamic>;

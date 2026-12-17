@@ -31,11 +31,28 @@ class ElevatorPitchController extends GetxController {
   var isUploading = false.obs;
   var selectedVideoPath = ''.obs;
   var isVideoInitialized = false.obs;
+  var previewFailed = false.obs;
   var isPlaying = false.obs;
   var currentPosition = Duration.zero.obs;
   var totalDuration = Duration.zero.obs;
 
   VideoPlayerController? videoPlayerController;
+
+  /// Longest pitch any plan allows, with the same tolerance as the server.
+  static const maxDuration = Duration(seconds: 60);
+  bool get isTooLong =>
+      totalDuration.value > maxDuration + const Duration(milliseconds: 500);
+
+  void clearSelection() {
+    videoPlayerController?.dispose();
+    videoPlayerController = null;
+    selectedVideoPath.value = '';
+    isVideoInitialized.value = false;
+    previewFailed.value = false;
+    isPlaying.value = false;
+    totalDuration.value = Duration.zero;
+    currentPosition.value = Duration.zero;
+  }
 
   Future<void> pickAndUploadVideo() async {
     try {
@@ -60,7 +77,14 @@ class ElevatorPitchController extends GetxController {
       );
 
       if (source == null) return;
+      await pickVideo(source);
+    } catch (e) {
+      Get.snackbar('Error', 'Something went wrong: $e');
+    }
+  }
 
+  Future<void> pickVideo(ImageSource source) async {
+    try {
       final XFile? video = await picker.pickVideo(
         source: source,
         maxDuration: const Duration(seconds: 60),
@@ -70,11 +94,17 @@ class ElevatorPitchController extends GetxController {
 
       selectedVideoPath.value = video.path;
       isVideoInitialized.value = false;
+      previewFailed.value = false;
+      totalDuration.value = Duration.zero;
+      currentPosition.value = Duration.zero;
 
       videoPlayerController?.dispose();
 
-      videoPlayerController = VideoPlayerController.file(File(video.path))
-        ..initialize().then((_) {
+      final player = VideoPlayerController.file(File(video.path));
+      videoPlayerController = player;
+      player.initialize().then((_) {
+          // Another video was picked, or the page was left, in the meantime.
+          if (!identical(videoPlayerController, player)) return;
           isVideoInitialized.value = true;
           totalDuration.value = videoPlayerController!.value.duration;
 
@@ -93,6 +123,11 @@ class ElevatorPitchController extends GetxController {
               isPlaying.value = false;
             }
           });
+        }).catchError((_) {
+          // Some formats can't be previewed, but can still be uploaded.
+          if (identical(videoPlayerController, player)) {
+            previewFailed.value = true;
+          }
         });
     } catch (e) {
       Get.snackbar('Error', 'Something went wrong: $e');

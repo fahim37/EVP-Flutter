@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/common/widgets/profile_photo_viewer.dart';
 import 'package:giveandtake/core/common/widgets/profile_placeholders.dart';
 import 'package:giveandtake/core/common/widgets/profile_credentials.dart';
 import 'package:giveandtake/core/utils/candidate_display.dart';
@@ -110,7 +111,7 @@ class _PublicViewCandidateScreenState extends State<PublicViewCandidateScreen> {
                     SizedBox(
                       height: 200,
                       width: double.infinity,
-                      child: ProfileBannerImage(url: resume.banner),
+                      child: ProfilePhotoTap(url: resume.banner, title: 'Cover photo', child: ProfileBannerImage(url: resume.banner),),
                     ),
 
                     /// Profile Image
@@ -133,11 +134,11 @@ class _PublicViewCandidateScreenState extends State<PublicViewCandidateScreen> {
                         ),
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(6),
-                          child: ProfileAvatarImage(
+                          child: ProfilePhotoTap(url: resume.photo, title: 'Profile photo', child: ProfileAvatarImage(
                             url: resume.photo,
                             name: [resume.firstName, resume.lastName],
                             fontSize: 28,
-                          ),
+                          ),),
                         ),
                       ),
                     ),

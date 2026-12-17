@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/common/widgets/form_action_bar.dart';
 import 'package:giveandtake/core/common/widgets/social_link_field.dart';
 import 'package:giveandtake/features/elevator/presentation/widgets/skills_section.dart';
 import 'package:giveandtake/core/common/widgets/about_word_counter.dart';
@@ -26,8 +27,6 @@ class EditCandidateProfileScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     // Inject Controller
     final controller = Get.put(EditCandidateProfileController());
-    final theme = Theme.of(context);
-
     return AppScaffold(
       removePadding: true,
       appBar: AppBar(
@@ -40,7 +39,9 @@ class EditCandidateProfileScreen extends StatelessWidget {
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
-        child: Column(
+        child: Form(
+          key: controller.formKey,
+          child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _buildSectionTitle('Profile Images'),
@@ -128,38 +129,21 @@ class EditCandidateProfileScreen extends StatelessWidget {
             const SizedBox(height: 16),
             _buildAddButton('Add Award', controller.addAward),
 
-            const SizedBox(height: 40),
-            SizedBox(
-              width: double.infinity,
-              height: 50,
-              child: Obx(
-                () => ElevatedButton(
-                  onPressed:
-                      controller.isUpdating.value ||
-                          controller.isDeletingImage.value
-                      ? null
-                      : controller.updateProfile,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: theme.primaryColor,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                  child: controller.isUpdating.value
-                      ? const CircularProgressIndicator(color: Colors.white)
-                      : const Text(
-                          'Update Profile',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 24),
           ],
+        ),
+        ),
+      ),
+      bottomNavigationBar: Obx(
+        () => FormActionBar(
+          saving: controller.isUpdating.value,
+          enabled: !controller.isDeletingImage.value,
+          saveLabel: 'Update Profile',
+          onSave: () {
+            FocusScope.of(context).unfocus();
+            controller.updateProfile();
+          },
+          onCancel: () => Navigator.of(context).pop(),
         ),
       ),
     );

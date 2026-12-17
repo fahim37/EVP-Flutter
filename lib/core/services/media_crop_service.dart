@@ -7,7 +7,7 @@ import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path/path.dart' as path;
 
-enum MediaCropPreset { avatar, banner }
+enum MediaCropPreset { avatar, banner, profilePhoto }
 
 class MediaCropDimensions {
   const MediaCropDimensions({
@@ -48,6 +48,15 @@ class MediaCropService {
       targetHeight: 396,
       toolbarTitle: 'Crop Banner',
       fileSuffix: 'banner',
+    ),
+    // Larger than [avatar], because it can be opened full screen.
+    MediaCropPreset.profilePhoto: MediaCropDimensions(
+      ratioX: 1,
+      ratioY: 1,
+      targetWidth: 800,
+      targetHeight: 800,
+      toolbarTitle: 'Crop Photo',
+      fileSuffix: 'photo',
     ),
   };
 

@@ -1,3 +1,6 @@
+import 'package:giveandtake/core/network/services/pitch_playback_service.dart';
+import 'package:giveandtake/core/network/services/profile_image_service.dart';
+import 'package:giveandtake/core/common/widgets/profile_photo_viewer.dart';
 import 'package:giveandtake/core/common/widgets/profile_placeholders.dart';
 import 'package:giveandtake/core/common/widgets/profile_credentials.dart';
 import 'package:giveandtake/core/utils/candidate_display.dart';
@@ -14,7 +17,6 @@ import 'package:giveandtake/core/network/services/auth_storage_service.dart';
 import 'package:giveandtake/core/theme/app_colors.dart';
 import 'package:giveandtake/features/Home/presentation/controllers/candidate_dashboard_controller.dart';
 import 'package:giveandtake/features/Home/presentation/screen/home_screen.dart';
-import 'package:giveandtake/features/recruiter_account/presentation/screens/video_upload_screen.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../recruiter_account/presentation/widgets/elevator_pitch.dart';
@@ -177,7 +179,12 @@ class _CandidateDashboardScreenState extends State<CandidateDashboardScreen>
                           left: 0,
                           right: 0,
                           height: 150,
-                          child: ProfileBannerImage(url: resume?.banner),
+                          child: OwnProfilePhoto(
+                          role: ProfileImageRole.candidate,
+                          kind: ProfileImageKind.cover,
+                          url: resume?.banner,
+                          onChanged: _refreshData,
+                          child: ProfileBannerImage(url: resume?.banner),),
                         ),
 
                         // Profile Photo (overlapping banner)
@@ -194,11 +201,16 @@ class _CandidateDashboardScreenState extends State<CandidateDashboardScreen>
                             ),
                             child: ClipRRect(
                               borderRadius: BorderRadius.circular(5),
-                              child: ProfileAvatarImage(
+                              child: OwnProfilePhoto(
+                          role: ProfileImageRole.candidate,
+                          kind: ProfileImageKind.photo,
+                          url: resume?.photo,
+                          onChanged: _refreshData,
+                          child: ProfileAvatarImage(
                                 url: resume?.photo,
                                 name: [resume?.firstName, resume?.lastName],
                                 fontSize: 30,
-                              ),
+                              ),),
                             ),
                           ),
                         ),
@@ -390,191 +402,24 @@ class _CandidateDashboardScreenState extends State<CandidateDashboardScreen>
 
                   const SizedBox(height: 12),
 
-                  const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 16.0),
-                    child: Text(
-                      "Upload or view a short video introducing yourself.",
-                      style: TextStyle(fontSize: 14, color: Color(0xFF666666)),
-                    ),
-                  ),
-
-                  const SizedBox(height: 16),
-
-                  // Video Upload/Display Section
+                  // Video, or the upload prompt while there is none
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                    child: hasElevatorPitch
-                        ? Stack(
-                            children: [
-                              Container(
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  border: Border.all(
-                                    color: const Color(0xFF999999),
-                                    width: 1,
-                                  ),
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-
-                                //fetch elevated pitch e
-                                child: Container(
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(4),
-                                    color: const Color(0xFF191919),
-                                  ),
-                                  height: 280,
-                                  width: double.infinity,
-                                  child: Builder(
-                                    builder: (context) {
-                                      DPrint.log(
-                                        "DEBUG: VIDEO INFO CLEAN TEST",
-                                      );
-                                      DPrint.log(
-                                        "Video URL: ${ApiConstants.baseUrl}/elevator-pitch/stream/${firstPitch.id ?? ''}",
-                                      );
-
-                                      return ElevatorPitchSection(
-                                        key: ValueKey(_accessToken),
-                                        videoUrl:
-                                            "${ApiConstants.baseUrl}/elevator-pitch/stream/${firstPitch.id ?? ''}",
-                                        // "https://test.evpitch.com/api/v1/elevator-pitch/stream/69674f57f7f512dd8539b9a2",
-                                        // httpHeaders: {
-                                        //   "Custom-Header": "value",
-                                        //   if (_accessToken != null) ...{
-                                        //     "Authorization": "Bearer $_accessToken",
-                                        //   },
-                                        // },
-                                      );
-                                    },
-                                  ),
-                                ),
-                              ),
-                              Positioned(
-                                top: 8,
-                                right: 8,
-                                child: Obx(
-                                  () => Material(
-                                    color: Colors.black54,
-                                    borderRadius: BorderRadius.circular(18),
-                                    child: InkWell(
-                                      borderRadius: BorderRadius.circular(18),
-                                      onTap: controller.isDeletingVideo.value
-                                          ? null
-                                          : () async {
-                                              final shouldDelete =
-                                                  await Get.dialog<bool>(
-                                                    AlertDialog(
-                                                      title: const Text(
-                                                        'Delete Video',
-                                                      ),
-                                                      content: const Text(
-                                                        'Are you sure you want to delete your elevator video?',
-                                                      ),
-                                                      actions: [
-                                                        TextButton(
-                                                          onPressed: () =>
-                                                              Get.back(
-                                                                result: false,
-                                                              ),
-                                                          child: const Text(
-                                                            'Cancel',
-                                                          ),
-                                                        ),
-                                                        TextButton(
-                                                          onPressed: () =>
-                                                              Get.back(
-                                                                result: true,
-                                                              ),
-                                                          child: const Text(
-                                                            'Delete',
-                                                          ),
-                                                        ),
-                                                      ],
-                                                    ),
-                                                  );
-
-                                              if (shouldDelete == true) {
-                                                await controller
-                                                    .deleteElevatorVideo();
-                                              }
-                                            },
-                                      child: Padding(
-                                        padding: const EdgeInsets.all(8),
-                                        child: controller.isDeletingVideo.value
-                                            ? const SizedBox(
-                                                width: 18,
-                                                height: 18,
-                                                child:
-                                                    CircularProgressIndicator(
-                                                      strokeWidth: 2,
-                                                      color: Colors.white,
-                                                    ),
-                                              )
-                                            : const Icon(
-                                                Icons.delete_outline,
-                                                color: Colors.white,
-                                                size: 20,
-                                              ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          )
-                        : GestureDetector(
-                            onTap: () {
-                              // Navigate to video upload screen
-                              Get.to(() => const VideoUploadScreen());
-                            },
-                            child: Container(
-                              decoration: BoxDecoration(
-                                border: Border.all(
-                                  color: const Color(0xFF999999),
-                                  width: 1,
-                                ),
-                                borderRadius: BorderRadius.circular(12),
-                                color: Colors.white,
-                              ),
-                              height: 200,
-                              width: double.infinity,
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(4),
-                                  color: const Color(0xFF191919),
-                                ),
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    const Icon(
-                                      Icons.image_outlined,
-                                      color: Colors.white,
-                                      size: 24,
-                                    ),
-                                    const SizedBox(height: 12),
-                                    const Text(
-                                      'Upload your elevator pitch',
-                                      style: TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w500,
-                                      ),
-                                      textAlign: TextAlign.center,
-                                    ),
-                                    const SizedBox(height: 8),
-                                    const Text(
-                                      'Upload or view a short video',
-                                      style: TextStyle(
-                                        color: Colors.white70,
-                                        fontSize: 12,
-                                      ),
-                                      textAlign: TextAlign.center,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
+                    child: ElevatorPitchSection(
+                      key: ValueKey(_accessToken),
+                      isOwnProfile: true,
+                      showTitle: false,
+                      hasPitch: hasElevatorPitch,
+                      processingState: firstPitch?.processing?.state,
+                      onVideoChanged: _refreshData,
+                      onDelete: controller.deleteElevatorVideo,
+                      videoUrl: PitchPlaybackService.profileStreamUrl(
+                        id: firstPitch?.id,
+                        status: firstPitch?.status,
+                        processingState: firstPitch?.processing?.state,
+                        hlsUrl: firstPitch?.video?.hlsUrl,
+                      ),
+                    ),
                   ),
 
                   const SizedBox(height: 32),

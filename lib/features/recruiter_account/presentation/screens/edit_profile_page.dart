@@ -1,3 +1,5 @@
+import 'package:giveandtake/core/utils/website_link.dart';
+import 'package:giveandtake/core/common/widgets/form_action_bar.dart';
 import 'package:giveandtake/core/common/widgets/social_link_field.dart';
 import 'package:giveandtake/core/common/widgets/about_word_counter.dart';
 import 'package:giveandtake/core/utils/form_validation.dart';
@@ -10,8 +12,6 @@ import 'package:html/parser.dart' as html_parser;
 import 'package:giveandtake/core/theme/input_decoration_extensions.dart';
 import 'package:giveandtake/features/recruiter_account/data/models/get_recruiter_response_model.dart';
 import 'package:giveandtake/features/recruiter_account/presentation/controller/company_image_controller.dart';
-import 'package:giveandtake/features/recruiter_account/presentation/screens/recruiter_page.dart';
-import 'package:giveandtake/features/recruiter_account/presentation/screens/video_upload_screen.dart';
 import '../../../../core/common/widgets/app_scaffold.dart';
 import '../controller/country_city_controller.dart';
 import '../controller/description_controller.dart';
@@ -88,6 +88,45 @@ class _EditProfilePageState extends State<EditProfilePage> {
   }
 
   final ScrollController _scrollController = ScrollController();
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+
+  Future<void> _save() async {
+    // Flip the loading flag straight away so a second tap can't send twice.
+    if (reCruiController.isLoading.value) return;
+    FocusScope.of(context).unfocus();
+    reCruiController.setLoading(true);
+    try {
+      await reCruiController.updateRecruiter(
+        companyImageController.selectedImage.value,
+        imagePickerController.selectedImage.value,
+        _biocontroller.text.trim(),
+        _firstNameTEController.text,
+        _surNameTEController.text,
+        widget.recruiterResponseModel.title,
+        controller.selectedCountry.value ?? '',
+        controller.selectedCity.value ?? '',
+        _linkedINTEController.text,
+        _twitterTEController.text,
+        _upworkTEController.text,
+        _facebookTEController.text,
+        _tiktokTEController.text,
+        _instaTEController.text,
+        _fiverrTEController.text,
+        _companyTEController.text,
+        removePhoto: imagePickerController.isRemoved.value,
+        removeBanner: companyImageController.isRemoved.value,
+      );
+      if (!mounted) return;
+      if (reCruiController.errorMessage.value.isEmpty) {
+        Navigator.of(context).pop();
+      } else {
+        revealFirstInvalidField(_formKey);
+        showSaveError(context, reCruiController.errorMessage.value);
+      }
+    } finally {
+      if (reCruiController.isLoading.value) reCruiController.setLoading(false);
+    }
+  }
 
   @override
   void initState() {
@@ -167,7 +206,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
     _companyTEController.text =
         recruiter.sLink
             .firstWhere(
-              (e) => e.label.trim().toLowerCase() == "company",
+              (e) => isWebsiteLink(e.label) && (e.url ?? '').trim().isNotEmpty,
               orElse: () => SocialLink(label: '', url: ''),
             )
             .url ??
@@ -233,7 +272,9 @@ class _EditProfilePageState extends State<EditProfilePage> {
           child: SingleChildScrollView(
             physics: const ClampingScrollPhysics(), // ← important on Android
             controller: _scrollController,
-            child: Padding(
+            child: Form(
+              key: _formKey,
+              child: Padding(
               padding: const EdgeInsets.only(top: 8.0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -365,89 +406,6 @@ class _EditProfilePageState extends State<EditProfilePage> {
 
                   Row(
                     mainAxisAlignment: MainAxisAlignment.start,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.start,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'About Me *',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w500,
-                                color: Color(0xFF000000),
-                              ),
-                            ),
-
-                            SizedBox(height: 4),
-                            TextFormField(
-                              maxLength: 1400,
-                              controller: _biocontroller,
-                              minLines: 6,
-                              maxLines: 10,
-                              keyboardType: TextInputType.multiline,
-                              textInputAction: TextInputAction.newline,
-                              style: const TextStyle(
-                                fontSize: 14,
-                                color: Color(0xFF1A1A1A),
-                              ),
-                              inputFormatters: [AboutCharacterLimitFormatter()],
-                              onChanged: (value) {
-                                descriptionController.characterCount.value =
-                                    descriptionController.countCharacters(
-                                      value,
-                                    );
-                              },
-                              decoration: InputDecoration(
-                                filled: true,
-                                fillColor: const Color(0xFFFAFAFA),
-                                hintText: "About Me",
-                                hintStyle: const TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w400,
-                                  color: Color(0xFF787878),
-                                ),
-                                contentPadding: const EdgeInsets.all(14),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(6),
-                                  borderSide: const BorderSide(
-                                    color: Color(0xFF999999),
-                                    width: 1,
-                                  ),
-                                ),
-                                enabledBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(6),
-                                  borderSide: const BorderSide(
-                                    color: Color(0xFF999999),
-                                    width: 1,
-                                  ),
-                                ),
-                                focusedBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(6),
-                                  borderSide: const BorderSide(
-                                    color: Color(0xFF2B7FD0),
-                                    width: 1.5,
-                                  ),
-                                ),
-                              ),
-                              validator: (value) => FormValidation.about(value),
-                              autovalidateMode:
-                                  AutovalidateMode.onUserInteraction,
-                            ),
-                            const SizedBox(height: 6),
-                            AboutCharacterCounter(controller: _biocontroller),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-
-                  SizedBox(height: 14),
-
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.start,
                     children: [
                       Expanded(
                         child: Column(
@@ -548,6 +506,89 @@ class _EditProfilePageState extends State<EditProfilePage> {
                             ),
                             SizedBox(height: 6),
                             CompanyDropdown(),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 20),
+
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'About Me *',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w500,
+                                color: Color(0xFF000000),
+                              ),
+                            ),
+
+                            SizedBox(height: 4),
+                            TextFormField(
+                              maxLength: 1400,
+                              controller: _biocontroller,
+                              minLines: 6,
+                              maxLines: 10,
+                              keyboardType: TextInputType.multiline,
+                              textInputAction: TextInputAction.newline,
+                              style: const TextStyle(
+                                fontSize: 14,
+                                color: Color(0xFF1A1A1A),
+                              ),
+                              inputFormatters: [AboutCharacterLimitFormatter()],
+                              onChanged: (value) {
+                                descriptionController.characterCount.value =
+                                    descriptionController.countCharacters(
+                                      value,
+                                    );
+                              },
+                              decoration: InputDecoration(
+                                filled: true,
+                                fillColor: const Color(0xFFFAFAFA),
+                                hintText: "About Me",
+                                hintStyle: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w400,
+                                  color: Color(0xFF787878),
+                                ),
+                                contentPadding: const EdgeInsets.all(14),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(6),
+                                  borderSide: const BorderSide(
+                                    color: Color(0xFF999999),
+                                    width: 1,
+                                  ),
+                                ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(6),
+                                  borderSide: const BorderSide(
+                                    color: Color(0xFF999999),
+                                    width: 1,
+                                  ),
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(6),
+                                  borderSide: const BorderSide(
+                                    color: Color(0xFF2B7FD0),
+                                    width: 1.5,
+                                  ),
+                                ),
+                              ),
+                              validator: (value) => FormValidation.about(value),
+                              autovalidateMode:
+                                  AutovalidateMode.onUserInteraction,
+                            ),
+                            const SizedBox(height: 6),
+                            AboutCharacterCounter(controller: _biocontroller),
                           ],
                         ),
                       ),
@@ -703,136 +744,18 @@ class _EditProfilePageState extends State<EditProfilePage> {
                     ],
                   ),
 
-                  SizedBox(height: 15),
-
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Container(
-                        width: 150,
-                        child: Obx(() {
-                          final bool isSaving =
-                              reCruiController.isLoading.value;
-                          return ElevatedButton(
-                            onPressed: isSaving
-                                ? null
-                                : () async {
-                                    // Re-entry guard + instant disable: flip the
-                                    // loading flag synchronously BEFORE the async
-                                    // getText() round-trip so the button can't be
-                                    // tapped again into duplicate PATCH submits.
-                                    if (reCruiController.isLoading.value)
-                                      return;
-                                    reCruiController.setLoading(true);
-                                    try {
-                                      final String currentBioHtml =
-                                          _biocontroller.text.trim();
-                                      await reCruiController.updateRecruiter(
-                                        companyImageController
-                                            .selectedImage
-                                            .value,
-                                        // nullable banner
-                                        imagePickerController
-                                            .selectedImage
-                                            .value,
-                                        // nullable photo
-                                        currentBioHtml, // ← current HTML content
-                                        _firstNameTEController.text,
-                                        _surNameTEController.text,
-                                        widget.recruiterResponseModel.title,
-                                        controller.selectedCountry.value ?? '',
-                                        controller.selectedCity.value ?? '',
-                                        _linkedINTEController.text,
-                                        _twitterTEController.text,
-                                        _upworkTEController.text,
-                                        _facebookTEController.text,
-                                        _tiktokTEController.text,
-                                        _instaTEController.text,
-                                        _fiverrTEController.text,
-                                        _companyTEController.text,
-                                        removePhoto: imagePickerController
-                                            .isRemoved
-                                            .value,
-                                        removeBanner: companyImageController
-                                            .isRemoved
-                                            .value,
-                                      );
-
-                                      if (reCruiController
-                                          .errorMessage
-                                          .value
-                                          .isEmpty) {
-                                        Get.back();
-                                      }
-                                    } finally {
-                                      // updateRecruiter already clears loading on
-                                      // both branches; this only fires if
-                                      // getText() threw before that.
-                                      if (reCruiController.isLoading.value) {
-                                        reCruiController.setLoading(false);
-                                      }
-                                    }
-                                  },
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Color(0xFF2B7FD0),
-                              disabledBackgroundColor: Color(
-                                0xFF2B7FD0,
-                              ).withOpacity(0.6),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(5),
-                              ),
-                            ),
-                            child: isSaving
-                                ? const SizedBox(
-                                    height: 20,
-                                    width: 20,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                      valueColor: AlwaysStoppedAnimation<Color>(
-                                        Colors.white,
-                                      ),
-                                    ),
-                                  )
-                                : const Text(
-                                    'Save',
-                                    style: TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                          );
-                        }),
-                      ),
-
-                      SizedBox(width: 10),
-
-                      Container(
-                        width: 150,
-                        child: ElevatedButton(
-                          onPressed: () => Get.to(() => RecruiterPageScreen()),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Color(0xFF2B7FD0),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(5),
-                            ),
-                          ),
-                          child: Text(
-                            'Cancel',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                  const SizedBox(height: 24),
                 ],
               ),
             ),
+            ),
+          ),
+        ),
+        bottomNavigationBar: Obx(
+          () => FormActionBar(
+            saving: reCruiController.isLoading.value,
+            onSave: _save,
+            onCancel: () => Navigator.of(context).pop(),
           ),
         ),
       ),

@@ -1,3 +1,5 @@
+import 'package:giveandtake/core/network/services/profile_image_service.dart';
+import 'package:giveandtake/core/common/widgets/profile_photo_viewer.dart';
 import 'package:giveandtake/core/common/widgets/profile_placeholders.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -120,7 +122,12 @@ class _RecruiterPageScreenState extends State<RecruiterPageScreen> {
                         left: 0,
                         right: 0,
                         height: 200,
-                        child: ProfileBannerImage(url: user.banner),
+                        child: OwnProfilePhoto(
+                          role: ProfileImageRole.recruiter,
+                          kind: ProfileImageKind.cover,
+                          url: user.banner,
+                          onChanged: recruiterController.fetchProfile,
+                          child: ProfileBannerImage(url: user.banner),),
                       ),
 
                       // Avatar (sits across the banner edge — small gap below it)
@@ -137,11 +144,16 @@ class _RecruiterPageScreenState extends State<RecruiterPageScreen> {
                           ),
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(6),
-                            child: ProfileAvatarImage(
+                            child: OwnProfilePhoto(
+                          role: ProfileImageRole.recruiter,
+                          kind: ProfileImageKind.photo,
+                          url: user.photo,
+                          onChanged: recruiterController.fetchProfile,
+                          child: ProfileAvatarImage(
                               url: user.photo,
                               name: [user.firstName, user.sureName],
                               fontSize: 36,
-                            ),
+                            ),),
                           ),
                         ),
                       ),

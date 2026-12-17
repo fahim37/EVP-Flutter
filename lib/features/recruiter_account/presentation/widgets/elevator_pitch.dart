@@ -16,6 +16,12 @@ class ElevatorPitchSection extends StatefulWidget {
   final String? processingState;
   final Future<void> Function()? onVideoChanged;
 
+  /// Deletes the owner's video. Defaults to the recruiter/company request.
+  final Future<void> Function()? onDelete;
+
+  /// Off when the page already has its own heading above the section.
+  final bool showTitle;
+
   const ElevatorPitchSection({
     super.key,
     this.videoUrl,
@@ -24,6 +30,8 @@ class ElevatorPitchSection extends StatefulWidget {
     this.hasPitch = false,
     this.processingState,
     this.onVideoChanged,
+    this.onDelete,
+    this.showTitle = true,
   });
 
   @override
@@ -31,7 +39,10 @@ class ElevatorPitchSection extends StatefulWidget {
 }
 
 class _ElevatorPitchSectionState extends State<ElevatorPitchSection> {
-  final recruiterController = Get.find<RecruiterController>();
+  // Candidates use this section too, and may not have this controller loaded.
+  RecruiterController? get _recruiter => Get.isRegistered<RecruiterController>()
+      ? Get.find<RecruiterController>()
+      : null;
   VideoPlayerController? _videoController;
   ChewieController? _chewieController;
   bool _isInitialized = false;
@@ -229,6 +240,37 @@ class _ElevatorPitchSectionState extends State<ElevatorPitchSection> {
         widget.videoUrl!.isNotEmpty &&
         !widget.videoUrl!.endsWith('/');
 
+    // A video fills the whole section, with the owner's menu on top of it.
+    if (hasVideo) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (widget.showTitle) ...[
+            const Text(
+              'Elevator Pitch',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+                color: Colors.black,
+              ),
+            ),
+            const SizedBox(height: 10),
+          ],
+          Stack(
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(14),
+                child: _buildPlayer(),
+              ),
+              if (widget.isOwnProfile)
+                Positioned(top: 8, right: 8, child: _buildMenu(canUpdate: true)),
+            ],
+          ),
+        ],
+      );
+    }
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(14),
@@ -276,55 +318,12 @@ class _ElevatorPitchSectionState extends State<ElevatorPitchSection> {
                   ),
                 ),
               ),
-              if (widget.isOwnProfile && (widget.hasPitch || hasVideo))
-                Obx(
-                  () => Material(
-                    color: Colors.white.withOpacity(0.08),
-                    shape: const CircleBorder(),
-                    child: InkWell(
-                      customBorder: const CircleBorder(),
-                      onTap: recruiterController.isVideoUploading.value
-                          ? null
-                          : () async {
-                              final deleted = await recruiterController
-                                  .deleteElevatorVideo();
-                              if (deleted) await widget.onVideoChanged?.call();
-                            },
-                      child: Padding(
-                        padding: const EdgeInsets.all(8),
-                        child: Icon(
-                          Icons.delete_outline,
-                          size: 20,
-                          color: recruiterController.isVideoUploading.value
-                              ? Colors.white38
-                              : Colors.white,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
+              if (widget.isOwnProfile && widget.hasPitch)
+                _buildMenu(canUpdate: false),
             ],
           ),
           const SizedBox(height: 14),
-          if (hasVideo)
-            ClipRRect(
-              borderRadius: BorderRadius.circular(14),
-              child: Container(
-                height: 200,
-                width: double.infinity,
-                color: Colors.black,
-                child: _errorMessage != null
-                    ? _buildErrorWidget(_errorMessage!)
-                    : (_chewieController != null && _isInitialized)
-                    ? Chewie(controller: _chewieController!)
-                    : const Center(
-                        child: CircularProgressIndicator(
-                          color: Color(0xFF4DA3F0),
-                        ),
-                      ),
-              ),
-            )
-          else if (widget.isOwnProfile)
+          if (widget.isOwnProfile)
             _buildUploadPrompt()
           else
             Container(
@@ -338,6 +337,134 @@ class _ElevatorPitchSectionState extends State<ElevatorPitchSection> {
         ],
       ),
     );
+  }
+
+  Widget _buildPlayer() {
+    final ready = _chewieController != null && _isInitialized;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final ratio = ready ? _videoController!.value.aspectRatio : 16 / 9;
+        // Full width; tall phone videos stop at a height that fits the screen.
+        final tallest = MediaQuery.sizeOf(context).height * 0.6;
+        final height = (constraints.maxWidth / ratio).clamp(200.0, tallest);
+        return Container(
+          height: height.toDouble(),
+          width: double.infinity,
+          color: Colors.black,
+          child: _errorMessage != null
+              ? _buildErrorWidget(_errorMessage!)
+              : ready
+              ? Chewie(controller: _chewieController!)
+              : const Center(
+                  child: CircularProgressIndicator(color: Color(0xFF4DA3F0)),
+                ),
+        );
+      },
+    );
+  }
+
+  Widget _buildMenu({required bool canUpdate}) {
+    return Obx(() {
+      final busy = _deleting.value || (_recruiter?.isVideoUploading.value ?? false);
+      return Material(
+        color: Colors.black54,
+        shape: const CircleBorder(),
+        clipBehavior: Clip.antiAlias,
+        child: busy
+            ? const Padding(
+                padding: EdgeInsets.all(14),
+                child: SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.white,
+                  ),
+                ),
+              )
+            : PopupMenuButton<String>(
+                tooltip: 'Video options',
+                icon: const Icon(Icons.more_horiz, color: Colors.white),
+                color: Colors.white,
+                onSelected: (value) =>
+                    value == 'update' ? _update() : _confirmDelete(),
+                itemBuilder: (_) => [
+                  if (canUpdate)
+                    const PopupMenuItem(
+                      value: 'update',
+                      child: Row(
+                        children: [
+                          Icon(Icons.refresh, size: 20),
+                          SizedBox(width: 12),
+                          Text('Update'),
+                        ],
+                      ),
+                    ),
+                  const PopupMenuItem(
+                    value: 'delete',
+                    child: Row(
+                      children: [
+                        Icon(Icons.delete_outline, size: 20, color: Colors.red),
+                        SizedBox(width: 12),
+                        Text('Delete', style: TextStyle(color: Colors.red)),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+      );
+    });
+  }
+
+  final _deleting = false.obs;
+
+  Future<void> _update() async {
+    _videoController?.pause();
+    final onVideoChanged = widget.onVideoChanged;
+    final uploaded = await Get.to<String>(
+      () => const VideoUploadScreen(replacing: true),
+    );
+    // Backing out leaves the current video as it was. A failed upload may not
+    // have, because the old video is dropped when the new one starts.
+    if (uploaded != null || _recruiter?.videoUploadError.value != null) {
+      await onVideoChanged?.call();
+    }
+  }
+
+  Future<void> _confirmDelete() async {
+    _videoController?.pause();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: const Text('Delete your video?'),
+        content: const Text(
+          "This can't be undone. You can upload another video later.",
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialog).pop(false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialog).pop(true),
+            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    final onVideoChanged = widget.onVideoChanged;
+    _deleting.value = true;
+    try {
+      if (widget.onDelete != null) {
+        await widget.onDelete!();
+      } else if (await _recruiter?.deleteElevatorVideo() ?? false) {
+        await onVideoChanged?.call();
+      }
+    } finally {
+      _deleting.value = false;
+    }
   }
 
   Widget _buildUploadPrompt() {

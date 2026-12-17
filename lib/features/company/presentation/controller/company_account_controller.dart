@@ -1,3 +1,5 @@
+import 'package:giveandtake/features/company/presentation/controller/company_details_controller.dart';
+import 'package:giveandtake/core/utils/website_link.dart';
 import 'package:giveandtake/core/utils/form_validation.dart';
 import 'dart:convert';
 import 'dart:io';
@@ -689,6 +691,9 @@ class CompanyAccountController extends BaseController {
   }) async {
     if (Get.isRegistered<RecruiterController>() &&
         Get.find<RecruiterController>().isVideoUploading.value) {
+      const message = 'Please wait for your video to finish uploading.';
+      setError(message);
+      Get.snackbar('Video uploading', message);
       return;
     }
 
@@ -765,19 +770,20 @@ class CompanyAccountController extends BaseController {
       await payload.toFormData(),
     );
 
-    result.fold(
-      (fail) {
-        setError(fail.message);
-        DPrint.log('Update Company: ${fail.message}');
-        setLoading(false);
-      },
-      (success) async {
-        DPrint.log('Update Company: ${success.message}');
-        Get.to(() => CompanyDetailsPage());
-        setLoading(false);
-        Get.snackbar('Success', success.message);
-      },
-    );
+    final failure = result.fold<String?>((fail) => fail.message, (_) => null);
+    if (failure != null) {
+      setError(failure);
+      DPrint.log('Update Company: $failure');
+      setLoading(false);
+      return;
+    }
+
+    // Refresh the profile page behind the editor instead of opening another.
+    if (Get.isRegistered<CompanyDetailsController>()) {
+      await Get.find<CompanyDetailsController>().fetchCompanyProfile();
+    }
+    setLoading(false);
+    Get.snackbar('Success', 'Company updated successfully.');
   }
 
   List<String> _resolveEmployeeIds() {
@@ -840,7 +846,7 @@ class CompanyAccountController extends BaseController {
     addLink('TikTok', tiktok);
     addLink('Instagram', instagram);
     addLink('Fiverr', fiverr);
-    addLink('Website', companyWebsite);
+    addLink(websiteLinkLabel, companyWebsite);
 
     return links;
   }

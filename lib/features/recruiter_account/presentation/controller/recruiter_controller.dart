@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/utils/website_link.dart';
 import 'package:giveandtake/core/utils/form_validation.dart';
 import 'dart:developer' as DPrint;
 import 'dart:io';
@@ -129,6 +130,9 @@ class RecruiterController extends BaseController {
   );
 
   final RxBool isVideoUploading = false.obs;
+
+  /// How much of the video has been sent, from 0 to 1.
+  final RxDouble videoUploadProgress = 0.0.obs;
 
   /// Why the last video upload was rejected (e.g. the video is too long);
   /// the upload screen shows it with a button to pick a different video.
@@ -584,6 +588,7 @@ class RecruiterController extends BaseController {
     }
 
     isVideoUploading.value = true;
+    videoUploadProgress.value = 0;
     setError('');
     videoUploadError.value = null;
     String? uploadError;
@@ -632,6 +637,11 @@ class RecruiterController extends BaseController {
       final uploadToStorageResponse = await dio.put(
         uploadResponse!.uploadUrl,
         data: file.openRead(),
+        onSendProgress: (sent, _) {
+          if (fileSize > 0) {
+            videoUploadProgress.value = (sent / fileSize).clamp(0.0, 1.0);
+          }
+        },
         options: Options(
           headers: {
             'Content-Type': fileType,
@@ -964,7 +974,12 @@ class RecruiterController extends BaseController {
     bool removePhoto = false,
     bool removeBanner = false,
   }) async {
-    if (isVideoUploading.value) return;
+    if (isVideoUploading.value) {
+      const message = 'Please wait for your video to finish uploading.';
+      setError(message);
+      Get.snackbar('Video uploading', message);
+      return;
+    }
 
     final validationError = FormValidation.recruiter(
       firstName: firstName,
@@ -1033,20 +1048,19 @@ class RecruiterController extends BaseController {
 
     final result = await _recruiterRepo.updateRecruiter(userId, formRequest);
 
-    result.fold(
-      (fail) {
-        setError(fail.message);
-        DPrint.log('Update Recruiter: ${fail.message}');
-        setLoading(false);
-      },
-      (success) async {
-        DPrint.log('Update Recruiter: ${success.message}');
-        await fetchProfile(); // refresh profile
-        Get.to(() => RecruiterPageScreen());
-        setLoading(false);
-        Get.snackbar('Success', success.message);
-      },
-    );
+    final failure = result.fold<String?>((fail) => fail.message, (_) => null);
+    if (failure != null) {
+      setError(failure);
+      DPrint.log('Update Recruiter: $failure');
+      setLoading(false);
+      return;
+    }
+
+    // The page that opened the editor is still there and shows userInfo, so
+    // refresh that instead of opening another copy of the profile.
+    await fetchProfile();
+    setError('');
+    Get.snackbar('Success', 'Profile updated successfully.');
   }
 
   Future<void> fetchArchiveJobs() async {
@@ -1154,7 +1168,7 @@ class RecruiterController extends BaseController {
     add('TikTok', tiktok);
     add('Instagram', instagram);
     add('Fiverr', fiverr);
-    add('Company', company);
+    add(websiteLinkLabel, company);
 
     return links;
   }

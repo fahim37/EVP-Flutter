@@ -1,3 +1,5 @@
+import 'package:giveandtake/core/common/widgets/form_action_bar.dart';
+import 'package:giveandtake/core/utils/website_link.dart';
 import 'package:giveandtake/core/services/qualification_catalog_service.dart';
 import 'package:giveandtake/core/utils/form_validation.dart';
 import 'package:giveandtake/core/utils/country_catalog.dart';
@@ -68,6 +70,7 @@ class EditCandidateProfileController extends GetxController {
   final removedEducationIds = <String>[].obs;
   final removedAwardIds = <String>[].obs;
   final Map<String, ResumeSocialLink> existingSocialLinksByLabel = {};
+  final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
   // Media
   final Rx<String?> photoPath = Rx<String?>(null); // For new local file
@@ -581,6 +584,7 @@ class EditCandidateProfileController extends GetxController {
     );
     if (validationError != null) {
       Get.snackbar('Validation Error', validationError);
+      revealFirstInvalidField(formKey);
       return;
     }
     isUpdating.value = true;
@@ -788,14 +792,25 @@ class EditCandidateProfileController extends GetxController {
     return '${value.year}-${value.month.toString().padLeft(2, '0')}-${value.day.toString().padLeft(2, '0')}';
   }
 
-  String _linkUrl(String label) =>
-      existingSocialLinksByLabel[label.toLowerCase()]?.url ?? '';
+  String _linkUrl(String label) => _existingLink(label)?.url ?? '';
+
+  ResumeSocialLink? _existingLink(String label) {
+    if (!isWebsiteLink(label)) {
+      return existingSocialLinksByLabel[label.toLowerCase()];
+    }
+    for (final entry in existingSocialLinksByLabel.entries) {
+      if (isWebsiteLink(entry.key) && entry.value.url.trim().isNotEmpty) {
+        return entry.value;
+      }
+    }
+    return null;
+  }
 
   List<ResumeSocialLinkInput> _buildSocialLinks() {
     final result = <ResumeSocialLinkInput>[];
 
     void handleLink(String label, TextEditingController controller) {
-      final existing = existingSocialLinksByLabel[label.toLowerCase()];
+      final existing = _existingLink(label);
       final url = controller.text.trim();
 
       // The server replaces the whole list with what we send, so a cleared
@@ -822,7 +837,7 @@ class EditCandidateProfileController extends GetxController {
     handleLink('Instagram', instagramController);
     handleLink('Upwork', upworkController);
     handleLink('Fiverr', fiverrController);
-    handleLink('Portfolio', portfolioController);
+    handleLink(websiteLinkLabel, portfolioController);
 
     return result;
   }

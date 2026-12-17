@@ -1,3 +1,5 @@
+import 'package:giveandtake/core/network/services/profile_image_service.dart';
+import 'package:giveandtake/core/common/widgets/profile_photo_viewer.dart';
 import 'package:giveandtake/core/common/widgets/profile_placeholders.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -295,12 +297,17 @@ class _CompanyDetailsPageState extends State<CompanyDetailsPage> {
                             child: SizedBox(
                               width: 64,
                               height: 64,
-                              child: ProfileAvatarImage(
+                              child: OwnProfilePhoto(
+                          role: ProfileImageRole.company,
+                          kind: ProfileImageKind.photo,
+                          url: company.clogo,
+                          onChanged: controller.fetchCompanyProfile,
+                          child: ProfileAvatarImage(
                                 url: company.clogo,
                                 name: [company.cname],
                                 isCompany: true,
                                 fontSize: 22,
-                              ),
+                              ),),
                             ),
                           ),
                         ),
@@ -1056,6 +1063,8 @@ String _getSocialIcon(String? label) {
     case 'fiverr':
       return 'assets/icons/fiverrIcon.png';
     case 'website':
+    case 'others':
+    case 'other':
       return 'assets/icons/webIcon.png';
     default:
       return 'assets/icons/link.png';

@@ -1,3 +1,4 @@
+import 'package:giveandtake/core/common/widgets/profile_photo_viewer.dart';
 import 'package:giveandtake/core/common/widgets/profile_placeholders.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -185,7 +186,7 @@ class _RecruiterPublicViewScreenState extends State<RecruiterPublicViewScreen> {
                   banner: SizedBox(
                     width: double.infinity,
                     height: 200,
-                    child: ProfileBannerImage(url: user.banner),
+                    child: ProfilePhotoTap(url: user.banner, title: 'Cover photo', child: ProfileBannerImage(url: user.banner),),
                   ),
                   avatar: Container(
                     width: 96,
@@ -203,11 +204,11 @@ class _RecruiterPublicViewScreenState extends State<RecruiterPublicViewScreen> {
                     ),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(6),
-                      child: ProfileAvatarImage(
+                      child: ProfilePhotoTap(url: user.photo, title: 'Profile photo', child: ProfileAvatarImage(
                         url: user.photo,
                         name: [user.firstName, user.sureName],
                         fontSize: 28,
-                      ),
+                      ),),
                     ),
                   ),
                   actions: PublicProfileActionRow(
