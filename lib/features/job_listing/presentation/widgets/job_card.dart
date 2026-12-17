@@ -173,54 +173,20 @@ class JobCard extends StatelessWidget {
         ),
       ],
     );
-    final actions = <Widget>[
-      if (canApply)
-        OutlinedButton(
-          onPressed: isApplied || isApplyStatusLoading || !availability.canApply
-              ? null
-              : onEasyApply,
-          style: OutlinedButton.styleFrom(
-            foregroundColor: isApplied ? Colors.green : Colors.black,
-            disabledForegroundColor: isApplied
-                ? Colors.green.shade700
-                : Colors.black54,
-            backgroundColor: isApplied
-                ? Colors.green.shade50
-                : Colors.transparent,
-            side: BorderSide(color: isApplied ? Colors.green : Colors.grey),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(8),
-            ),
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            minimumSize: const Size(0, 32),
-          ),
-          child: Text(
-            isApplied
-                ? 'Applied'
-                : !availability.canApply
-                ? availability.closedButtonLabel
-                : isApplyStatusLoading
-                ? 'Checking...'
-                : 'Apply',
-            style: const TextStyle(fontSize: 12),
-          ),
-        ),
-      GestureDetector(
-        onTap: onTap,
-        child: const Text(
-          'View details',
-          style: TextStyle(
-            color: AppColors.primaryBlue,
-            fontSize: 12,
-            decoration: TextDecoration.underline,
-          ),
-        ),
-      ),
-    ];
+    final applyLabel = isApplied
+        ? 'Applied'
+        : !availability.canApply
+        ? availability.closedButtonLabel
+        : isApplyStatusLoading
+        ? 'Checking...'
+        : 'Apply';
+    final onApply = isApplied || isApplyStatusLoading || !availability.canApply
+        ? null
+        : onEasyApply;
     return LayoutBuilder(
       builder: (context, constraints) {
-      if (constraints.maxWidth < 320 ||
-          (constraints.maxWidth < 480 && MediaQuery.textScalerOf(context).scale(1) > 1.2)) {
+        // Phones: two equal buttons under the title, easy to tap.
+        if (constraints.maxWidth < 480) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -232,14 +198,17 @@ class JobCard extends StatelessWidget {
                   Expanded(child: info),
                 ],
               ),
-              const SizedBox(height: 10),
-              Align(
-                alignment: Alignment.centerRight,
-                child: Wrap(
-                  spacing: 12,
-                  runSpacing: 8,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: actions,
+              const SizedBox(height: 14),
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(child: _detailsButton()),
+                    if (canApply) ...[
+                      const SizedBox(width: 10),
+                      Expanded(child: _phoneApplyButton(applyLabel, onApply)),
+                    ],
+                  ],
                 ),
               ),
             ],
@@ -255,11 +224,25 @@ class JobCard extends StatelessWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                for (final action in actions)
+                if (canApply)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 4),
-                    child: action,
+                    child: _wideApplyButton(applyLabel, onApply),
                   ),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: GestureDetector(
+                    onTap: onTap,
+                    child: const Text(
+                      'View details',
+                      style: TextStyle(
+                        color: AppColors.primaryBlue,
+                        fontSize: 12,
+                        decoration: TextDecoration.underline,
+                      ),
+                    ),
+                  ),
+                ),
               ],
             ),
           ],
@@ -267,6 +250,82 @@ class JobCard extends StatelessWidget {
       },
     );
   }
+
+  static final _phoneButtonShape = RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(8),
+  );
+  static const _phoneButtonPadding = EdgeInsets.symmetric(
+    horizontal: 8,
+    vertical: 8,
+  );
+  static const _phoneButtonText = TextStyle(
+    fontSize: 14,
+    fontWeight: FontWeight.w600,
+  );
+
+  Widget _detailsButton() => OutlinedButton(
+    onPressed: onTap,
+    style: OutlinedButton.styleFrom(
+      foregroundColor: AppColors.primaryBlue,
+      side: const BorderSide(color: AppColors.primaryBlue),
+      shape: _phoneButtonShape,
+      padding: _phoneButtonPadding,
+      minimumSize: const Size(0, 44),
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+    ),
+    child: const Text(
+      'View details',
+      textAlign: TextAlign.center,
+      style: _phoneButtonText,
+    ),
+  );
+
+  Widget _phoneApplyButton(String label, VoidCallback? onPressed) =>
+      ElevatedButton(
+        onPressed: onPressed,
+        style: ElevatedButton.styleFrom(
+          elevation: 0,
+          backgroundColor: AppColors.primaryBlue,
+          foregroundColor: Colors.white,
+          disabledBackgroundColor: isApplied
+              ? Colors.green.shade50
+              : Colors.grey.shade200,
+          disabledForegroundColor: isApplied
+              ? Colors.green.shade700
+              : Colors.black54,
+          side: isApplied ? const BorderSide(color: Colors.green) : null,
+          shape: _phoneButtonShape,
+          padding: _phoneButtonPadding,
+          minimumSize: const Size(0, 44),
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        ),
+        child: Text(
+          label,
+          textAlign: TextAlign.center,
+          style: _phoneButtonText,
+        ),
+      );
+
+  Widget _wideApplyButton(String label, VoidCallback? onPressed) =>
+      OutlinedButton(
+        onPressed: onPressed,
+        style: OutlinedButton.styleFrom(
+          foregroundColor: Colors.black,
+          disabledForegroundColor: isApplied
+              ? Colors.green.shade700
+              : Colors.black54,
+          backgroundColor: isApplied
+              ? Colors.green.shade50
+              : Colors.transparent,
+          side: BorderSide(color: isApplied ? Colors.green : Colors.grey),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(8),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          minimumSize: const Size(0, 32),
+        ),
+        child: Text(label, style: const TextStyle(fontSize: 12)),
+      );
 
   Widget _buildChip(IconData? icon, String label) {
     return Container(

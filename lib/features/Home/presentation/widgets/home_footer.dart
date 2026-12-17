@@ -45,10 +45,13 @@ class _HomeFooterState extends State<HomeFooter> {
     final footer = _footer;
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: _brand,
-        borderRadius: BorderRadius.circular(12),
+      color: _brand,
+      // The bottom space keeps the last line above the floating chat button.
+      padding: EdgeInsets.fromLTRB(
+        20,
+        24,
+        20,
+        88 + MediaQuery.paddingOf(context).bottom,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

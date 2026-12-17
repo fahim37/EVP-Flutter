@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:giveandtake/features/Home/data/models/site_footer.dart';
 import 'package:giveandtake/features/Home/data/repositories/site_footer_repository.dart';
 import 'package:giveandtake/features/Home/presentation/widgets/home_footer.dart';
+import 'package:giveandtake/features/chatbot/presentation/widgets/chatbot_overlay.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
@@ -44,6 +45,43 @@ void main() {
     await tester.tap(find.text('Browse Jobs'));
     await tester.tap(find.text('Post a Job').last);
     expect(opened, ['/elevator-video-pitch', '/alljobs', '/add-job']);
+  });
+
+  testWidgets('fills the width and keeps its text above the chat button', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    tester.view.padding = const FakeViewPadding(bottom: 24);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ChatbotOverlay(
+          child: Scaffold(
+            body: SingleChildScrollView(
+              child: HomeFooter(load: () async => const SiteFooter()),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.drag(
+      find.byType(SingleChildScrollView),
+      const Offset(0, -3000),
+    );
+    await tester.pumpAndSettle();
+
+    final footer = tester.getRect(find.byType(HomeFooter));
+    expect([footer.left, footer.right, footer.bottom], [0, 360, 800]);
+    final copyright = tester.getRect(find.textContaining('All rights'));
+    final chat = tester.getRect(
+      find.ancestor(
+        of: find.byIcon(Icons.chat_bubble_outline_rounded),
+        matching: find.byType(InkWell),
+      ),
+    );
+    expect(copyright.bottom, lessThan(chat.top));
   });
 
   testWidgets(

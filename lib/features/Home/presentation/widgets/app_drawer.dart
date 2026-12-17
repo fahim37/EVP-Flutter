@@ -981,6 +981,8 @@ class _AppDrawerState extends State<AppDrawer> {
                 ),
               ),
 
+              // Same order as the website menu: site pages, help, more, then the
+              // account items just above Logout.
               // ── BROWSE ──────────────────────────────────────────────
               _sectionHeader("Browse"),
               if (!_effectiveIsLoggedIn)
@@ -1001,20 +1003,12 @@ class _AppDrawerState extends State<AppDrawer> {
                 },
               ),
               ListTileForNav(
+                icon: Icons.article_outlined,
                 title: "Blogs",
                 onTap: () {
                   Get.to(() => BlogScreen());
                 },
               ),
-
-              // ── MY ACCOUNT (after login only — role-specific flow) ──
-              if (_effectiveIsLoggedIn) ...[
-                _sectionHeader("My Account"),
-                ..._accountTilesForRole(),
-              ],
-
-              // ── HELP & INFO ─────────────────────────────────────────
-              _sectionHeader("Help & Info"),
               ListTileForNav(
                 liconPath: "assets/icons/home.png",
                 title: "About Us",
@@ -1022,20 +1016,9 @@ class _AppDrawerState extends State<AppDrawer> {
                   Get.to(() => AboutUs());
                 },
               ),
-              ListTileForNav(
-                liconPath: "assets/icons/list.png",
-                title: "Privacy Policy",
-                onTap: () {
-                  Get.to(() => PrivacyPolicy());
-                },
-              ),
-              ListTileForNav(
-                liconPath: "assets/icons/book-open-01.png",
-                title: "Terms & Conditions",
-                onTap: () {
-                  Get.to(() => TermsandConditions());
-                },
-              ),
+
+              // ── HELP & INFO ─────────────────────────────────────────
+              _sectionHeader("Help & Info"),
               ListTileForNav(
                 liconPath: "assets/icons/Icon (5).png",
                 title: "Frequently Asked Questions",
@@ -1052,6 +1035,23 @@ class _AppDrawerState extends State<AppDrawer> {
                     Get.to(() => ContactUsScreen(member: EditProfileModel()));
                   },
                 ),
+
+              // ── MORE ────────────────────────────────────────────────
+              _sectionHeader("More"),
+              ListTileForNav(
+                liconPath: "assets/icons/list.png",
+                title: "Privacy Policy",
+                onTap: () {
+                  Get.to(() => PrivacyPolicy());
+                },
+              ),
+              ListTileForNav(
+                liconPath: "assets/icons/book-open-01.png",
+                title: "Terms & Conditions",
+                onTap: () {
+                  Get.to(() => TermsandConditions());
+                },
+              ),
               for (final page in _customPages)
                 ListTileForNav(
                   key: ValueKey(page.id),
@@ -1063,6 +1063,12 @@ class _AppDrawerState extends State<AppDrawer> {
                     Get.toNamed('/pages/${Uri.encodeComponent(slug)}');
                   },
                 ),
+
+              // ── MY ACCOUNT (after login only — role-specific flow) ──
+              if (_effectiveIsLoggedIn) ...[
+                _sectionHeader("My Account"),
+                ..._accountTilesForRole(),
+              ],
 
               const Divider(
                 height: 24,
@@ -1119,6 +1125,7 @@ class ListTileForNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListTile(
+      visualDensity: const VisualDensity(vertical: -2),
       trailing: ticonPath != null
           ? Transform.rotate(
               angle: isExpanded

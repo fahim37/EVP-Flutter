@@ -320,7 +320,7 @@ void main() {
     );
     expect(
       tester
-          .widget<OutlinedButton>(find.widgetWithText(OutlinedButton, 'Apply'))
+          .widget<ElevatedButton>(find.widgetWithText(ElevatedButton, 'Apply'))
           .onPressed,
       isNotNull,
     );
@@ -330,8 +330,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 1100));
     expect(
       tester
-          .widget<OutlinedButton>(
-            find.widgetWithText(OutlinedButton, 'Expired'),
+          .widget<ElevatedButton>(
+            find.widgetWithText(ElevatedButton, 'Expired'),
           )
           .onPressed,
       isNull,

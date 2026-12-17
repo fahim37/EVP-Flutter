@@ -87,6 +87,8 @@ class _HomeScreenState extends State<HomeScreen> {
         ],
       ),
       body: SafeArea(
+        // The footer runs to the bottom edge and adds its own safe space.
+        bottom: false,
         child: SingleChildScrollView(
           child: Column(
             children: [
@@ -188,18 +190,12 @@ class _HomeScreenState extends State<HomeScreen> {
                           },
                         );
                       }),
-
-                      const SizedBox(height: 10),
-
-                      SizedBox(height: 1, width: double.infinity),
-
-                      const SizedBox(height: 24),
-                      const HomeFooter(),
-                      const SizedBox(height: 8),
                     ],
                   ),
                 ),
               ),
+              const SizedBox(height: 16),
+              const HomeFooter(),
             ],
           ),
         ),

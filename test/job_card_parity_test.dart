@@ -99,6 +99,59 @@ void main() {
       expect(jobDescriptionText(null), '');
     },
   );
+  for (final width in [320.0, 352.0, 412.0]) {
+    for (final canApply in [true, false]) {
+      testWidgets('card buttons fill the row at $width, apply=$canApply', (
+        tester,
+      ) async {
+        await tester.binding.setSurfaceSize(Size(width, 900));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: JobCard(
+                  title: 'Voluntary Professional',
+                  company: 'The Ladder Back Down',
+                  location: 'London',
+                  duration: 'volunteer',
+                  salary: r'$0 - $0',
+                  timePosted: '',
+                  canApply: canApply,
+                  availabilityData: const {
+                    'status': 'active',
+                    'adminApprove': true,
+                    'jobApprove': 'approved',
+                  },
+                  onTap: () {},
+                  onEasyApply: () {},
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final details = tester.getRect(
+          find.widgetWithText(OutlinedButton, 'View details'),
+        );
+        // 16 margin + 1 border + 16 padding on each side of the card.
+        expect(details.left, 33);
+        expect(details.height, greaterThanOrEqualTo(44));
+        if (canApply) {
+          final apply = tester.getRect(
+            find.widgetWithText(ElevatedButton, 'Apply'),
+          );
+          expect(apply.right, width - 33);
+          expect(apply.size, details.size);
+          expect(apply.top, details.top);
+        } else {
+          expect(find.text('Apply'), findsNothing);
+          expect(details.right, width - 33);
+        }
+        expect(tester.takeException(), isNull);
+      });
+    }
+  }
   for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
     for (final width in [320.0, 390.0, 768.0]) {
       testWidgets(
