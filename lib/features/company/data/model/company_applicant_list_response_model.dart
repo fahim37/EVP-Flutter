@@ -64,12 +64,16 @@ class ApplicantMatch {
   /// True when the AI service was unavailable and the ranking is less precise.
   final bool isLimited;
 
+  /// Everyone who applied for the job. Null from an older API.
+  final int? totalApplicants;
+
   ApplicantMatch({
     required this.rank,
     required this.score,
     required this.matchedKeywords,
     required this.missingKeywords,
     required this.isLimited,
+    this.totalApplicants,
   });
 
   factory ApplicantMatch.fromJson(Map<String, dynamic> json) {
@@ -81,6 +85,7 @@ class ApplicantMatch {
       matchedKeywords: words(json["matchedKeywords"]),
       missingKeywords: words(json["missingKeywords"]),
       isLimited: json["mode"] == "limited",
+      totalApplicants: (json["totalApplicants"] as num?)?.toInt(),
     );
   }
 }

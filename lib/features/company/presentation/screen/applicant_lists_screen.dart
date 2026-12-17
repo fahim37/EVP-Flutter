@@ -5,6 +5,7 @@ import 'package:giveandtake/core/utils/application_status.dart';
 import 'package:giveandtake/features/company/presentation/controller/company_details_controller.dart';
 import 'package:giveandtake/features/company/presentation/screen/candidate_details_screen.dart';
 import '../../data/model/company_applicant_list_response_model.dart';
+import '../widget/applicant_email.dart';
 
 class CompanyApplicantsListScreen extends StatefulWidget {
   final String jobId;
@@ -145,9 +146,11 @@ class _CompanyApplicantsListScreenState
                   itemCount: controller.venue.length + 1,
                   itemBuilder: (context, row) {
                     if (topMatches && row == 0) {
+                      final match = controller.venue.first.match;
                       return _topMatchesNote(
-                        isLimited:
-                            controller.venue.first.match?.isLimited ?? false,
+                        shown: controller.venue.length,
+                        total: match?.totalApplicants,
+                        isLimited: match?.isLimited ?? false,
                       );
                     }
                     if (!topMatches && row == controller.venue.length) {
@@ -186,6 +189,8 @@ class _CompanyApplicantsListScreenState
                               fontWeight: FontWeight.w700,
                             ),
                           ),
+
+                          ApplicantEmail(user.email),
 
                           const SizedBox(height: 6),
 
@@ -344,15 +349,20 @@ class _CompanyApplicantsListScreenState
   }
 }
 
-Widget _topMatchesNote({required bool isLimited}) {
+Widget _topMatchesNote({
+  required int shown,
+  required int? total,
+  required bool isLimited,
+}) {
+  final count = total == null ? '$shown' : '$shown of $total';
   return Padding(
     padding: const EdgeInsets.only(bottom: 14),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          "Ranked by how well each profile matches this job. Applicants marked Unsuccessful or without an available pitch are not included.",
-          style: TextStyle(fontSize: 13, color: Colors.black54),
+        Text(
+          "Displaying the list of the top $count candidates ranked by how well their public profile matches the published role. Applicants you have already marked ‘unsuccessful’ are not included in this ranking.",
+          style: const TextStyle(fontSize: 13, color: Colors.black54),
         ),
         if (isLimited)
           Padding(

@@ -13,6 +13,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../data/model/company_applicant_list_response_model.dart';
+import '../widget/applicant_email.dart';
 import '../widget/pdf_download_widget.dart';
 
 class CandidateDetailsScreen extends StatefulWidget {
@@ -275,6 +276,7 @@ class _CandidateDetailsScreenState extends State<CandidateDetailsScreen> {
                                         color: Colors.grey[700],
                                       ),
                                     ),
+                                  ApplicantEmail(user.email),
                                   const SizedBox(height: 8),
                                   Row(
                                     children: [

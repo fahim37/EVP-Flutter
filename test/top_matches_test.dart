@@ -25,6 +25,7 @@ Map<String, dynamic> _json(int i, {bool top = false, String mode = 'ai'}) => {
       'matchedKeywords': ['Registered Nurse', 'Wound care'],
       'missingKeywords': ['Triage'],
       'mode': mode,
+      'totalApplicants': 120,
     },
 };
 
@@ -125,6 +126,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('1. Person 0'), findsOneWidget);
     expect(find.text('91% match'), findsOneWidget);
+    expect(find.textContaining('top 1 of 120 candidates'), findsOneWidget);
     expect(find.text('Wound care'), findsOneWidget);
     expect(find.text('Not in profile: Triage'), findsOneWidget);
     expect(find.textContaining('AI matching is limited'), findsOneWidget);
