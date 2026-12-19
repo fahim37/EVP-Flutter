@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../core/network/constants/api_constants.dart';
 import '../../data/models/payment_history_response_model.dart';
 import '../controller/payment_history_controller.dart';
 import '../services/receipt_pdf_service.dart';
@@ -410,11 +411,59 @@ class PaymentHistoryScreen extends StatelessWidget {
                   ],
                 ],
               ),
+              const SizedBox(height: 8),
+              _buildWebRefundNote(),
             ],
           ),
         ],
       ),
     );
+  }
+
+  /// Card (Stripe/PayPal) payments can only be refunded on the website.
+  Widget _buildWebRefundNote() {
+    const noteStyle = TextStyle(fontSize: 10, color: Colors.black54);
+    return Align(
+      alignment: Alignment.centerRight,
+      child: Wrap(
+        alignment: WrapAlignment.end,
+        children: [
+          const Text(
+            'Paid by card on the website? Refunds for card payments can only '
+            'be requested on the ',
+            style: noteStyle,
+          ),
+          GestureDetector(
+            onTap: _openWebPaymentHistory,
+            child: const Text(
+              'EVPitch website',
+              style: TextStyle(
+                fontSize: 10,
+                color: Color(0xFF2B7FD0),
+                decoration: TextDecoration.underline,
+              ),
+            ),
+          ),
+          const Text(', in Payment History.', style: noteStyle),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _openWebPaymentHistory() async {
+    final url = Uri.parse('${ApiConstants.webBaseUrl}/account/payment-history');
+    try {
+      final opened = await launchUrl(url, mode: LaunchMode.externalApplication);
+      if (!opened) throw Exception('launch failed');
+    } catch (_) {
+      Get.snackbar(
+        'Unable to open the website',
+        'Please visit ${url.toString()} to request a refund.',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.orange.shade50,
+        duration: const Duration(seconds: 4),
+      );
+    }
   }
 
   /// App Store / Google Play purchases can only be refunded by Apple or

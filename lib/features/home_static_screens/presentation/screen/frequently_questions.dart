@@ -86,14 +86,16 @@ class FrequentlyQuestions extends StatelessWidget {
                 question:
                 "What’s the difference between deletion and deactivation?",
                 answer:
-                "• Monthly plan: Terminate within 3 days for a 75% refund (minus bank/foreign exchange fees).\n"
-                    "• Yearly plan: Terminate within 30 days for a 75% refund.",
+                "Deletion permanently removes your profile and account after 30 days. "
+                    "Deactivation hides your account, and you can re-enable it later by logging in with your email and password.",
               ),
               _FaqItem(
                 question: "How can I receive a refund for my subscription?",
                 answer:
-                "We’ve kept our subscription costs low to support jobseekers worldwide.\n\n"
-                    "• Monthly subscriptions: Cancel within 3 days for a 75% refund.",
+                "• Monthly plans: No refund.\n"
+                    "• Yearly plans: You can request a refund within 30 days of payment, only if you have not applied to any job since paying. A 10% admin fee is kept.\n"
+                    "• Card payments (Stripe or PayPal) made on the website are refunded only on the website: log in at the EVPitch website with the same account, go to Payment History and press Refund.\n"
+                    "• Premium bought inside the app through the Apple App Store or Google Play is refunded by Apple or Google under their own rules.",
               ),
               _FaqItem(
                 question:
